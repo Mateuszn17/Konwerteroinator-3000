@@ -7,6 +7,7 @@
 **Konwersja filmów do HEVC z zachowaniem HDR10, HDR10+ i Dolby Vision**<br>
 **Batch HEVC transcoding that keeps HDR10, HDR10+ and Dolby Vision intact**
 
+[![Najnowsza wersja / Latest release](https://img.shields.io/github/v/release/Mateuszn17/Konwerteroinator-3000?label=najnowsza%20wersja%20%2F%20latest&style=flat-square&color=be232d)](https://github.com/Mateuszn17/Konwerteroinator-3000/releases/latest)
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-1e5aaa?style=flat-square&logo=windows)](#wymagania)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
 [![C# / WPF](https://img.shields.io/badge/C%23-WPF-239120?style=flat-square)](src/Konwerteroinator)
@@ -16,6 +17,24 @@
 
 **[Polski](#polski)** · **[English](#english)**
 
+</div>
+
+## Pobieranie · Download
+
+<div align="center">
+<table>
+<tr>
+<td align="center" width="720">
+<img src="src/Konwerteroinator/Assets/icon.png" width="56" alt=""><br>
+<b>Windows 10 / 11</b> — wersja portable / portable build<br>
+<sub>bez instalacji, bez .NET, z narzędziami w środku · no install, no .NET, tools included</sub><br><br>
+<a href="https://github.com/Mateuszn17/Konwerteroinator-3000/releases/latest/download/Konwerteroinator-3000-portable-win-x64.zip"><img src="https://img.shields.io/badge/Pobierz%20%2F%20Download-Windows%20x64-be232d?style=for-the-badge&logo=windows" alt="Pobierz dla Windows / Download for Windows"></a><br><br>
+<sub>Rozpakuj, wrzuć filmy do folderu <code>Konwerteroinator 3000</code> i uruchom <code>Konwerteroinator 3000.exe</code><br>
+Extract, put your videos into the <code>Konwerteroinator 3000</code> folder and run <code>Konwerteroinator 3000.exe</code><br>
+<a href="https://github.com/Mateuszn17/Konwerteroinator-3000/releases">wszystkie wydania / all releases</a></sub>
+</td>
+</tr>
+</table>
 </div>
 
 ## 🎬 Wideo · Demo
