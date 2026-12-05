@@ -12,5 +12,7 @@ Backup/
 # Wydania portable (budowane przez scripts\make-portable.ps1, publikowane w GitHub Releases)
 Wydania/
 
-# Ustawienia lokalne Claude Code
-.claude/settings.local.json
+# Pliki tylko lokalne (nie trafiają do repozytorium)
+.claude/
+CLAUDE.md
+konw_v15_gui.ps1

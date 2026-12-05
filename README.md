@@ -184,7 +184,6 @@ src\Konwerteroinator.Localization\   teksty programu (Strings.resx - angielski, 
 src\Konwerteroinator.Launcher\       program startowy wydania portable (.NET Framework 4.8)
 scripts\                             wydanie portable, ikona, klipy testowe (SDR, HDR10, DV, HDR10+, TS z przeplotem)
 apps\                                ffmpeg, mkvmerge, MediaInfo, dovi_tool, hdr10plus_tool (Git LFS)
-konw_v15_gui.ps1                     pierwowzór programu w PowerShell (wzorzec zachowania)
 ```
 
 Core nie zależy od WPF — postęp trafia do okna przez `IProgress<T>`, procesy narzędzi są uruchamiane
