@@ -12,6 +12,7 @@
 [![C# / WPF](https://img.shields.io/badge/C%23-WPF-239120?style=flat-square)](src/Konwerteroinator)
 [![x265 / NVENC](https://img.shields.io/badge/encoder-x265%20%7C%20NVENC-be232d?style=flat-square)](#jak-to-działa)
 [![PL / EN](https://img.shields.io/badge/język%20%2F%20language-PL%20%7C%20EN-555?style=flat-square)](src/Konwerteroinator.Localization)
+[![Licencja / License: GPLv3](https://img.shields.io/badge/licencja%20%2F%20license-GPLv3-555?style=flat-square)](LICENSE)
 
 **[Polski](#polski)** · **[English](#english)**
 
@@ -186,6 +187,13 @@ bez zmian, na licencjach swoich autorów:
 Dolby Vision jest znakiem towarowym Dolby Laboratories. Program nie jest związany z Dolby ani z autorami
 powyższych narzędzi.
 
+### Licencja
+
+Konwerteroinator 3000 jest wolnym oprogramowaniem na licencji
+[GNU General Public License v3.0](LICENSE): możesz go używać, zmieniać i rozpowszechniać, pod warunkiem
+że zmienione wersje też udostępnisz na GPL v3 razem z kodem źródłowym. Program jest dostarczany bez
+żadnej gwarancji.
+
 ---
 
 <a id="english"></a>
@@ -256,3 +264,9 @@ FFmpeg (GPL v3), MKVToolNix mkvmerge (GPL v2), MediaInfo (BSD-2-Clause), dovi_to
 (MIT) are shipped unmodified in `apps\` under their own licenses — see the table in the
 [Polish section](#narzędzia-zewnętrzne). Dolby Vision is a trademark of Dolby Laboratories; this project is not
 affiliated with Dolby or with the authors of these tools.
+
+### License
+
+Konwerteroinator 3000 is free software licensed under the
+[GNU General Public License v3.0](LICENSE): you may use, modify and redistribute it, provided that modified
+versions are also released under GPL v3 together with their source code. It comes with no warranty.
