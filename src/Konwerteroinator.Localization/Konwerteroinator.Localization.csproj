@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Konwerteroinator.Localization - teksty programu we wszystkich językach.
+    Strings.resx to angielski (język domyślny, gdy Windows ma język, którego
+    program nie zna), Strings.pl.resx - polski. Nowy język = nowy plik
+    Strings.xx.resx i wpis w Languages.All.
+
+    Teksty są w osobnej bibliotece, bo WPF kompiluje XAML z odwołaniami do
+    typów własnego projektu w tymczasowym zestawie, zanim powstanie klasa
+    generowana z .resx - odwołanie {x:Static} do biblioteki działa zawsze.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Strings.resx (bez kodu języka) zawiera teksty angielskie -->
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <!--
+    Klasa Strings z właściwością dla każdego tekstu, generowana przy każdej
+    kompilacji (bez edytora Visual Studio): literówka w nazwie klucza jest
+    błędem kompilacji, a nie pustym napisem w oknie. PublicClass - klasę
+    widzą Core i okno, także w XAML ({x:Static loc:Strings.Klucz}).
+  -->
+  <ItemGroup>
+    <EmbeddedResource Update="Strings.resx">
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>Konwerteroinator.Localization</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <StronglyTypedManifestPrefix>Konwerteroinator.Localization</StronglyTypedManifestPrefix>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.g.cs</StronglyTypedFileName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

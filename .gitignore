@@ -1,0 +1,16 @@
+# Wyniki kompilacji
+bin/
+obj/
+*.user
+*.suo
+
+# Visual Studio
+.vs/
+UpgradeLog*.htm
+Backup/
+
+# Wydania portable (budowane przez scripts\make-portable.ps1, publikowane w GitHub Releases)
+Wydania/
+
+# Ustawienia lokalne Claude Code
+.claude/settings.local.json

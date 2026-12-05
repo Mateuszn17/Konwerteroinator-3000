@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Konwerteroinator.Core - logika konwersji, bez interfejsu:
+    budowa parametrów x265/NVENC, analiza plików (MediaInfo), uruchamianie
+    narzędzi, pipeline kroków [1]-[10], obsługa settings.txt.
+    Brak zależności od WPF = można ją testować i uruchamiać bez okna.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Teksty dziennika konwersji i komunikatów błędów -->
+  <ItemGroup>
+    <ProjectReference Include="..\Konwerteroinator.Localization\Konwerteroinator.Localization.csproj" />
+  </ItemGroup>
+
+</Project>

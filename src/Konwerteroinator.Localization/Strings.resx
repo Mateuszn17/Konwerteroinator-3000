@@ -1,0 +1,1699 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_Finished" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Status_Converting" xml:space="preserve">
+    <value>Conversion in progress</value>
+  </data>
+  <data name="Status_Paused" xml:space="preserve">
+    <value>PAUSED</value>
+  </data>
+  <data name="Status_CheckingNvenc" xml:space="preserve">
+    <value>Checking NVENC support...</value>
+  </data>
+  <data name="Plural_File_One" xml:space="preserve">
+    <value>file</value>
+  </data>
+  <data name="Plural_File_Few" xml:space="preserve">
+    <value>files</value>
+  </data>
+  <data name="Plural_File_Many" xml:space="preserve">
+    <value>files</value>
+  </data>
+  <data name="Error_Unexpected_Title" xml:space="preserve">
+    <value>Unexpected error</value>
+  </data>
+  <data name="Error_Unexpected_Text" xml:space="preserve">
+    <value>An unexpected error occurred:
+
+{0}
+
+The program keeps running, but if the error repeats, restart it.
+
+Technical details:
+{1}</value>
+  </data>
+  <data name="Dialog_Header_Error" xml:space="preserve">
+    <value>ERROR</value>
+  </data>
+  <data name="Dialog_Header_Warning" xml:space="preserve">
+    <value>WARNING</value>
+  </data>
+  <data name="Dialog_Header_Question" xml:space="preserve">
+    <value>QUESTION</value>
+  </data>
+  <data name="Dialog_Header_Info" xml:space="preserve">
+    <value>INFORMATION</value>
+  </data>
+  <data name="Dialog_Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Dialog_No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Dialog_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog_LabelCountMismatch" xml:space="preserve">
+    <value>The number of labels ({0}) does not match the number of buttons ({1}).</value>
+  </data>
+  <data name="Summary_Title" xml:space="preserve">
+    <value>Work summary</value>
+  </data>
+  <data name="Summary_Succeeded" xml:space="preserve">
+    <value>SUCCEEDED</value>
+  </data>
+  <data name="Summary_Failed" xml:space="preserve">
+    <value>FAILED</value>
+  </data>
+  <data name="Summary_Elapsed" xml:space="preserve">
+    <value>WORK TIME</value>
+  </data>
+  <data name="Summary_QueueError" xml:space="preserve">
+    <value>The queue was interrupted by an error - details in the conversion log.</value>
+  </data>
+  <data name="Summary_SomeFailed" xml:space="preserve">
+    <value>Some files ended with an error - details in the conversion log.</value>
+  </data>
+  <data name="Summary_Stopped" xml:space="preserve">
+    <value>Stopped at the user&apos;s request - the interrupted file can be resumed later.</value>
+  </data>
+  <data name="Summary_AllDone" xml:space="preserve">
+    <value>All files in the queue have been converted.</value>
+  </data>
+  <data name="Main_QueueHeader" xml:space="preserve">
+    <value>FILE QUEUE</value>
+  </data>
+  <data name="Main_FolderTooltip" xml:space="preserve">
+    <value>Working folder with video files - searched together with subfolders</value>
+  </data>
+  <data name="Main_Browse" xml:space="preserve">
+    <value>Folder...</value>
+  </data>
+  <data name="Main_BrowseDialogTitle" xml:space="preserve">
+    <value>Choose the working folder with video files</value>
+  </data>
+  <data name="Main_Scan" xml:space="preserve">
+    <value>SCAN FILES</value>
+  </data>
+  <data name="Main_ScanTooltip" xml:space="preserve">
+    <value>Recursively searches for .mkv .mp4 .ts .m2ts .mts .avi files and classifies their state (new / ready / done)</value>
+  </data>
+  <data name="Main_QueueHint" xml:space="preserve">
+    <value>Choose a folder and click SCAN FILES.</value>
+  </data>
+  <data name="Main_PathMissing" xml:space="preserve">
+    <value>The given path does not exist.</value>
+  </data>
+  <data name="Main_ScanFailed" xml:space="preserve">
+    <value>Could not search the folder: {0}</value>
+  </data>
+  <data name="Main_NoVideos" xml:space="preserve">
+    <value>No video files found.</value>
+  </data>
+  <data name="Main_QueueSummary" xml:space="preserve">
+    <value>New: {0}   |   Ready: {1}   |   Done: {2}</value>
+  </data>
+  <data name="Main_MissingTools" xml:space="preserve">
+    <value>WARNING - missing tools: {0}</value>
+  </data>
+  <data name="Main_Analyzing" xml:space="preserve">
+    <value>Analyzing: {0}...</value>
+  </data>
+  <data name="Main_NoMediaInfo" xml:space="preserve">
+    <value>MediaInfo.exe missing</value>
+  </data>
+  <data name="Main_AnalysisFailedBadge" xml:space="preserve">
+    <value>analysis error</value>
+  </data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>SETTINGS</value>
+  </data>
+  <data name="Nav_Crop" xml:space="preserve">
+    <value>CROP</value>
+  </data>
+  <data name="Nav_Convert" xml:space="preserve">
+    <value>CONVERSION</value>
+  </data>
+  <data name="Nav_Help" xml:space="preserve">
+    <value>HELP</value>
+  </data>
+  <data name="FileStatus_New" xml:space="preserve">
+    <value>NEW - needs settings</value>
+  </data>
+  <data name="FileStatus_Ready" xml:space="preserve">
+    <value>READY to convert (settings.txt)</value>
+  </data>
+  <data name="FileStatus_Done" xml:space="preserve">
+    <value>DONE (FINAL_*.mkv)</value>
+  </data>
+  <data name="FileStatus_Converting" xml:space="preserve">
+    <value>CONVERTING...</value>
+  </data>
+  <data name="FileStatus_Paused" xml:space="preserve">
+    <value>PAUSED - waiting to resume</value>
+  </data>
+  <data name="Settings_NoFile" xml:space="preserve">
+    <value>(no file selected)</value>
+  </data>
+  <data name="Settings_ModeHeader" xml:space="preserve">
+    <value>1. CONVERSION MODE</value>
+  </data>
+  <data name="Settings_ModeQuality" xml:space="preserve">
+    <value>QUALITY</value>
+  </data>
+  <data name="Settings_ModeQualityDesc" xml:space="preserve">
+    <value>Constant quality (CRF). File size follows the difficulty of the material - no upper limit.</value>
+  </data>
+  <data name="Settings_ModeSize" xml:space="preserve">
+    <value>SIZE</value>
+  </data>
+  <data name="Settings_ModeSizeDesc" xml:space="preserve">
+    <value>GB/h budget (2-pass ABR). Hits the target size within +/-5% with action-scene protection.</value>
+  </data>
+  <data name="Settings_CommonHeader" xml:space="preserve">
+    <value>2. COMMON SETTINGS</value>
+  </data>
+  <data name="Settings_UseGpu" xml:space="preserve">
+    <value>Use NVIDIA GPU (NVENC - Turing and newer)</value>
+  </data>
+  <data name="Settings_UseGpuTooltip" xml:space="preserve">
+    <value>Required: GTX 1650 SUPER / 1660 or RTX 20xx and newer. The conversion uses HEVC B-frames, which older chips (Pascal, GTX 10xx) do not support</value>
+  </data>
+  <data name="Settings_UseGpuDesc" xml:space="preserve">
+    <value>Faster, but ~10-15% lower quality per bit than x265 (CPU). CRF is mapped to CQ automatically (NVENC uses a different scale). Requires a Turing or newer card - see the HELP panel.</value>
+  </data>
+  <data name="Settings_PresetLabel" xml:space="preserve">
+    <value>Encoding preset:</value>
+  </data>
+  <data name="Settings_PresetTooltip" xml:space="preserve">
+    <value>A slower preset = better compression at the same quality. x265: slow recommended. NVENC: p5 recommended.</value>
+  </data>
+  <data name="Settings_PresetDesc" xml:space="preserve">
+    <value>Slower = better compression. The list changes depending on CPU/GPU.</value>
+  </data>
+  <data name="Settings_DenoiseLabel" xml:space="preserve">
+    <value>Denoising:</value>
+  </data>
+  <data name="Settings_DenoiseTooltip" xml:space="preserve">
+    <value>hqdn3d filter before the encoder - less noise = much better compression</value>
+  </data>
+  <data name="Settings_DenoiseDesc" xml:space="preserve">
+    <value>Light reduces &apos;clumps&apos; in film grain. Strong is meant for TV recordings.</value>
+  </data>
+  <data name="Settings_DeintLabel" xml:space="preserve">
+    <value>Deinterlacing:</value>
+  </data>
+  <data name="Settings_DeintTooltip" xml:space="preserve">
+    <value>TV material (MPEG-2 TS) and old .avi files are often interlaced - without deinterlacing, motion shows combing</value>
+  </data>
+  <data name="Settings_DeintDesc" xml:space="preserve">
+    <value>Auto checks the file with MediaInfo. The yadif filter runs before cropping and scaling.</value>
+  </data>
+  <data name="Settings_ResolutionLabel" xml:space="preserve">
+    <value>Output resolution:</value>
+  </data>
+  <data name="Settings_ResolutionTooltip" xml:space="preserve">
+    <value>Full HD: 4K material is scaled to 1920 px width (scale=1920:-2)</value>
+  </data>
+  <data name="Settings_ResolutionDesc" xml:space="preserve">
+    <value>Scaling only works downwards - when the source is wider than the chosen target.</value>
+  </data>
+  <data name="Settings_ModeSettingsHeader" xml:space="preserve">
+    <value>3. MODE SETTINGS</value>
+  </data>
+  <data name="Settings_ModeSettingsQuality" xml:space="preserve">
+    <value>3. MODE SETTINGS - QUALITY (CRF, no size limit)</value>
+  </data>
+  <data name="Settings_ModeSettingsSize" xml:space="preserve">
+    <value>3. MODE SETTINGS - SIZE (2-pass ABR + action-scene protection)</value>
+  </data>
+  <data name="Settings_CrfLabelCpu" xml:space="preserve">
+    <value>CRF value (CPU x265):</value>
+  </data>
+  <data name="Settings_CrfLabelGpu" xml:space="preserve">
+    <value>CRF value (will be mapped to CQ):</value>
+  </data>
+  <data name="Settings_CrfTooltip" xml:space="preserve">
+    <value>Lower value = higher quality and a bigger file. 18 = near-lossless; 20-22 = good; 24+ = economical</value>
+  </data>
+  <data name="Settings_CrfDesc" xml:space="preserve">
+    <value>Low value = higher quality and a bigger file. 18 = near-lossless; 20-22 = good; 24+ = economical. VBV is effectively off in this mode (100/200 Mb/s) - quality is governed by CRF alone, and the size follows the difficulty of the material.</value>
+  </data>
+  <data name="Settings_CqMapped" xml:space="preserve">
+    <value>GPU mode: CRF {0} -&gt; CQ {1} (NVENC uses a different scale than x265)</value>
+  </data>
+  <data name="Settings_CqMappedAuto" xml:space="preserve">
+    <value>GPU mode: CRF -&gt; CQ mapped automatically.</value>
+  </data>
+  <data name="Settings_BudgetLabel" xml:space="preserve">
+    <value>Video budget (GB per hour):</value>
+  </data>
+  <data name="Settings_BudgetTooltip" xml:space="preserve">
+    <value>GB as in Windows (1 GB = 1024 MB). The budget covers ONLY video - audio and subtitles come on top</value>
+  </data>
+  <data name="Settings_BudgetDesc" xml:space="preserve">
+    <value>One budget regardless of resolution - you decide how much space the material gets. You can enter e.g. 4 or 4.5. The program uses 2-pass ABR, so it hits the target size within +/-5%. As a guide: 1080p feature film 3-5 GB/h, WEB-DL series 1.5-2.5 GB/h, 720p 0.8-1.5 GB/h, 4K HDR 8-14 GB/h.</value>
+  </data>
+  <data name="Settings_BudgetLine" xml:space="preserve">
+    <value>Budget {0:N2} GB/h  -&gt;  target {1:N2} Mb/s (video only)</value>
+  </data>
+  <data name="Settings_OutputLine" xml:space="preserve">
+    <value>Output {0} x {1} ({2:N2} Mpx)  -&gt;  {3:N2} Mb/s per Mpx</value>
+  </data>
+  <data name="Settings_SourceWholeFile" xml:space="preserve">
+    <value>~{0:N2} Mb/s (whole file, with audio)</value>
+  </data>
+  <data name="Settings_SourceVideo" xml:space="preserve">
+    <value>{0:N2} Mb/s video</value>
+  </data>
+  <data name="Settings_SourceLine" xml:space="preserve">
+    <value>Source: {0}  -&gt;  {1:N0}% of the original</value>
+  </data>
+  <data name="Settings_BudgetWarn" xml:space="preserve">
+    <value>WARNING: the budget is higher than the source bitrate. 2-pass ABR spends the whole allocation, so the file may GROW. Lower the budget or use QUALITY mode (CRF).</value>
+  </data>
+  <data name="Settings_VbvLabel" xml:space="preserve">
+    <value>Action-scene protection (VBV peak multiplier):</value>
+  </data>
+  <data name="Settings_VbvTooltip" xml:space="preserve">
+    <value>maxrate/bufsize multiplier relative to the average bitrate - a higher one allows the encoder bigger peaks in action scenes</value>
+  </data>
+  <data name="Settings_VbvDesc" xml:space="preserve">
+    <value>Higher = the encoder has more headroom in difficult scenes but sticks less tightly to the budget. Available only in SIZE mode - in QUALITY mode CRF decides everything.</value>
+  </data>
+  <data name="Settings_ApplyAll" xml:space="preserve">
+    <value>Apply to all other files in the queue</value>
+  </data>
+  <data name="Settings_ApplyAllTooltip" xml:space="preserve">
+    <value>Copies the parts checked below 1:1 to the other files. Overwriting files that already have saved settings requires confirmation</value>
+  </data>
+  <data name="Settings_ApplyAllDesc" xml:space="preserve">
+    <value>(only the checked parts change - the rest of each file&apos;s settings stays. Files that already have their own settings are overwritten only after confirmation; finished and currently converted files are skipped)</value>
+  </data>
+  <data name="Settings_Save" xml:space="preserve">
+    <value>SAVE FILE SETTINGS</value>
+  </data>
+  <data name="Settings_SaveInfo" xml:space="preserve">
+    <value>Saving creates the file&apos;s working folder and settings.txt.</value>
+  </data>
+  <data name="Settings_LoadedExisting" xml:space="preserve">
+    <value>Loaded the existing settings.txt - saving will overwrite it.</value>
+  </data>
+  <data name="Settings_ConvertingPreview" xml:space="preserve">
+    <value>Settings of the file being converted (preview).</value>
+  </data>
+  <data name="Settings_ReadFailed" xml:space="preserve">
+    <value>Could not read settings.txt: {0}</value>
+  </data>
+  <data name="Settings_DoneReadOnly" xml:space="preserve">
+    <value>The file is already done - settings are read-only.</value>
+  </data>
+  <data name="Settings_SaveBlocked" xml:space="preserve">
+    <value>Conversion in progress - saving is blocked.</value>
+  </data>
+  <data name="Settings_SelectFileFirst" xml:space="preserve">
+    <value>Select a file from the queue first.</value>
+  </data>
+  <data name="Settings_DoneNothing" xml:space="preserve">
+    <value>The file is already done - nothing to save.</value>
+  </data>
+  <data name="Settings_CrfInvalid" xml:space="preserve">
+    <value>CRF must be a whole number from 0 to 51 (e.g. 18).</value>
+  </data>
+  <data name="Settings_CropInvalid" xml:space="preserve">
+    <value>Crop must be in W:H format - fix it in the CROP panel.</value>
+  </data>
+  <data name="Settings_SaveError" xml:space="preserve">
+    <value>Save error: {0}</value>
+  </data>
+  <data name="Settings_Saved" xml:space="preserve">
+    <value>Settings saved ({0}). You can start the conversion.</value>
+  </data>
+  <data name="Settings_SaveFailedCount" xml:space="preserve">
+    <value> Could not save: {0}.</value>
+  </data>
+  <data name="ApplyAll_Title" xml:space="preserve">
+    <value>Apply to all</value>
+  </data>
+  <data name="ApplyAll_Question" xml:space="preserve">
+    <value>Overwrite the settings of files that already have them?
+
+Ready to overwrite: {0}
+New (no settings): {1}
+
+OVERWRITE ALL - unifies the whole queue (note: deletes individual settings, e.g. a different crop).
+
+NEW ONLY - the settings go only to files that do not have any yet.</value>
+  </data>
+  <data name="ApplyAll_OverwriteAll" xml:space="preserve">
+    <value>Overwrite all</value>
+  </data>
+  <data name="ApplyAll_NewOnly" xml:space="preserve">
+    <value>New only</value>
+  </data>
+  <data name="Crop_FrameTime" xml:space="preserve">
+    <value>Frame time:</value>
+  </data>
+  <data name="Crop_FrameTimeTooltip" xml:space="preserve">
+    <value>Point in the film (hh:mm:ss) the preview frame comes from and from which letterbox detection runs. The middle of the film by default.</value>
+  </data>
+  <data name="Crop_CropLabel" xml:space="preserve">
+    <value>Crop (W:H):</value>
+  </data>
+  <data name="Crop_CropTooltip" xml:space="preserve">
+    <value>Size after cropping, W:H format - e.g. 3840:1608</value>
+  </data>
+  <data name="Crop_FullFrame" xml:space="preserve">
+    <value>Full frame</value>
+  </data>
+  <data name="Crop_FullFrameTooltip" xml:space="preserve">
+    <value>Enters the original resolution - no cropping (keeps the black bars)</value>
+  </data>
+  <data name="Crop_Detect" xml:space="preserve">
+    <value>Detect letterbox</value>
+  </data>
+  <data name="Crop_DetectTooltip" xml:space="preserve">
+    <value>cropdetect analysis (5 s of material from the frame time) - automatic detection of black bars</value>
+  </data>
+  <data name="Crop_Generate" xml:space="preserve">
+    <value>Generate preview</value>
+  </data>
+  <data name="Crop_GenerateTooltip" xml:space="preserve">
+    <value>Grabs the frame at the given time - the crop overlay refreshes on its own when the crop changes</value>
+  </data>
+  <data name="Crop_Zoom" xml:space="preserve">
+    <value>Large preview</value>
+  </data>
+  <data name="Crop_ZoomTooltip" xml:space="preserve">
+    <value>Frames in a separate window at full screen height - the original and, next to it, the cropped image. Refreshes when the crop changes.</value>
+  </data>
+  <data name="Crop_Original" xml:space="preserve">
+    <value>Original:</value>
+  </data>
+  <data name="Crop_AfterCrop" xml:space="preserve">
+    <value>After cropping:</value>
+  </data>
+  <data name="Crop_OriginalCaption" xml:space="preserve">
+    <value>Original - the pink, semi-transparent area will be cut off</value>
+  </data>
+  <data name="Crop_CroppedCaption" xml:space="preserve">
+    <value>After cropping (white = letterbox to remove)</value>
+  </data>
+  <data name="Crop_StatusHint" xml:space="preserve">
+    <value>Select a file from the queue to work on the crop.</value>
+  </data>
+  <data name="Crop_ResolutionFailed" xml:space="preserve">
+    <value>Could not read the file&apos;s resolution.</value>
+  </data>
+  <data name="Crop_ResolutionFailedNoPreview" xml:space="preserve">
+    <value>Could not read the file&apos;s resolution - preview unavailable.</value>
+  </data>
+  <data name="Crop_FullFrameSet" xml:space="preserve">
+    <value>Original resolution set - no cropping.</value>
+  </data>
+  <data name="Crop_FormatInvalid" xml:space="preserve">
+    <value>Crop must be in W:H format (e.g. 3840:1608).</value>
+  </data>
+  <data name="Crop_NoFfmpeg" xml:space="preserve">
+    <value>ffmpeg.exe is missing from the program&apos;s tools folder.</value>
+  </data>
+  <data name="Crop_ConversionRunning" xml:space="preserve">
+    <value>Conversion in progress - auto-preview paused (it does not steal disk/CPU).</value>
+  </data>
+  <data name="Crop_StatusCrop" xml:space="preserve">
+    <value>Crop: {0}</value>
+  </data>
+  <data name="Crop_StatusCropNote" xml:space="preserve">
+    <value>Crop: {0} ({1})</value>
+  </data>
+  <data name="Crop_NoteSettings" xml:space="preserve">
+    <value>from settings.txt</value>
+  </data>
+  <data name="Crop_NoteRemembered" xml:space="preserve">
+    <value>remembered</value>
+  </data>
+  <data name="Crop_StatusLine" xml:space="preserve">
+    <value>{0}  |  Frame: {1}  |  The pink area will be cut off.</value>
+  </data>
+  <data name="Crop_AnalysisError" xml:space="preserve">
+    <value>Frame analysis error: {0}</value>
+  </data>
+  <data name="Crop_WaitForFrame" xml:space="preserve">
+    <value>Select a file first and wait for the preview frame.</value>
+  </data>
+  <data name="Crop_FormatHint" xml:space="preserve">
+    <value>(W:H format, e.g. {0}:{1})</value>
+  </data>
+  <data name="Crop_DeltaFull" xml:space="preserve">
+    <value>(full frame - no cropping)</value>
+  </data>
+  <data name="Crop_DeltaTooBig" xml:space="preserve">
+    <value>(WARNING: crop larger than the original - ffmpeg will reject it)</value>
+  </data>
+  <data name="Crop_DeltaVertical" xml:space="preserve">
+    <value>{0} px vertically ({1} px from the top and bottom)</value>
+  </data>
+  <data name="Crop_DeltaHorizontal" xml:space="preserve">
+    <value>{0} px horizontally</value>
+  </data>
+  <data name="Crop_DeltaCut" xml:space="preserve">
+    <value>(cut off: {0} = {1:N1}% of the image)</value>
+  </data>
+  <data name="Crop_DetectNoResult" xml:space="preserve">
+    <value>Frame analysis produced no result (frame time beyond the film?) - full frame.</value>
+  </data>
+  <data name="Crop_NoLetterbox" xml:space="preserve">
+    <value>No letterbox detected.</value>
+  </data>
+  <data name="Crop_LetterboxFound" xml:space="preserve">
+    <value>Letterbox detected -&gt; crop to {0}</value>
+  </data>
+  <data name="Error_FrameExtract" xml:space="preserve">
+    <value>Could not extract the frame - check the time ({0} vs the file length).</value>
+  </data>
+  <data name="Zoom_Title" xml:space="preserve">
+    <value>Konwerteroinator 3000 - frame preview</value>
+  </data>
+  <data name="Zoom_Original" xml:space="preserve">
+    <value>ORIGINAL</value>
+  </data>
+  <data name="Zoom_Cropped" xml:space="preserve">
+    <value>AFTER CROPPING</value>
+  </data>
+  <data name="Zoom_Hint" xml:space="preserve">
+    <value>Scroll right - frame after cropping  (mouse wheel, arrows, Home / End)</value>
+  </data>
+  <data name="Zoom_Loading" xml:space="preserve">
+    <value>Loading the frame...</value>
+  </data>
+  <data name="Zoom_SelectFile" xml:space="preserve">
+    <value>Select a file in the main program window.</value>
+  </data>
+  <data name="Zoom_OriginalInfo" xml:space="preserve">
+    <value>{0} x {1}   ·   frame {2}   ·   {3}</value>
+  </data>
+  <data name="Zoom_CropInvalid" xml:space="preserve">
+    <value>invalid crop - whole frame shown</value>
+  </data>
+  <data name="Convert_Waiting" xml:space="preserve">
+    <value>Waiting for start...</value>
+  </data>
+  <data name="Convert_Preparing" xml:space="preserve">
+    <value>Preparing...</value>
+  </data>
+  <data name="Stage_Extract" xml:space="preserve">
+    <value>EXTRACTION</value>
+  </data>
+  <data name="Stage_HdrMetadata" xml:space="preserve">
+    <value>HDR METADATA</value>
+  </data>
+  <data name="Stage_Encode" xml:space="preserve">
+    <value>ENCODING</value>
+  </data>
+  <data name="Stage_Assemble" xml:space="preserve">
+    <value>ASSEMBLY</value>
+  </data>
+  <data name="Stage_Mux" xml:space="preserve">
+    <value>MUX</value>
+  </data>
+  <data name="Convert_Disk" xml:space="preserve">
+    <value>DISK</value>
+  </data>
+  <data name="Convert_Counters" xml:space="preserve">
+    <value>Queue: {0} / {1}   |   Succeeded: {2}   |   Failed: {3}</value>
+  </data>
+  <data name="Convert_LogHeader" xml:space="preserve">
+    <value>CONVERSION LOG</value>
+  </data>
+  <data name="Convert_QueueError" xml:space="preserve">
+    <value>QUEUE ERROR: {0}</value>
+  </data>
+  <data name="Convert_Start" xml:space="preserve">
+    <value>START CONVERSION</value>
+  </data>
+  <data name="Convert_StartTooltip" xml:space="preserve">
+    <value>Converts all files with the READY status (those with settings.txt)</value>
+  </data>
+  <data name="Convert_Pause" xml:space="preserve">
+    <value>PAUSE</value>
+  </data>
+  <data name="Convert_Resume" xml:space="preserve">
+    <value>RESUME</value>
+  </data>
+  <data name="Convert_PauseTooltip" xml:space="preserve">
+    <value>The pause takes effect after the current file finishes - interrupting halfway would leave an incomplete result. The pause state is shown next to the buttons</value>
+  </data>
+  <data name="Convert_Stop" xml:space="preserve">
+    <value>STOP</value>
+  </data>
+  <data name="Convert_StopTooltip" xml:space="preserve">
+    <value>Stop immediately or after the current file - the program will ask</value>
+  </data>
+  <data name="Convert_PauseRequestedLog" xml:space="preserve">
+    <value>PAUSE requested - the current file will be finished, then the queue will stop.</value>
+  </data>
+  <data name="Pause_Pending" xml:space="preserve">
+    <value>Finishing the current file before pausing...</value>
+  </data>
+  <data name="Pause_Active" xml:space="preserve">
+    <value>PAUSE ACTIVE - press RESUME to continue the conversion</value>
+  </data>
+  <data name="Pause_Unavailable" xml:space="preserve">
+    <value>Pause unavailable - there is only one file in the queue</value>
+  </data>
+  <data name="Pause_Last" xml:space="preserve">
+    <value>Pause unavailable - the last file in the queue is in progress</value>
+  </data>
+  <data name="Stop_Title" xml:space="preserve">
+    <value>Stopping the conversion</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>How do you want to stop the conversion?
+
+IMMEDIATELY - interrupts the current file, kills the ffmpeg process and removes the half-finished output of the interrupted step (finished steps remain - the conversion can be resumed later).
+
+AFTER CURRENT FILE - finishes the file being processed, then stops the queue.</value>
+  </data>
+  <data name="Stop_Now" xml:space="preserve">
+    <value>Immediately</value>
+  </data>
+  <data name="Stop_AfterFile" xml:space="preserve">
+    <value>After current file</value>
+  </data>
+  <data name="Stop_NowLog" xml:space="preserve">
+    <value>IMMEDIATE STOP requested by the user.</value>
+  </data>
+  <data name="Stop_AfterLog" xml:space="preserve">
+    <value>STOP after the current file requested by the user.</value>
+  </data>
+  <data name="Start_FolderMissing" xml:space="preserve">
+    <value>The given working folder does not exist.</value>
+  </data>
+  <data name="Start_ToolMissing" xml:space="preserve">
+    <value>Missing required tool: {0}</value>
+  </data>
+  <data name="Start_PrepareFailed" xml:space="preserve">
+    <value>Could not prepare the queue: {0}</value>
+  </data>
+  <data name="Start_NoReadyFiles" xml:space="preserve">
+    <value>No files ready for conversion.
+Select a file and click SAVE FILE SETTINGS.</value>
+  </data>
+  <data name="Start_OptionalToolsMissing" xml:space="preserve">
+    <value>dovi_tool.exe or hdr10plus_tool.exe is missing - HDR files with dynamic metadata will fail.
+Continue?</value>
+  </data>
+  <data name="Gpu_Title" xml:space="preserve">
+    <value>GPU problem</value>
+  </data>
+  <data name="Gpu_Question" xml:space="preserve">
+    <value>GPU mode (NVENC) will not work on this configuration.
+
+{0}
+
+Files set to GPU: {1}
+
+SWITCH TO CPU - these files will be encoded with x265 and the conversion will start (slower, but better quality per bit; other settings unchanged).
+
+CANCEL START - you can adjust the settings yourself.</value>
+  </data>
+  <data name="Gpu_SwitchToCpu" xml:space="preserve">
+    <value>Switch to CPU</value>
+  </data>
+  <data name="Gpu_CancelStart" xml:space="preserve">
+    <value>Cancel start</value>
+  </data>
+  <data name="Gpu_Switched" xml:space="preserve">
+    <value>Switched to CPU (x265, preset &apos;slow&apos;): {0}.</value>
+  </data>
+  <data name="Close_Title" xml:space="preserve">
+    <value>Closing the program</value>
+  </data>
+  <data name="Close_Question" xml:space="preserve">
+    <value>A conversion is in progress. Stop it and close the program?
+
+Finished steps remain - the conversion can be resumed later.</value>
+  </data>
+  <data name="Lang_Header" xml:space="preserve">
+    <value>LANGUAGE</value>
+  </data>
+  <data name="Lang_Desc" xml:space="preserve">
+    <value>Changing the language requires restarting the program.</value>
+  </data>
+  <data name="Lang_Title" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Lang_RestartQuestion" xml:space="preserve">
+    <value>The program must be restarted to change the language. Restart now?</value>
+  </data>
+  <data name="Lang_RestartNow" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="Lang_RestartLater" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Lang_AfterConversion" xml:space="preserve">
+    <value>The language will change the next time the program starts - a conversion is in progress.</value>
+  </data>
+  <data name="Help_Modes_Header" xml:space="preserve">
+    <value>TWO CONVERSION MODES</value>
+  </data>
+  <data name="Help_Modes_1" xml:space="preserve">
+    <value>QUALITY (CRF) - everything is decided by the CRF factor, and the file size follows the difficulty of the material. VBV is practically off (100 Mb/s maxrate, 200 Mb/s buffer), so the encoder never chokes difficult scenes. Choose it when image fidelity matters and disk space is not a problem - or when the material is already heavily compressed and you do not want to make it bigger by accident.</value>
+  </data>
+  <data name="Help_Modes_2" xml:space="preserve">
+    <value>SIZE (2-pass ABR) - you give a budget in GB per hour, and the program hits it within about +/-5%. The first pass analyzes the material, the second distributes the bits where they are needed most. You also control action-scene protection (VBV multiplier): a higher one allows bigger bitrate peaks in action at the cost of tighter size control.</value>
+  </data>
+  <data name="Help_Modes_3" xml:space="preserve">
+    <value>Strong compression of weak sources (e.g. TV recordings): choose SIZE mode with a low budget (0.7-1.5 GB/h) and turn on denoising.</value>
+  </data>
+  <data name="Help_Budget_Header" xml:space="preserve">
+    <value>GB/H BUDGET - HOW TO CHOOSE IT</value>
+  </data>
+  <data name="Help_Budget_1" xml:space="preserve">
+    <value>The budget covers video ONLY - audio and subtitles are copied unchanged and come on top. A 640 kb/s Dolby Digital Plus track is about 0.27 GB/h, so two such tracks add over 0.5 GB/h. That is why a warning about exceeding the limit may appear after the mux.</value>
+  </data>
+  <data name="Help_Budget_2" xml:space="preserve">
+    <value>Guide values for x265: 1080p feature film 3-5 GB/h, 1080p WEB-DL series 1.5-2.5 GB/h, 720p material 0.8-1.5 GB/h, 4K HDR 8-14 GB/h. The settings panel converts the budget live (Mb/s and Mb/s per megapixel), so it is easy to compare options.</value>
+  </data>
+  <data name="Help_Budget_3" xml:space="preserve">
+    <value>IMPORTANT: 2-pass ABR spends the WHOLE allocated budget, even if the material does not need it. If the target turns out higher than the source bitrate, the file may grow instead of shrinking - the settings panel warns about it live. In that case lower the budget or use QUALITY mode, which adapts the bitrate to the material.</value>
+  </data>
+  <data name="Help_Resolution_Header" xml:space="preserve">
+    <value>OUTPUT RESOLUTION</value>
+  </data>
+  <data name="Help_Resolution_1" xml:space="preserve">
+    <value>To choose from: no scaling (original resolution), scaling to Full HD (max 1920 px wide) and to HD (max 1280 px). Scaling works ONLY downwards - material narrower than the target stays untouched, the program never enlarges the image. The decision is based on the width after cropping, because that is what goes to the scaler. The height is chosen automatically, keeping the aspect ratio, and rounded to a multiple of 2 (a requirement of the yuv420 format).</value>
+  </data>
+  <data name="Help_Crf_Header" xml:space="preserve">
+    <value>CRF AND MAPPING TO CQ (GPU)</value>
+  </data>
+  <data name="Help_Crf_1" xml:space="preserve">
+    <value>CRF is the &apos;quality level&apos; of x265: 18 = near-lossless, 20-22 = very good, 24+ = economical. NVENC uses a different scale (CQ) - the same number does not mean the same thing, so with the GPU on, CRF is automatically mapped to a CQ about 4-7 points higher (e.g. CRF 18 -&gt; CQ 24). The program shows the mapping result under the CRF field.</value>
+  </data>
+  <data name="Help_Gpu_Header" xml:space="preserve">
+    <value>WHICH NVIDIA CARDS SUPPORT GPU MODE</value>
+  </data>
+  <data name="Help_Gpu_1" xml:space="preserve">
+    <value>GPU mode works on Turing and newer cards: GTX 1650 SUPER, GTX 1660 / Ti / SUPER, the whole RTX 20xx, 30xx, 40xx and 50xx series (laptop versions too). So it is not a feature reserved for the RTX 30xx.</value>
+  </data>
+  <data name="Help_Gpu_2" xml:space="preserve">
+    <value>It will NOT work on Pascal and older (GTX 1050/1060/1070/1080, GTX 9xx, GT 1030). The reason: the conversion uses HEVC B-frames (-bf 4) together with B-frames as references (-b_ref_mode middle) and two-pass rate control inside the encoder (-multipass fullres). These features only appeared in Turing-generation NVENC - on older chips ffmpeg reports an error like &apos;B frames as references are not supported&apos; or &apos;No capable devices found&apos;. The program checks this before the queue starts and, if there is a problem, offers to switch the files to CPU.</value>
+  </data>
+  <data name="Help_Gpu_3" xml:space="preserve">
+    <value>An exception worth remembering: the base GTX 1650 (TU117 chip) has a Volta-generation encoder and, despite the &apos;GTX 16xx&apos; name, does NOT support HEVC B-frames. The SUPER versions and the GTX 1660 already have the full Turing encoder and work correctly.</value>
+  </data>
+  <data name="Help_Gpu_4" xml:space="preserve">
+    <value>If the card does not meet the requirements, just uncheck the GPU box - CPU mode (x265) works on any hardware and gives better quality per bit, only slower. Also keep in mind that, regardless of the card, the hardware encoder is about 10-15% less efficient than x265 at the same file size.</value>
+  </data>
+  <data name="Help_Formats_Header" xml:space="preserve">
+    <value>SUPPORTED FORMATS AND INTERLACING</value>
+  </data>
+  <data name="Help_Formats_1" xml:space="preserve">
+    <value>Input: .mkv, .mp4, .ts, .m2ts, .mts, .m2t and .avi. The result is always saved as MKV, and audio tracks and subtitles are copied without re-encoding - regardless of the container they come from.</value>
+  </data>
+  <data name="Help_Formats_2" xml:space="preserve">
+    <value>TV recordings (MPEG-2 TS) are usually interlaced: one frame contains two fields captured at different moments. Encoded without processing, they show characteristic horizontal &apos;combing&apos; in motion, and the encoder wastes bits on it. The &apos;Deinterlacing&apos; setting works automatically by default - it checks the file with MediaInfo and turns on the yadif filter only when needed.</value>
+  </data>
+  <data name="Help_Formats_3" xml:space="preserve">
+    <value>The order of the filters matters here: yadif runs first, before cropping and scaling. Scaling interlaced material permanently blends both fields, and no later filter can undo that. If the material is progressive and you still see combing, force the &apos;Always deinterlace&apos; option.</value>
+  </data>
+  <data name="Help_Aq_Header" xml:space="preserve">
+    <value>AQ AND PSY - WHAT THEY DO UNDER THE HOOD</value>
+  </data>
+  <data name="Help_Aq_1" xml:space="preserve">
+    <value>AQ (adaptive quantization) distributes bits WITHIN a single frame. Without it the encoder treats the whole image evenly and gives the most bits to where &apos;the most is happening&apos; - textures and edges. Smooth surfaces (sky, a wall, a dark background) get the leftovers, and that is exactly where the eye spots errors most easily: banding appears, i.e. visible stripes instead of a smooth transition, as well as &apos;boiling&apos; shadows flickering between frames.</value>
+  </data>
+  <data name="Help_Aq_2" xml:space="preserve">
+    <value>The conversion uses aq-mode=3 - an x265 variant that, beyond the usual complexity analysis, also favors dark parts of the image. The shift strength (aq-strength) is 1.0, i.e. the default balance: higher values rescue smooth backgrounds more strongly, but take bits away from action scenes. The GPU encoder has its own, incomparable system (spatial-aq / temporal-aq on, aq-strength on a 1-15 scale, here 15) - these numbers have nothing to do with the x265 scale.</value>
+  </data>
+  <data name="Help_Aq_3" xml:space="preserve">
+    <value>Psy-rd and psy-rdoq are a separate mechanism: they make the encoder prefer preserving texture and grain over a mathematically &apos;cleaner&apos; image. Without them the film comes out smooth and plastic, even though quality metrics such as PSNR are better. With HDR, psy-rdoq is raised to 2.0, because the PQ curve easily loses subtle details in bright highlights. With weak, noisy sources it is better to turn on denoising than to loosen psy - the filter removes noise before the encoder, more effectively and without losing quality in good scenes.</value>
+  </data>
+  <data name="Help_Hdr_Header" xml:space="preserve">
+    <value>HDR, DOLBY VISION AND HDR10+</value>
+  </data>
+  <data name="Help_Hdr_1" xml:space="preserve">
+    <value>The HDR type is detected automatically with MediaInfo. For Dolby Vision, the RPU metadata is extracted with dovi_tool (profiles other than dvhe.08 are converted to dvhe.08 - TV compatible) and injected back after transcoding. HDR10+ works the same way (hdr10plus_tool, JSON file). The master-display and MaxCLL metadata are read from the source, not hard-coded - x265 writes them into the video stream, and with NVENC they go into the track header of the MKV file. For HDR in QUALITY mode SAO is off (it preserves PQ gradients), and in SIZE mode it works selectively - only on I and P frames.</value>
+  </data>
+  <data name="Help_Crop_Header" xml:space="preserve">
+    <value>CROP AND PREVIEW</value>
+  </data>
+  <data name="Help_Crop_1" xml:space="preserve">
+    <value>After a new file is selected, the program analyzes 5 seconds of material from the frame time (the middle of the film by default) with the cropdetect filter and proposes cropping the black bars; &apos;Detect letterbox&apos; repeats this analysis - after changing the frame time, from the new point, e.g. when a dark scene happened to be in the middle of the film. The preview on the left marks in pink the area that will be cut off, and the right shows the image after cropping. The overlay refreshes live while editing the Crop field, and &apos;Generate preview&apos; grabs a frame from another point in the film. A pink area reaching into the image means cropping too much; black bars outside it - inaccurate detection. The crop can always be corrected manually (W:H format). &apos;Large preview&apos; opens the frames in a separate window at full screen height: first the original, and after scrolling right (mouse wheel, arrows, Home / End) the cropped image with white bars where it is cut. The window refreshes on every crop change, so it makes precise manual cropping easier; Esc closes it.</value>
+  </data>
+  <data name="Help_Resume_Header" xml:space="preserve">
+    <value>CONVERSION, RESUMING AND WORKING FILES</value>
+  </data>
+  <data name="Help_Resume_1" xml:space="preserve">
+    <value>Each file gets its own working folder (name = file name without extension) with settings.txt. The conversion runs in steps: [1] HEVC extraction, [2] DV RPU, [3] HDR10+, [4] transcoding, [5] result extraction, [6-7] metadata injection, [8] FINAL.hevc, [9] mkvmerge mux (audio and subtitles copied unchanged; the video gets its frame times and start position from the source, and after muxing every frame is compared with the source at the precision of the stored times so the audio stays in sync), [10] cleanup. Every step can be resumed - after an interruption, just start the conversion again and finished steps are skipped. Only files that have settings saved go to the queue. A file counts as done only once FINAL_*.mkv exists.</value>
+  </data>
+  <data name="Help_Pause_Header" xml:space="preserve">
+    <value>PAUSE, STOP AND MONITORING</value>
+  </data>
+  <data name="Help_Pause_1" xml:space="preserve">
+    <value>PAUSE works at file boundaries - the current file always finishes completely (interrupting ffmpeg halfway would leave an incomplete result). STOP asks: &apos;Immediately&apos; kills the current ffmpeg process and cleans up the step&apos;s half-finished output, &apos;After current file&apos; finishes gently. The GPU ENC indicator shows the load of the Video Encode engine (nvidia-smi dmon -s u) - the same value as Task Manager, not overall GPU usage. The size limit is verified after the mux: exceeding it by more than 10% usually means heavy audio (TrueHD/DTS-HD MA) or many PGS subtitles - the limit covers video only.</value>
+  </data>
+  <data name="Preset_X265_Placebo" xml:space="preserve">
+    <value>placebo (max compression)</value>
+  </data>
+  <data name="Preset_X265_Veryslow" xml:space="preserve">
+    <value>veryslow (very good quality)</value>
+  </data>
+  <data name="Preset_X265_Slow" xml:space="preserve">
+    <value>slow (recommended)</value>
+  </data>
+  <data name="Preset_X265_Ultrafast" xml:space="preserve">
+    <value>ultrafast (fastest)</value>
+  </data>
+  <data name="Preset_Nvenc_P7" xml:space="preserve">
+    <value>p7 (slowest / max quality)</value>
+  </data>
+  <data name="Preset_Nvenc_P6" xml:space="preserve">
+    <value>p6 (slow / high quality)</value>
+  </data>
+  <data name="Preset_Nvenc_P5" xml:space="preserve">
+    <value>p5 (good quality / recommended)</value>
+  </data>
+  <data name="Preset_Nvenc_P4" xml:space="preserve">
+    <value>p4 (medium - compromise)</value>
+  </data>
+  <data name="Preset_Nvenc_P3" xml:space="preserve">
+    <value>p3 (fast)</value>
+  </data>
+  <data name="Preset_Nvenc_P2" xml:space="preserve">
+    <value>p2 (very fast)</value>
+  </data>
+  <data name="Preset_Nvenc_P1" xml:space="preserve">
+    <value>p1 (fastest)</value>
+  </data>
+  <data name="Denoise_None" xml:space="preserve">
+    <value>No denoising</value>
+  </data>
+  <data name="Denoise_Light" xml:space="preserve">
+    <value>Light (hqdn3d 1.2)</value>
+  </data>
+  <data name="Denoise_Medium" xml:space="preserve">
+    <value>Medium (hqdn3d 2.0)</value>
+  </data>
+  <data name="Denoise_Strong" xml:space="preserve">
+    <value>Strong (hqdn3d 3.0)</value>
+  </data>
+  <data name="Deint_Auto" xml:space="preserve">
+    <value>Automatic (detect from the file) - recommended</value>
+  </data>
+  <data name="Deint_Always" xml:space="preserve">
+    <value>Always deinterlace</value>
+  </data>
+  <data name="Deint_Never" xml:space="preserve">
+    <value>Never deinterlace (progressive material)</value>
+  </data>
+  <data name="Resolution_Original" xml:space="preserve">
+    <value>No scaling - original resolution</value>
+  </data>
+  <data name="Resolution_FullHd" xml:space="preserve">
+    <value>Scale to Full HD (1080p, max 1920 px wide)</value>
+  </data>
+  <data name="Resolution_Hd" xml:space="preserve">
+    <value>Scale to HD (720p, max 1280 px wide)</value>
+  </data>
+  <data name="Vbv_Low_Label" xml:space="preserve">
+    <value>Low - maxrate 1.0x, bufsize 2.0x (tight, smallest file)</value>
+  </data>
+  <data name="Vbv_Standard_Label" xml:space="preserve">
+    <value>Standard - maxrate 2.0x, bufsize 4.0x (good compromise)</value>
+  </data>
+  <data name="Vbv_Medium_Label" xml:space="preserve">
+    <value>Medium - maxrate 3.0x, bufsize 6.0x (better action scenes)</value>
+  </data>
+  <data name="Vbv_High_Label" xml:space="preserve">
+    <value>High - maxrate 4.0x, bufsize 8.0x (max scene protection, less size control)</value>
+  </data>
+  <data name="Vbv_Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Vbv_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Vbv_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Vbv_High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Error_PresetMissing" xml:space="preserve">
+    <value>Preset no. {0} does not exist for the {1} encoder (available: 0-{2}).</value>
+  </data>
+  <data name="Log_QueueCount" xml:space="preserve">
+    <value>Files queued for conversion: {0}</value>
+  </data>
+  <data name="Log_SkippedNoSettings" xml:space="preserve">
+    <value>Skipped - no saved settings (will not be converted): {0}</value>
+  </data>
+  <data name="Step_WaitingForStart" xml:space="preserve">
+    <value>Waiting to start...</value>
+  </data>
+  <data name="Step_Paused" xml:space="preserve">
+    <value>PAUSE - waiting to resume</value>
+  </data>
+  <data name="Log_File" xml:space="preserve">
+    <value>File: {0}</value>
+  </data>
+  <data name="Log_Interrupted" xml:space="preserve">
+    <value>INTERRUPTED: {0} at step: {1}</value>
+  </data>
+  <data name="Log_InterruptedCleanup" xml:space="preserve">
+    <value>The half-finished output of this step was removed, finished steps remain - the conversion can be resumed.</value>
+  </data>
+  <data name="Log_FileError" xml:space="preserve">
+    <value>ERROR while converting file: {0}</value>
+  </data>
+  <data name="Log_Step" xml:space="preserve">
+    <value>Step: {0}</value>
+  </data>
+  <data name="Log_ErrorText" xml:space="preserve">
+    <value>Error message: {0}</value>
+  </data>
+  <data name="Log_ModeQuality" xml:space="preserve">
+    <value>Mode: Quality (CRF)</value>
+  </data>
+  <data name="Log_ModeSize" xml:space="preserve">
+    <value>Mode: Size (2-pass ABR)</value>
+  </data>
+  <data name="Log_Encoder" xml:space="preserve">
+    <value>Encoder: {0}, preset: {1}</value>
+  </data>
+  <data name="Log_Hdr" xml:space="preserve">
+    <value>HDR: {0}</value>
+  </data>
+  <data name="Log_DvConvert" xml:space="preserve">
+    <value>DV profile {0} -&gt; will be converted to dvhe.08</value>
+  </data>
+  <data name="Log_Sdr" xml:space="preserve">
+    <value>SDR material</value>
+  </data>
+  <data name="Log_DeintForced" xml:space="preserve">
+    <value>forced by the settings</value>
+  </data>
+  <data name="Log_DeintDetected" xml:space="preserve">
+    <value>interlacing detected in the file</value>
+  </data>
+  <data name="Log_Deint" xml:space="preserve">
+    <value>Interlacing: removed with the yadif filter ({0})</value>
+  </data>
+  <data name="Log_DeintDisabled" xml:space="preserve">
+    <value>Interlacing: DETECTED, but deinterlacing is off in the settings - the image may show combing</value>
+  </data>
+  <data name="Log_Progressive" xml:space="preserve">
+    <value>Interlacing: none (progressive material)</value>
+  </data>
+  <data name="Log_ExternalRpu" xml:space="preserve">
+    <value>External Dolby Vision file found (.bin)</value>
+  </data>
+  <data name="Log_Scaling" xml:space="preserve">
+    <value>Scaling: {0} px -&gt; {1} px wide</value>
+  </data>
+  <data name="Log_NoScaling" xml:space="preserve">
+    <value>Scaling: none (original resolution)</value>
+  </data>
+  <data name="Log_RateCrf" xml:space="preserve">
+    <value>Rate control: CRF={0} (no size limit)</value>
+  </data>
+  <data name="Log_RateAbr" xml:space="preserve">
+    <value>Rate control: 2-pass ABR, target {0:N2} Mb/s (budget {1} GB/h, protection {2})</value>
+  </data>
+  <data name="Log_Vbv" xml:space="preserve">
+    <value>VBV: maxrate {0:N2} Mb/s, bufsize {1:N2} Mb/s</value>
+  </data>
+  <data name="Log_GpuMapping" xml:space="preserve">
+    <value>GPU mapping: CRF {0} -&gt; CQ {1}</value>
+  </data>
+  <data name="Log_VideoFilter" xml:space="preserve">
+    <value>Video filter: {0}</value>
+  </data>
+  <data name="Log_SkipFinal" xml:space="preserve">
+    <value>[1-8] FINAL.hevc found - skipping steps 1-8</value>
+  </data>
+  <data name="Log_HdrInContainer" xml:space="preserve">
+    <value>HDR10 metadata (mastering display, MaxCLL) written to the MKV container - NVENC does not add it to the stream</value>
+  </data>
+  <data name="Log_Done" xml:space="preserve">
+    <value>TASK COMPLETED: {0}</value>
+  </data>
+  <data name="Log_FinalSize" xml:space="preserve">
+    <value>Final file size: {0:N2} GB (limit ~{1:N2} GB)</value>
+  </data>
+  <data name="Log_SizeExceeded" xml:space="preserve">
+    <value>WARNING: The file exceeds the limit by more than 10%.</value>
+  </data>
+  <data name="Log_SizeExceededCauses" xml:space="preserve">
+    <value>Most common causes: heavy audio (TrueHD/DTS-HD MA) copied unchanged or many PGS subtitles. The limit covers video only.</value>
+  </data>
+  <data name="Log_SkipHevc" xml:space="preserve">
+    <value>[1] Original HEVC found - skipping</value>
+  </data>
+  <data name="Log_SkipRpu" xml:space="preserve">
+    <value>[2] DoVi.bin found - skipping</value>
+  </data>
+  <data name="Log_SkipHdr10Plus" xml:space="preserve">
+    <value>[3] HDR10+.json found - skipping</value>
+  </data>
+  <data name="Log_SkipTranscode" xml:space="preserve">
+    <value>[4] transcoded_output.mkv found - skipping transcoding</value>
+  </data>
+  <data name="Log_SkipTranscodedHevc" xml:space="preserve">
+    <value>[5] transcoded_output.hevc found - skipping</value>
+  </data>
+  <data name="Log_SkipDv" xml:space="preserve">
+    <value>[6] transcoded_output_DoVi.hevc found - skipping</value>
+  </data>
+  <data name="Log_SkipHdr10PlusInject" xml:space="preserve">
+    <value>[7] File with injected HDR10+ found - skipping</value>
+  </data>
+  <data name="Step_ExtractHevc" xml:space="preserve">
+    <value>[1] Extracting the original HEVC from the container</value>
+  </data>
+  <data name="Step_ExtractRpu" xml:space="preserve">
+    <value>[2] Extracting DoVi.bin (no profile conversion)</value>
+  </data>
+  <data name="Step_ExtractRpuConvert" xml:space="preserve">
+    <value>[2] Extracting DoVi.bin with profile conversion to dvhe.08</value>
+  </data>
+  <data name="Step_ExtractHdr10Plus" xml:space="preserve">
+    <value>[3] Extracting HDR10+.json</value>
+  </data>
+  <data name="Step_TranscodeNvenc" xml:space="preserve">
+    <value>[4] Transcoding (GPU NVENC, {0})</value>
+  </data>
+  <data name="Step_TranscodeCrf" xml:space="preserve">
+    <value>[4] Transcoding (CRF {0}, x265 {1})</value>
+  </data>
+  <data name="Step_Pass1" xml:space="preserve">
+    <value>[4] Pass 1/2 - analysis (x265 {0})</value>
+  </data>
+  <data name="Step_Pass2" xml:space="preserve">
+    <value>[4] Pass 2/2 - encoding (x265 {0})</value>
+  </data>
+  <data name="Step_ExtractTranscoded" xml:space="preserve">
+    <value>[5] Extracting transcoded_output.hevc from the container</value>
+  </data>
+  <data name="Step_InjectDv" xml:space="preserve">
+    <value>[6] Injecting Dolby Vision</value>
+  </data>
+  <data name="Step_InjectHdr10Plus" xml:space="preserve">
+    <value>[7] Injecting HDR10+</value>
+  </data>
+  <data name="Step_FinalHevc" xml:space="preserve">
+    <value>[8] Writing FINAL.hevc</value>
+  </data>
+  <data name="Step_Mux" xml:space="preserve">
+    <value>[9] Creating the final MKV file (mkvmerge)</value>
+  </data>
+  <data name="Step_Cleanup" xml:space="preserve">
+    <value>[10] Removing temporary files</value>
+  </data>
+  <data name="StepDesc_0" xml:space="preserve">
+    <value>Reading file information</value>
+  </data>
+  <data name="StepDesc_1" xml:space="preserve">
+    <value>Extracting the video from the container</value>
+  </data>
+  <data name="StepDesc_2" xml:space="preserve">
+    <value>Extracting Dolby Vision from the video</value>
+  </data>
+  <data name="StepDesc_3" xml:space="preserve">
+    <value>Extracting HDR10+ from the video</value>
+  </data>
+  <data name="StepDesc_4" xml:space="preserve">
+    <value>Transcoding the video</value>
+  </data>
+  <data name="StepDesc_5" xml:space="preserve">
+    <value>Extracting the transcoded HEVC from the container</value>
+  </data>
+  <data name="StepDesc_6" xml:space="preserve">
+    <value>Injecting Dolby Vision</value>
+  </data>
+  <data name="StepDesc_7" xml:space="preserve">
+    <value>Injecting HDR10+</value>
+  </data>
+  <data name="StepDesc_8" xml:space="preserve">
+    <value>Writing the final HEVC</value>
+  </data>
+  <data name="StepDesc_9" xml:space="preserve">
+    <value>Creating the final MKV file</value>
+  </data>
+  <data name="StepDesc_10" xml:space="preserve">
+    <value>Removing temporary files</value>
+  </data>
+  <data name="StepDesc_11" xml:space="preserve">
+    <value>Finishing the task</value>
+  </data>
+  <data name="StepDesc_Unknown" xml:space="preserve">
+    <value>Undefined ({0})</value>
+  </data>
+  <data name="Error_TranscodedMissing" xml:space="preserve">
+    <value>transcoded_output.mkv was not created - ffmpeg failed without producing a file.</value>
+  </data>
+  <data name="Error_TranscodedTooSmall" xml:space="preserve">
+    <value>transcoded_output.mkv is only {0} bytes - the encoder failed. The damaged file was deleted.</value>
+  </data>
+  <data name="Error_MediaInfoNoOutput" xml:space="preserve">
+    <value>MediaInfo returned no description of file {0}.</value>
+  </data>
+  <data name="Error_MediaInfoUnrecognized" xml:space="preserve">
+    <value>MediaInfo did not recognize the file (no &quot;media&quot; section in the report).</value>
+  </data>
+  <data name="Error_SettingsOld" xml:space="preserve">
+    <value>{0} is in an older, unsupported format. Save this file&apos;s settings again.</value>
+  </data>
+  <data name="Error_SettingsNotNumber" xml:space="preserve">
+    <value>{0}: the value of key &apos;{1}&apos; = &apos;{2}&apos; is not a number.</value>
+  </data>
+  <data name="Error_ToolExitCode" xml:space="preserve">
+    <value>{0} exited with code {1}</value>
+  </data>
+  <data name="Error_FfmpegFailed" xml:space="preserve">
+    <value>ffmpeg ended with an error (code {0}): {1}</value>
+  </data>
+  <data name="Error_ProcessStartFailed" xml:space="preserve">
+    <value>Could not start {0}.</value>
+  </data>
+  <data name="Error_ProcessStartFailedReason" xml:space="preserve">
+    <value>Could not start {0}: {1}</value>
+  </data>
+  <data name="Log_Progress" xml:space="preserve">
+    <value>Progress: {0}%</value>
+  </data>
+  <data name="Nvenc_NoBFrames" xml:space="preserve">
+    <value>The card does not support HEVC B-frames - a feature of the Turing generation and newer.
+
+Working: GTX 1650 SUPER, GTX 1660/Ti/SUPER, RTX 20xx and newer.
+Not working: GTX 10xx (Pascal), GTX 9xx and the base GTX 1650 (the TU117 chip has a Volta encoder).</value>
+  </data>
+  <data name="Nvenc_No10Bit" xml:space="preserve">
+    <value>The card does not support 10-bit HEVC encoding (Main10 profile), which the conversion requires.</value>
+  </data>
+  <data name="Nvenc_NoDevice" xml:space="preserve">
+    <value>No NVIDIA card or CUDA driver detected. If the laptop has hybrid graphics, check that the NVIDIA chip is active.</value>
+  </data>
+  <data name="Nvenc_OldDriver" xml:space="preserve">
+    <value>The NVIDIA driver is too old for this ffmpeg version. Update the graphics driver.</value>
+  </data>
+  <data name="Nvenc_NoEncoder" xml:space="preserve">
+    <value>This ffmpeg build does not include the hevc_nvenc encoder. A build with NVENC support is needed (e.g. gyan.dev or BtbN).</value>
+  </data>
+  <data name="Nvenc_Unknown" xml:space="preserve">
+    <value>Unknown NVENC error. ffmpeg message:
+{0}</value>
+  </data>
+  <data name="Hint_NoBFrames" xml:space="preserve">
+    <value>CAUSE: the card does not support HEVC B-frames (Turing generation or newer required).</value>
+  </data>
+  <data name="Hint_NoBFramesFix" xml:space="preserve">
+    <value>SOLUTION: uncheck &apos;Use NVIDIA GPU&apos; and save the settings again - CPU mode (x265) works on any hardware.</value>
+  </data>
+  <data name="Hint_NoDevice" xml:space="preserve">
+    <value>CAUSE: no NVIDIA card or CUDA driver detected (check hybrid graphics on a laptop).</value>
+  </data>
+  <data name="Hint_OldDriver" xml:space="preserve">
+    <value>CAUSE: the NVIDIA driver is too old for this ffmpeg version - update the driver.</value>
+  </data>
+  <data name="Hint_NoEncoder" xml:space="preserve">
+    <value>CAUSE: this ffmpeg build does not include the hevc_nvenc encoder.</value>
+  </data>
+  <data name="Hint_OutOfMemory" xml:space="preserve">
+    <value>CAUSE: out of GPU memory. Close games/the browser or use CPU mode.</value>
+  </data>
+  <data name="Nav_Container" xml:space="preserve">
+    <value>CONTAINER</value>
+  </data>
+  <data name="Container_LangUndetermined" xml:space="preserve">
+    <value>undetermined</value>
+  </data>
+  <data name="Container_KindAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="Container_KindSubtitles" xml:space="preserve">
+    <value>Subtitles</value>
+  </data>
+  <data name="Container_FlagDefault" xml:space="preserve">
+    <value>default</value>
+  </data>
+  <data name="Container_FlagForced" xml:space="preserve">
+    <value>forced</value>
+  </data>
+  <data name="Container_BadgeVideo" xml:space="preserve">
+    <value>VIDEO</value>
+  </data>
+  <data name="Container_BadgeAudio" xml:space="preserve">
+    <value>AUDIO</value>
+  </data>
+  <data name="Container_BadgeSubtitles" xml:space="preserve">
+    <value>SUBS</value>
+  </data>
+  <data name="Container_BadgeAttachment" xml:space="preserve">
+    <value>ATTACHMENT</value>
+  </data>
+  <data name="Container_BadgeChapters" xml:space="preserve">
+    <value>CHAPTERS</value>
+  </data>
+  <data name="Container_Measuring" xml:space="preserve">
+    <value>measuring...</value>
+  </data>
+  <data name="Container_VideoReplaced" xml:space="preserve">
+    <value>{0} · replaced with the new HEVC</value>
+  </data>
+  <data name="Container_ChaptersTitle" xml:space="preserve">
+    <value>Chapters: {0}</value>
+  </data>
+  <data name="Container_ChaptersDetails" xml:space="preserve">
+    <value>chapter markers of the film</value>
+  </data>
+  <data name="Container_Channels" xml:space="preserve">
+    <value>{0} ch</value>
+  </data>
+  <data name="Container_SubsText" xml:space="preserve">
+    <value>text</value>
+  </data>
+  <data name="Container_SubsImage" xml:space="preserve">
+    <value>image-based</value>
+  </data>
+  <data name="Container_FromFile" xml:space="preserve">
+    <value>file: {0}</value>
+  </data>
+  <data name="Container_ReadFailed" xml:space="preserve">
+    <value>Cannot read the container: {0}</value>
+  </data>
+  <data name="Container_FileInfo" xml:space="preserve">
+    <value>{0} · {1} · tracks: {2}</value>
+  </data>
+  <data name="Container_PlanMismatch" xml:space="preserve">
+    <value>The saved container plan no longer matches the file: {0} The list shows the source state.</value>
+  </data>
+  <data name="Container_SizesFromTags" xml:space="preserve">
+    <value>Track sizes come from the statistics stored in the container.</value>
+  </data>
+  <data name="Container_MeasuringPercent" xml:space="preserve">
+    <value>The container has no track statistics - measuring sizes by reading the whole file: {0:N0} %</value>
+  </data>
+  <data name="Container_SizesMeasured" xml:space="preserve">
+    <value>Track sizes measured by reading the whole file.</value>
+  </data>
+  <data name="Container_MeasureFailed" xml:space="preserve">
+    <value>Measuring track sizes failed: {0}</value>
+  </data>
+  <data name="Container_StatusHint" xml:space="preserve">
+    <value>Select a file on the list to see its tracks, attachments and their sizes.</value>
+  </data>
+  <data name="Container_Reading" xml:space="preserve">
+    <value>Reading the container...</value>
+  </data>
+  <data name="Container_NoMkvmerge" xml:space="preserve">
+    <value>mkvmerge.exe is missing</value>
+  </data>
+  <data name="Container_ResultVideoPlus" xml:space="preserve">
+    <value>video + {0}</value>
+  </data>
+  <data name="Container_AddDialogTitle" xml:space="preserve">
+    <value>Add audio or subtitle tracks</value>
+  </data>
+  <data name="Container_AddFilter" xml:space="preserve">
+    <value>Audio and subtitles|*.ac3;*.eac3;*.ec3;*.dts;*.dtshd;*.thd;*.truehd;*.mlp;*.flac;*.aac;*.m4a;*.mp3;*.mp2;*.opus;*.ogg;*.wav;*.w64;*.mka;*.srt;*.ass;*.ssa;*.sup;*.idx;*.vtt;*.mks;*.mkv;*.mp4|All files|*.*</value>
+  </data>
+  <data name="Container_Added" xml:space="preserve">
+    <value>{1}: tracks added: {0}.</value>
+  </data>
+  <data name="Container_AddedNothing" xml:space="preserve">
+    <value>{0}: no audio or subtitle tracks.</value>
+  </data>
+  <data name="Container_AddFailed" xml:space="preserve">
+    <value>{0}: cannot add ({1}).</value>
+  </data>
+  <data name="Container_ResetDone" xml:space="preserve">
+    <value>Source state restored: everything kept, added files removed.</value>
+  </data>
+  <data name="Container_ModeKeep" xml:space="preserve">
+    <value>COPY UNCHANGED</value>
+  </data>
+  <data name="Container_ModeKeepDesc" xml:space="preserve">
+    <value>Audio, subtitles, chapters and attachments go to the result exactly as in the source.</value>
+  </data>
+  <data name="Container_ModeKeepTooltip" xml:space="preserve">
+    <value>The list below is ignored - the result gets everything from the source except the old video</value>
+  </data>
+  <data name="Container_ModeEdit" xml:space="preserve">
+    <value>EDIT CONTENTS</value>
+  </data>
+  <data name="Container_ModeEditDesc" xml:space="preserve">
+    <value>Choose tracks, languages, names, flags and order, add audio and subtitle files - like in MKVToolNix.</value>
+  </data>
+  <data name="Container_ModeEditTooltip" xml:space="preserve">
+    <value>The result is muxed according to the list below (step [9])</value>
+  </data>
+  <data name="Container_Header" xml:space="preserve">
+    <value>CONTAINER CONTENTS</value>
+  </data>
+  <data name="Container_Add" xml:space="preserve">
+    <value>ADD FILE...</value>
+  </data>
+  <data name="Container_AddTooltip" xml:space="preserve">
+    <value>Adds audio or subtitle tracks from other files (e.g. a .ac3 dub, .srt subtitles, another .mkv)</value>
+  </data>
+  <data name="Container_Reset" xml:space="preserve">
+    <value>RESTORE</value>
+  </data>
+  <data name="Container_ResetTooltip" xml:space="preserve">
+    <value>Back to the source state: all tracks with their original properties, no added files</value>
+  </data>
+  <data name="Container_TitleLabel" xml:space="preserve">
+    <value>File title</value>
+  </data>
+  <data name="Container_TitleTooltip" xml:space="preserve">
+    <value>Title stored in the MKV - players show it instead of the file name; empty = no title</value>
+  </data>
+  <data name="Container_ColLanguage" xml:space="preserve">
+    <value>LANGUAGE</value>
+  </data>
+  <data name="Container_ColName" xml:space="preserve">
+    <value>NAME</value>
+  </data>
+  <data name="Container_KeepTooltip" xml:space="preserve">
+    <value>Unchecked = the element is left out of the result</value>
+  </data>
+  <data name="Container_LanguageTooltip" xml:space="preserve">
+    <value>Track language (ISO 639-2) - players pick audio and subtitles by it</value>
+  </data>
+  <data name="Container_NameTooltip" xml:space="preserve">
+    <value>Track name shown by players, e.g. &apos;Commentary&apos;; empty = no name</value>
+  </data>
+  <data name="Container_FlagDefaultLabel" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Container_FlagDefaultTooltip" xml:space="preserve">
+    <value>Players start with this track. One per type - checking it clears the flag on the other tracks of the same type</value>
+  </data>
+  <data name="Container_FlagForcedLabel" xml:space="preserve">
+    <value>Forced</value>
+  </data>
+  <data name="Container_FlagForcedTooltip" xml:space="preserve">
+    <value>Forced subtitles - shown even with subtitles turned off (e.g. dialogue in a foreign language)</value>
+  </data>
+  <data name="Container_MoveUpTooltip" xml:space="preserve">
+    <value>Move up (order of tracks in the result)</value>
+  </data>
+  <data name="Container_MoveDownTooltip" xml:space="preserve">
+    <value>Move down (order of tracks in the result)</value>
+  </data>
+  <data name="Container_RemoveTooltip" xml:space="preserve">
+    <value>Remove the added track from the list</value>
+  </data>
+  <data name="Container_SumSource" xml:space="preserve">
+    <value>SOURCE</value>
+  </data>
+  <data name="Container_SumSourceTooltip" xml:space="preserve">
+    <value>Size of the source file</value>
+  </data>
+  <data name="Container_SumVideo" xml:space="preserve">
+    <value>SOURCE VIDEO</value>
+  </data>
+  <data name="Container_SumVideoTooltip" xml:space="preserve">
+    <value>Size of the video track in the source - the new HEVC replaces it</value>
+  </data>
+  <data name="Container_SumKept" xml:space="preserve">
+    <value>KEPT</value>
+  </data>
+  <data name="Container_SumKeptTooltip" xml:space="preserve">
+    <value>Audio, subtitles and attachments from the source that go to the result</value>
+  </data>
+  <data name="Container_SumRemoved" xml:space="preserve">
+    <value>REMOVED</value>
+  </data>
+  <data name="Container_SumRemovedTooltip" xml:space="preserve">
+    <value>Source elements left out of the result - that much is saved</value>
+  </data>
+  <data name="Container_SumAdded" xml:space="preserve">
+    <value>ADDED</value>
+  </data>
+  <data name="Container_SumAddedTooltip" xml:space="preserve">
+    <value>Tracks from added files</value>
+  </data>
+  <data name="Container_SumResult" xml:space="preserve">
+    <value>RESULT (EST.)</value>
+  </data>
+  <data name="Container_SumResultTooltip" xml:space="preserve">
+    <value>SIZE mode: video from the budget (GB/h × duration) plus the rest. QUALITY mode: the video size depends on the material, so only the rest is shown</value>
+  </data>
+  <data name="Settings_ContainerProblem" xml:space="preserve">
+    <value>Not saved - container plan: {0}</value>
+  </data>
+  <data name="Error_ContainerNoOutput" xml:space="preserve">
+    <value>mkvmerge returned no information about {0}.</value>
+  </data>
+  <data name="Error_ContainerUnrecognized" xml:space="preserve">
+    <value>mkvmerge does not recognize {0}. {1}</value>
+  </data>
+  <data name="Error_ContainerTrackMissing" xml:space="preserve">
+    <value>The file has no track {0} ({1}) from the container plan - open the CONTAINER tab and save the settings again.</value>
+  </data>
+  <data name="Error_ContainerLayoutChanged" xml:space="preserve">
+    <value>The file&apos;s tracks do not match the container plan - open the CONTAINER tab and save the settings again.</value>
+  </data>
+  <data name="Error_ContainerAttachmentMissing" xml:space="preserve">
+    <value>The file has no attachment {0} from the container plan.</value>
+  </data>
+  <data name="Error_ContainerFileMissing" xml:space="preserve">
+    <value>Added file not found: {0}</value>
+  </data>
+  <data name="Error_ContainerPlanMissing" xml:space="preserve">
+    <value>settings.txt refers to a container plan, but {0} is missing - save the settings again.</value>
+  </data>
+  <data name="Error_ContainerPlanInvalid" xml:space="preserve">
+    <value>Cannot read {0} ({1}) - save the settings again.</value>
+  </data>
+  <data name="Log_ContainerUnchanged" xml:space="preserve">
+    <value>Container: audio, subtitles, chapters and attachments copied unchanged</value>
+  </data>
+  <data name="Log_ContainerEdited" xml:space="preserve">
+    <value>Container: by plan - audio {0} of {1}, subtitles {2} of {3}, from added files: {4}</value>
+  </data>
+  <data name="Log_ContainerChaptersRemoved" xml:space="preserve">
+    <value>Container: chapters removed ({0})</value>
+  </data>
+  <data name="Log_ContainerAttachmentsRemoved" xml:space="preserve">
+    <value>Container: attachments removed: {0} of {1}</value>
+  </data>
+  <data name="Log_ContainerTitle" xml:space="preserve">
+    <value>Container: title &quot;{0}&quot;</value>
+  </data>
+  <data name="Log_ContainerTitleRemoved" xml:space="preserve">
+    <value>Container: title removed</value>
+  </data>
+  <data name="Log_ContainerFromFile" xml:space="preserve">
+    <value>from {0}</value>
+  </data>
+  <data name="Help_Container_Header" xml:space="preserve">
+    <value>CONTAINER - TRACKS, SIZES AND ADDED FILES</value>
+  </data>
+  <data name="Help_Container_1" xml:space="preserve">
+    <value>The CONTAINER tab lists every element of the file with its size: video, audio, subtitles, attachments (e.g. fonts for ASS subtitles) and chapters. Sizes come from the statistics written by mkvmerge and MakeMKV; files without them (made by ffmpeg, TS recordings) are measured automatically by reading the whole file - seconds on an SSD, up to a few minutes for a large file on a hard disk. The measuring runs in the background, one file at a time in the order of selection, so you can work on other files meanwhile; during the conversion it gives way to it on the disk. PRIORITIZE measures the selected file right away - the paused file continues from where it stopped afterwards. STOP ANALYSIS ends it - the sizes stay unknown, but editing works normally; ANALYZE AGAIN measures again. You do not have to wait for the measuring - saving the settings stores what is selected in the CONTAINER tab, and the measuring continues in the background. The tiles below the switch show what the result keeps, what is removed and the estimated size of the result.</value>
+  </data>
+  <data name="Help_Container_2" xml:space="preserve">
+    <value>By default COPY UNCHANGED is selected: the result gets everything from the source except the old video. EDIT CONTENTS works like MKVToolNix: uncheck elements to remove them, change the language, name, default and forced flags, the order (arrows) and the file title, and add tracks from other files with ADD FILE... (dubs, .srt subtitles, another .mkv). A language code in the added file&apos;s name (Film.pl.srt, Film.eng.ac3) is picked up automatically. The plan is saved with the other settings (container.json next to settings.txt) and applied when muxing in step [9]. It is checked before encoding, so a missing added file is reported at once, not after hours of work.</value>
+  </data>
+  <data name="Help_Container_3" xml:space="preserve">
+    <value>The plan is saved with the button in the SETTINGS tab, together with the other settings. &apos;Apply to all&apos; copies the conversion settings and crop by default; checking &apos;container plan&apos; also copies the plan - only to files with the same layout of audio and subtitle tracks (numbers, codecs, languages - e.g. episodes of one release). If any file has a different layout, the save is stopped with an error and nothing changes. Added files and the file title are not copied, because they belong to one film - only a removed title is removed everywhere.</value>
+  </data>
+  <data name="Container_MeasuringFile" xml:space="preserve">
+    <value>{0}: measuring track sizes...</value>
+  </data>
+  <data name="Settings_ApplyEncoding" xml:space="preserve">
+    <value>conversion settings and crop</value>
+  </data>
+  <data name="Settings_ApplyEncodingTooltip" xml:space="preserve">
+    <value>Mode, CRF/budget, preset, GPU, denoising, deinterlacing, resolution, action scene protection and crop. The container plans of the other files stay unchanged</value>
+  </data>
+  <data name="Settings_ApplyContainer" xml:space="preserve">
+    <value>container plan (CONTAINER tab)</value>
+  </data>
+  <data name="Settings_ApplyContainerTooltip" xml:space="preserve">
+    <value>Only for files with the same layout of audio and subtitle tracks - a different layout stops the save with an error. Without &apos;conversion settings&apos; the plan goes only to files that already have saved settings</value>
+  </data>
+  <data name="Settings_ApplyAllNothing" xml:space="preserve">
+    <value>Check what to apply to all files.</value>
+  </data>
+  <data name="Settings_SkippedNew" xml:space="preserve">
+    <value> Skipped files without settings: {0}.</value>
+  </data>
+  <data name="ApplyAll_ContainerQuestion" xml:space="preserve">
+    <value>Replace the container plan in the files that already have saved settings?
+
+Files with settings: {0}
+New files (without settings, skipped): {1}
+
+Their conversion settings and crop stay unchanged.</value>
+  </data>
+  <data name="ApplyAll_ReplacePlans" xml:space="preserve">
+    <value>Replace plans</value>
+  </data>
+  <data name="ApplyAll_ContainerMismatch" xml:space="preserve">
+    <value>The container plan cannot be applied to:
+
+{0}
+
+Nothing has been saved. The plan fits only files with the same layout of audio and subtitle tracks (numbers, codecs, languages) - uncheck &apos;container plan&apos; or prepare the plans of these files separately.</value>
+  </data>
+  <data name="ApplyAll_ProblemLayout" xml:space="preserve">
+    <value>{0} - different track layout</value>
+  </data>
+  <data name="ApplyAll_ProblemRead" xml:space="preserve">
+    <value>{0} - cannot read the container ({1})</value>
+  </data>
+  <data name="ApplyAll_ProblemSettings" xml:space="preserve">
+    <value>{0} - cannot read the saved settings ({1})</value>
+  </data>
+  <data name="ApplyAll_SourceUnreadable" xml:space="preserve">
+    <value>Cannot read the container of the current file, so its plan cannot be compared with the other files: {0}</value>
+  </data>
+  <data name="Container_GoToSave" xml:space="preserve">
+    <value>GO TO SAVE</value>
+  </data>
+  <data name="Container_GoToSaveTooltip" xml:space="preserve">
+    <value>The plan is saved together with the other settings of the file - with the SAVE button in the SETTINGS tab, where you also choose what to apply to all files</value>
+  </data>
+  <data name="ApplyAll_ProblemMore" xml:space="preserve">
+    <value>   ...and {0} more</value>
+  </data>
+  <data name="Loading_Analyzing" xml:space="preserve">
+    <value>Analyzing the file...</value>
+  </data>
+  <data name="Loading_Frame" xml:space="preserve">
+    <value>Extracting the preview frame...</value>
+  </data>
+  <data name="Loading_FrameAndCrop" xml:space="preserve">
+    <value>Detecting black bars and extracting the frame...</value>
+  </data>
+  <data name="Loading_Container" xml:space="preserve">
+    <value>Reading the container contents...</value>
+  </data>
+  <data name="Busy_Title" xml:space="preserve">
+    <value>Analysis in progress</value>
+  </data>
+  <data name="Busy_Preview" xml:space="preserve">
+    <value>You cannot switch to another file now - the CROP tab is analyzing the current file (black bar detection and the preview frame).
+
+It usually takes a few seconds.</value>
+  </data>
+  <data name="Busy_File" xml:space="preserve">
+    <value>You cannot switch to another file now - the selected file is still being read (MediaInfo, container contents).
+
+It takes a moment.</value>
+  </data>
+  <data name="Container_CancelAnalysis" xml:space="preserve">
+    <value>STOP ANALYSIS</value>
+  </data>
+  <data name="Container_CancelAnalysisTooltip" xml:space="preserve">
+    <value>Stops measuring track sizes of this file (also when it is waiting in the analysis queue). Container editing keeps working - only the track sizes are missing</value>
+  </data>
+  <data name="Container_RetryAnalysis" xml:space="preserve">
+    <value>ANALYZE AGAIN</value>
+  </data>
+  <data name="Container_RetryAnalysisTooltip" xml:space="preserve">
+    <value>Measures the track sizes again</value>
+  </data>
+  <data name="Container_AnalysisCancelled" xml:space="preserve">
+    <value>Analysis stopped - the track sizes are unknown, container editing works normally. ANALYZE AGAIN measures them again.</value>
+  </data>
+  <data name="Container_Prioritize" xml:space="preserve">
+    <value>PRIORITIZE</value>
+  </data>
+  <data name="Container_PrioritizeTooltip" xml:space="preserve">
+    <value>The analysis of this file starts right away. The current analysis of another file is paused and continues from where it stopped once this one finishes</value>
+  </data>
+  <data name="Container_MeasuringYielding" xml:space="preserve">
+    <value>The container has no track statistics - measuring sizes by reading the whole file: {0:N0} % (conversion in progress - it has priority for the disk)</value>
+  </data>
+  <data name="Container_MeasureWaiting" xml:space="preserve">
+    <value>The container has no track statistics - size measuring is waiting in the analysis queue (files ahead: {0}).</value>
+  </data>
+  <data name="Container_MeasureSuspended" xml:space="preserve">
+    <value>Size measuring paused at {0:N0} % because another file got priority - it continues from this point when its turn comes.</value>
+  </data>
+  <data name="Container_MeasureNow" xml:space="preserve">
+    <value>Now measuring: {0} - {1:N0} %.</value>
+  </data>
+  <data name="Settings_WaitingForCrop" xml:space="preserve">
+    <value>Waiting for the crop analysis to finish (black bar detection, preview frame) - saving starts by itself in a moment...</value>
+  </data>
+  <data name="Log_SourceVfr" xml:space="preserve">
+    <value>Source: variable frame rate (VFR) - frame times will be checked before the file is assembled</value>
+  </data>
+  <data name="Step_ReadSourceFrames" xml:space="preserve">
+    <value>[9] Reading the frame times of the source video</value>
+  </data>
+  <data name="Log_SkipSourceFrames" xml:space="preserve">
+    <value>[9] source_frames.txt found - source frame times already read</value>
+  </data>
+  <data name="Log_VideoStartAudio" xml:space="preserve">
+    <value>Video start in the output: {0:N3} ms - relative to the audio (track {1}) the same as in the source</value>
+  </data>
+  <data name="Log_VideoStartVideo" xml:space="preserve">
+    <value>Video start in the output: {0:N3} ms - the same as the source video</value>
+  </data>
+  <data name="Log_AudioAnchorNotMatched" xml:space="preserve">
+    <value>The audio packets after muxing differ from the source packets (e.g. TS splits audio into packets differently) - the video start is based on the source video, the audio position check after muxing is skipped</value>
+  </data>
+  <data name="Log_SyncCheckAudioOk" xml:space="preserve">
+    <value>Sync check: the audio (track {0}) is at its intended place in the output - difference {1:N3} ms</value>
+  </data>
+  <data name="Error_SyncAudio" xml:space="preserve">
+    <value>The audio (track {0}) in the output file is {1:N3} ms away from its place relative to the video (allowed {2:N3} ms) - the picture would be out of sync with the audio. The faulty output file was deleted.</value>
+  </data>
+  <data name="Error_SyncAudioMissing" xml:space="preserve">
+    <value>The output file does not contain the audio of source track {0} unchanged - sync cannot be checked. The faulty output file was deleted.</value>
+  </data>
+  <data name="Log_TimestampsConstant" xml:space="preserve">
+    <value>Source frame times match the constant stream rate ({0:N3} fps) within the source precision ({1:N3} ms)</value>
+  </data>
+  <data name="Log_TimestampsVariable" xml:space="preserve">
+    <value>Source frame times differ from the constant rate in the stream header (average {0:N3} fps, header {1:N3} fps, drift up to {2:N2} s) - the video gets the source frame times</value>
+  </data>
+  <data name="Log_TimestampsNoHeaderRate" xml:space="preserve">
+    <value>The stream header gives no frame rate - the video gets the source frame times (average {0:N3} fps)</value>
+  </data>
+  <data name="Log_SourceTimestampsDuplicated" xml:space="preserve">
+    <value>The source has damaged timestamps (several frames at the same time) - the video gets the constant rate from the stream header, a frame-by-frame sync check is not possible</value>
+  </data>
+  <data name="Step_ReadOutputFrames" xml:space="preserve">
+    <value>[9] Sync check: reading the frame times of the output file</value>
+  </data>
+  <data name="Log_SyncCheckOk" xml:space="preserve">
+    <value>Sync check: {0:N0} {1}, each at the time of its source frame - largest difference {2:N3} ms (allowed {3:N3} ms: time precision of the source and of MKV)</value>
+  </data>
+  <data name="Log_SyncCheckSkipped" xml:space="preserve">
+    <value>Frame-by-frame sync check skipped - the source has damaged timestamps</value>
+  </data>
+  <data name="Error_SyncFrameCount" xml:space="preserve">
+    <value>The output file has {0:N0} {1}, but the source has {2:N0} - the picture would be out of sync with the audio. The faulty output file was deleted.</value>
+  </data>
+  <data name="Error_SyncDeviation" xml:space="preserve">
+    <value>Frame {0:N0} ({1} from the start of the video) is {2:N3} ms away from its source time in the output file (allowed {3:N3} ms) - the picture would be out of sync with the audio. The faulty output file was deleted.</value>
+  </data>
+  <data name="Error_VideoStartProbe" xml:space="preserve">
+    <value>Could not determine the video start in mkvmerge: {0}</value>
+  </data>
+  <data name="Error_TimestampsUnreadable" xml:space="preserve">
+    <value>Cannot read frame timestamps from the ffmpeg frame list (line: {0})</value>
+  </data>
+  <data name="Plural_Frame_One" xml:space="preserve">
+    <value>frame</value>
+  </data>
+  <data name="Plural_Frame_Few" xml:space="preserve">
+    <value>frames</value>
+  </data>
+  <data name="Plural_Frame_Many" xml:space="preserve">
+    <value>frames</value>
+  </data>
+  <data name="Convert_ShutdownAfter" xml:space="preserve">
+    <value>Shut down after</value>
+  </data>
+  <data name="Convert_ShutdownDelayItem" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Convert_ShutdownTooltip" xml:space="preserve">
+    <value>When the whole queue is finished, the program counts down the selected time and shuts the computer down - also when it is locked. The countdown can be cancelled. The option can be changed during conversion too; STOP cancels the shutdown.</value>
+  </data>
+  <data name="Shutdown_Title" xml:space="preserve">
+    <value>Shutting down</value>
+  </data>
+  <data name="Shutdown_Caption" xml:space="preserve">
+    <value>until shutdown</value>
+  </data>
+  <data name="Shutdown_Message" xml:space="preserve">
+    <value>The computer will shut down automatically. Open programs will be closed without asking - unsaved work in them will be lost. Pending Windows updates will be installed during shutdown.</value>
+  </data>
+  <data name="Shutdown_Now" xml:space="preserve">
+    <value>Shut down now</value>
+  </data>
+  <data name="Shutdown_EnabledLog" xml:space="preserve">
+    <value>The computer will shut down when the queue is finished (countdown {0} min)</value>
+  </data>
+  <data name="Shutdown_DisabledLog" xml:space="preserve">
+    <value>Shutdown after the queue - cancelled</value>
+  </data>
+  <data name="Shutdown_CountdownLog" xml:space="preserve">
+    <value>Queue finished - countdown to shutdown: {0} min</value>
+  </data>
+  <data name="Shutdown_CancelledLog" xml:space="preserve">
+    <value>Shutdown cancelled</value>
+  </data>
+  <data name="Shutdown_NowLog" xml:space="preserve">
+    <value>Shutting down the computer...</value>
+  </data>
+  <data name="Shutdown_Failed" xml:space="preserve">
+    <value>Could not shut down the computer: {0}</value>
+  </data>
+  <data name="Power_KeepAwakeReason" xml:space="preserve">
+    <value>Video conversion (Konwerteroinator 3000)</value>
+  </data>
+  <data name="Power_BlockReason" xml:space="preserve">
+    <value>Video conversion in progress - restarting would interrupt encoding.</value>
+  </data>
+  <data name="Power_ProtectionLog" xml:space="preserve">
+    <value>Until the conversion ends, the computer will not sleep and Windows will not restart without your consent</value>
+  </data>
+  <data name="Help_Shutdown_Header" xml:space="preserve">
+    <value>SHUTDOWN AND CONVERSION PROTECTION</value>
+  </data>
+  <data name="Help_Shutdown_1" xml:space="preserve">
+    <value>During conversion the computer does not go to sleep when idle (the screen may still turn off and lock), and restarts - e.g. after a Windows update - are held back: Windows shows the &quot;These apps are preventing restart&quot; screen with the reason and waits for the user to decide. No program can stop a forced restart (e.g. shutdown /f or a deadline set by company policy). The &quot;Shut down after&quot; option next to the START button shuts the computer down when the whole queue is finished (not after STOP): a window on top counts down the selected time and flashes on the taskbar; it can be cancelled or used to shut down right away. Shutdown also works on a locked computer and closes other programs without asking.</value>
+  </data>
+</root>

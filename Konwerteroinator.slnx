@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Konwerteroinator/Konwerteroinator.csproj" />
+    <Project Path="src/Konwerteroinator.Core/Konwerteroinator.Core.csproj" />
+    <Project Path="src/Konwerteroinator.Localization/Konwerteroinator.Localization.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Konwerteroinator - okno aplikacji (WPF): wygląd, animacje, obsługa przycisków.
+    Samą konwersję zleca projektowi Konwerteroinator.Core.
+  -->
+
+  <PropertyGroup>
+    <!-- WinExe = aplikacja okienkowa, Windows nie otwiera dla niej konsoli -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Ikona pliku .exe (Eksplorator, skróty, pasek zadań). Plik .ico tworzy
+         scripts\make-icon.ps1 z obrazu Assets\icon.png. -->
+    <ApplicationIcon>Assets\Konwerteroinator.ico</ApplicationIcon>
+    <!-- Tylko języki programu - wydanie self-contained dołączyłoby tłumaczenia
+         WPF na kilkanaście innych języków (osobne foldery obok exe) -->
+    <SatelliteResourceLanguages>en;pl</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Konwerteroinator.Core\Konwerteroinator.Core.csproj" />
+    <ProjectReference Include="..\Konwerteroinator.Localization\Konwerteroinator.Localization.csproj" />
+  </ItemGroup>
+
+  <!-- Ta sama ikona w pasku tytułu okna (Icon w MainWindow.xaml) - wkompilowana jako zasób WPF -->
+  <ItemGroup>
+    <Resource Include="Assets\Konwerteroinator.ico" />
+  </ItemGroup>
+
+  <!--
+    Narzędzia (ffmpeg, mkvmerge, MediaInfo, dovi_tool, hdr10plus_tool) są
+    kopiowane z folderu apps\ do podfolderu tools\ obok Konwerteroinator.exe.
+    Tak samo rozmieści je instalator. PreserveNewest = kopiowanie tylko
+    przy pierwszej kompilacji i po podmianie pliku na nowszy.
+  -->
+  <ItemGroup>
+    <None Include="..\..\apps\*.exe"
+          Link="tools\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
+  </ItemGroup>
+
+</Project>

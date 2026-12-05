@@ -1,0 +1,9 @@
+# Teksty: w repozytorium LF, na Windows CRLF
+* text=auto
+
+# Pliki binarne
+*.png binary
+*.ico binary
+
+# Narzędzia zewnętrzne (ffmpeg.exe ma ponad 100 MB) - przez Git LFS
+apps/*.exe filter=lfs diff=lfs merge=lfs -text
