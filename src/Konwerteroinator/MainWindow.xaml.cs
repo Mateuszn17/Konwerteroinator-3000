@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -55,6 +55,8 @@ public partial class MainWindow : Window
         InitializeShutdownOption();
         ShowContainerNoSelection();
         ShowQueueCounters(0, 0, 0, 0);
+        InitializeStageStrip();
+        InitializeStageView();
         TxtPercent.Text = $"{0.0:N1} %";   // separator dziesiętny według języka
         StartTitleGradient();
         ShowPanel(PanelSettings);

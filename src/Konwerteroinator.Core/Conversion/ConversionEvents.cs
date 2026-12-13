@@ -1,4 +1,4 @@
-using Konwerteroinator.Core.Tools;
+﻿using Konwerteroinator.Core.Tools;
 
 namespace Konwerteroinator.Core.Conversion;
 
@@ -20,6 +20,37 @@ public enum LogKind
 }
 
 /// <summary>
+/// Etap pracy nad jednym filmem - okno pokazuje każdy jako osobny chip,
+/// w kolejności wykonywania. Kroki [8] (zmiana nazwy pliku) i [10] (sprzątanie)
+/// trwają chwilę i nie mają własnego etapu.
+/// </summary>
+public enum ConversionStage
+{
+    /// <summary>Krok 0: MediaInfo, plan kontenera.</summary>
+    Analysis,
+    /// <summary>[1] Wyjęcie oryginalnego HEVC (tylko Dolby Vision / HDR10+).</summary>
+    ExtractSource,
+    /// <summary>[2] Metadane Dolby Vision (RPU).</summary>
+    DolbyVisionMetadata,
+    /// <summary>[3] Metadane HDR10+ (JSON).</summary>
+    Hdr10PlusMetadata,
+    /// <summary>[4] Transkodowanie - najdłuższy etap.</summary>
+    Encode,
+    /// <summary>[5] Wyjęcie przetranskodowanego HEVC.</summary>
+    ExtractEncoded,
+    /// <summary>[6] Wstrzyknięcie Dolby Vision.</summary>
+    InjectDolbyVision,
+    /// <summary>[7] Wstrzyknięcie HDR10+.</summary>
+    InjectHdr10Plus,
+    /// <summary>[9] przed muxem: czasy klatek źródła i start obrazu względem dźwięku.</summary>
+    FrameTiming,
+    /// <summary>[9] mkvmerge.</summary>
+    Mux,
+    /// <summary>[9] po muxie: kontrola synchronizacji klatka po klatce i dźwięku.</summary>
+    SyncCheck,
+}
+
+/// <summary>
 /// Zdarzenie z przebiegu konwersji. Wszystkie płyną jednym kanałem
 /// (IProgress&lt;ConversionEvent&gt;), więc okno dostaje je w tej samej
 /// kolejności, w jakiej zaszły, i rozpoznaje typ przez dopasowanie wzorca:
@@ -36,8 +67,28 @@ public sealed record QueueEvent(int Total, int Processed, int Succeeded, int Fai
 /// <summary>Przejście do kolejnego filmu (jeszcze przed ewentualną pauzą).</summary>
 public sealed record FileEvent(VideoFile File) : ConversionEvent;
 
-/// <summary>Bieżący krok: numer 1-10 (0 = poza krokami) i opis do paska stanu.</summary>
-public sealed record StepEvent(int Step, string Text) : ConversionEvent;
+/// <summary>Etapy, przez które przejdzie bieżący film (znane po analizie pliku), w kolejności.</summary>
+public sealed record StagesEvent(IReadOnlyList<ConversionStage> Stages, StageDetails Details) : ConversionEvent;
+
+/// <summary>Szczegóły pracy nad filmem, od których zależy wygląd etapów w oknie (animacja, opis).</summary>
+/// <param name="UsesGpu">Kodowanie przez NVENC; false = x265.</param>
+/// <param name="Denoise">Odszumianie (filtr hqdn3d) przed kodowaniem.</param>
+/// <param name="DvSourceProfile">
+/// Profil Dolby Vision źródła (np. "7"), gdy metadane są konwertowane do profilu 8.1; null = bez konwersji.
+/// </param>
+public sealed record StageDetails(bool UsesGpu, bool Denoise, string? DvSourceProfile);
+
+/// <summary>
+/// Bieżący krok: numer 1-10 (0 = poza krokami), opis do paska stanu i etap;
+/// <paramref name="Stage"/> = null - etap się nie zmienia (krótkie kroki bez własnego etapu).
+/// </summary>
+public sealed record StepEvent(int Step, string Text, ConversionStage? Stage = null) : ConversionEvent;
+
+/// <summary>
+/// Etap się skończył, a następny zacznie się po <paramref name="Duration"/> - przerwa,
+/// żeby przy krótkich plikach etapy nie migały (okno wygasza w niej animację etapu).
+/// </summary>
+public sealed record StageWaitEvent(TimeSpan Duration) : ConversionEvent;
 
 /// <summary>Postęp pracującego narzędzia.</summary>
 public sealed record ProgressEvent(ProcessProgress Progress) : ConversionEvent;

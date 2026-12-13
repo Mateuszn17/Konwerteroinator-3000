@@ -5,8 +5,8 @@ namespace Konwerteroinator.Ui;
 
 /// <summary>
 /// Drobne ustawienia programu zapamiętywane między uruchomieniami: ostatni
-/// folder roboczy i język. Plik leży w profilu użytkownika:
-/// %LOCALAPPDATA%\Konwerteroinator 3000\preferences.txt (klucz=wartość),
+/// folder roboczy, język i widok sekcji w KONWERSJI (animacja / dziennik).
+/// Plik leży w profilu użytkownika: %LOCALAPPDATA%\Konwerteroinator 3000\preferences.txt (klucz=wartość),
 /// a w wydaniu portable - w folderze programu (<see cref="PortableMode"/>).
 /// Błąd odczytu lub zapisu nie przeszkadza w pracy - wtedy po prostu nic
 /// nie zostaje zapamiętane.
@@ -15,6 +15,7 @@ internal static class UserPreferences
 {
     private const string FolderKey = "last_folder";
     private const string LanguageKey = "language";
+    private const string ConversionViewKey = "conversion_view";
     private const string FileName = "preferences.txt";
 
     private static string FilePath => PortableMode.IsActive
@@ -29,6 +30,14 @@ internal static class UserPreferences
     public static string LoadLanguage() => Get(LanguageKey);
 
     public static void SaveLanguage(string code) => Set(LanguageKey, code);
+
+    public const string ConversionViewAnimation = "animation";
+    public const string ConversionViewLog = "log";
+
+    /// <summary>Widok sekcji w KONWERSJI: animacja etapu albo dziennik; "" = domyślny (animacja).</summary>
+    public static string LoadConversionView() => Get(ConversionViewKey);
+
+    public static void SaveConversionView(string view) => Set(ConversionViewKey, view);
 
     private static string Get(string key) => ReadAll().GetValueOrDefault(key, "");
 

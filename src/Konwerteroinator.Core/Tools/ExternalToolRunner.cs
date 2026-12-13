@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -8,7 +8,8 @@ namespace Konwerteroinator.Core.Tools;
 
 /// <summary>
 /// Uruchamianie narzędzi z paskiem postępu w konsoli: mkvmerge, dovi_tool,
-/// hdr10plus_tool. Postęp odczytywany jest z ich wyjścia tekstowego.
+/// hdr10plus_tool. Postęp odczytywany jest z ich wyjścia tekstowego, a gdy
+/// narzędzie go nie wypisuje - z liczby bajtów, które przeczytało z dysku.
 /// </summary>
 public static class ExternalToolRunner
 {
@@ -24,6 +25,9 @@ public static class ExternalToolRunner
     /// <summary>Po tylu znakach bez końca linii tekst jest przetwarzany mimo wszystko.</summary>
     private const int MaxLineLength = 4096;
 
+    /// <summary>Co ile odczytywany jest licznik bajtów przeczytanych przez narzędzie.</summary>
+    private static readonly TimeSpan ReadPollInterval = TimeSpan.FromMilliseconds(500);
+
     /// <summary>
     /// Uruchamia narzędzie i czeka na zakończenie.
     /// </summary>
@@ -37,6 +41,12 @@ public static class ExternalToolRunner
     /// Kody wyjścia uznawane za sukces; domyślnie tylko 0. mkvmerge zwraca 1
     /// przy ostrzeżeniach - wtedy podaje się [0, 1].
     /// </param>
+    /// <param name="expectedReadBytes">
+    /// Ile bajtów narzędzie przeczyta z dysku przez całą pracę; 0 = postęp tylko z wyjścia
+    /// tekstowego. dovi_tool i hdr10plus_tool rysują pasek postępu wyłącznie w oknie konsoli -
+    /// z przekierowanym wyjściem nie wypisują nic. Ich praca to odczyt pliku HEVC od początku
+    /// do końca (wstrzykiwanie: dwa razy), więc postęp = przeczytane bajty / spodziewane.
+    /// </param>
     /// <returns>Kod wyjścia narzędzia.</returns>
     /// <exception cref="ToolFailedException">Kod wyjścia spoza listy dozwolonych.</exception>
     /// <exception cref="OperationCanceledException">Przerwano przez <paramref name="ct"/>.</exception>
@@ -44,7 +54,8 @@ public static class ExternalToolRunner
                                            IProgress<ProcessProgress>? progress = null,
                                            IProgress<string>? log = null,
                                            IReadOnlyCollection<int>? okExitCodes = null,
-                                           CancellationToken ct = default)
+                                           CancellationToken ct = default,
+                                           long expectedReadBytes = 0)
     {
         okExitCodes ??= [0];
 
@@ -57,6 +68,11 @@ public static class ExternalToolRunner
 
         var parser = new ProgressParser(progress, log);
         progress?.Report(new ProcessProgress { EtaPending = true });
+
+        using var stopPolling = new CancellationTokenSource();
+        Task polling = expectedReadBytes > 0
+            ? PollReadProgressAsync(process, expectedReadBytes, parser, stopPolling.Token)
+            : Task.CompletedTask;
 
         // Czytamy blokami znaków, a nie liniami: paski postępu odświeżają się
         // znakiem powrotu karetki (\r) bez nowej linii, więc ReadLine czekałby
@@ -83,6 +99,8 @@ public static class ExternalToolRunner
         if (line.Length > 0) parser.Handle(line.ToString());   // ostatnia linia bez entera
 
         await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+        await stopPolling.CancelAsync().ConfigureAwait(false);
+        await polling.ConfigureAwait(false);
         string errors = await stdErr.ConfigureAwait(false);
 
         ct.ThrowIfCancellationRequested();
@@ -104,14 +122,38 @@ public static class ExternalToolRunner
     }
 
     /// <summary>
+    /// Postęp z licznika bajtów przeczytanych przez proces (<see cref="NativeProcess.ReadBytes"/>),
+    /// co pół sekundy do końca pracy. Najwyżej 99% - 100% oznacza udane zakończenie narzędzia.
+    /// </summary>
+    private static async Task PollReadProgressAsync(Process process, long expectedBytes, ProgressParser parser,
+                                                    CancellationToken stop)
+    {
+        try
+        {
+            while (true)
+            {
+                await Task.Delay(ReadPollInterval, stop).ConfigureAwait(false);
+                if (NativeProcess.ReadBytes(process) is long read)
+                {
+                    parser.HandlePercent(Math.Min(99.0, read * 100.0 / expectedBytes));
+                }
+            }
+        }
+        catch (OperationCanceledException) { }   // narzędzie skończyło pracę
+    }
+
+    /// <summary>
     /// Rozpoznaje linie z postępem i liczy ETA. Osobna klasa, bo trzyma stan
-    /// między liniami (ostatni procent, moment startu).
+    /// między liniami (ostatni procent, moment startu). Postęp z licznika odczytów
+    /// przychodzi z innego wątku niż linie wyjścia, stąd blokada (lock = std::mutex
+    /// z std::lock_guard na czas bloku).
     /// </summary>
     private sealed class ProgressParser(IProgress<ProcessProgress>? progress, IProgress<string>? log)
     {
+        private readonly Lock _sync = new();
         private readonly Stopwatch _clock = Stopwatch.StartNew();
         private readonly EtaEstimator _etaEstimator = new();
-        private int _lastPercent = -1;
+        private double _lastPercent = -1;
         private int _lastLoggedPercent = -100;
 
         public void Handle(string rawLine)
@@ -135,30 +177,34 @@ public static class ExternalToolRunner
             log?.Report(line);
         }
 
-        private void HandlePercent(int pct)
+        public void HandlePercent(double pct)
         {
-            // Narzędzia nie podają własnego ETA - ekstrapolacja liniowa postępu,
-            // uśredniona z ostatnich 5 s. Poniżej 3% wynik byłby zbyt przypadkowy.
-            TimeSpan? rawEta = pct switch
+            lock (_sync)
             {
-                >= 100 => TimeSpan.Zero,
-                >= 3 => TimeSpan.FromSeconds(_clock.Elapsed.TotalSeconds * ((100.0 - pct) / pct)),
-                _ => null,
-            };
-            TimeSpan? eta = _etaEstimator.Update(rawEta);
-
-            if (pct != _lastPercent)
-            {
-                progress?.Report(new ProcessProgress { Percent = pct, Eta = eta, EtaPending = _etaEstimator.IsWarmingUp });
-
-                // Do dziennika co 5% - inaczej pasek zalałby go setkami linii
-                if (pct - _lastLoggedPercent >= LogEveryPercent || pct == 100)
+                // Narzędzia nie podają własnego ETA - ekstrapolacja liniowa postępu,
+                // uśredniona z ostatnich 5 s. Poniżej 3% wynik byłby zbyt przypadkowy.
+                TimeSpan? rawEta = pct switch
                 {
-                    _lastLoggedPercent = pct;
-                    log?.Report(string.Format(Strings.Log_Progress, pct));
+                    >= 100 => TimeSpan.Zero,
+                    >= 3 => TimeSpan.FromSeconds(_clock.Elapsed.TotalSeconds * ((100.0 - pct) / pct)),
+                    _ => null,
+                };
+                TimeSpan? eta = _etaEstimator.Update(rawEta);
+
+                if (pct != _lastPercent)
+                {
+                    progress?.Report(new ProcessProgress { Percent = pct, Eta = eta, EtaPending = _etaEstimator.IsWarmingUp });
+
+                    // Do dziennika co 5% - inaczej pasek zalałby go setkami linii
+                    int whole = (int)pct;
+                    if (whole - _lastLoggedPercent >= LogEveryPercent || whole == 100)
+                    {
+                        _lastLoggedPercent = whole;
+                        log?.Report(string.Format(Strings.Log_Progress, whole));
+                    }
                 }
+                _lastPercent = pct;
             }
-            _lastPercent = pct;
         }
     }
 }

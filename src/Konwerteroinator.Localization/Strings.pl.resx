@@ -550,20 +550,41 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
   <data name="Convert_Preparing" xml:space="preserve">
     <value>Przygotowanie...</value>
   </data>
-  <data name="Stage_Extract" xml:space="preserve">
-    <value>EKSTRAKCJA</value>
+  <data name="Stage_Analysis" xml:space="preserve">
+    <value>Analiza</value>
   </data>
-  <data name="Stage_HdrMetadata" xml:space="preserve">
-    <value>METADANE HDR</value>
+  <data name="Stage_ExtractSource" xml:space="preserve">
+    <value>Ekstrakcja źródła</value>
+  </data>
+  <data name="Stage_DolbyVision" xml:space="preserve">
+    <value>Metadane DV</value>
+  </data>
+  <data name="Stage_Hdr10Plus" xml:space="preserve">
+    <value>Metadane HDR10+</value>
   </data>
   <data name="Stage_Encode" xml:space="preserve">
     <value>KODOWANIE</value>
   </data>
-  <data name="Stage_Assemble" xml:space="preserve">
-    <value>SKŁADANIE</value>
+  <data name="Stage_ExtractEncoded" xml:space="preserve">
+    <value>Ekstrakcja wyniku</value>
+  </data>
+  <data name="Stage_InjectDolbyVision" xml:space="preserve">
+    <value>Wstrzyknięcie DV</value>
+  </data>
+  <data name="Stage_InjectHdr10Plus" xml:space="preserve">
+    <value>Wstrzyknięcie HDR10+</value>
+  </data>
+  <data name="Stage_FrameTiming" xml:space="preserve">
+    <value>Czasy klatek</value>
   </data>
   <data name="Stage_Mux" xml:space="preserve">
-    <value>MUX</value>
+    <value>Mux</value>
+  </data>
+  <data name="Stage_SyncCheck" xml:space="preserve">
+    <value>Synchronizacja</value>
+  </data>
+  <data name="Stage_SkippedTooltip" xml:space="preserve">
+    <value>Ten plik nie przechodzi przez ten etap</value>
   </data>
   <data name="Convert_Disk" xml:space="preserve">
     <value>DYSK</value>
@@ -573,6 +594,72 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
   </data>
   <data name="Convert_LogHeader" xml:space="preserve">
     <value>DZIENNIK KONWERSJI</value>
+  </data>
+  <data name="Convert_AnimHeader" xml:space="preserve">
+    <value>PRZEBIEG KONWERSJI</value>
+  </data>
+  <data name="Convert_ViewAnimation" xml:space="preserve">
+    <value>ANIMACJA</value>
+  </data>
+  <data name="Convert_ViewLog" xml:space="preserve">
+    <value>DZIENNIK</value>
+  </data>
+  <data name="Anim_Tools" xml:space="preserve">
+    <value>(Używane narzędzia: {0})</value>
+  </data>
+  <data name="Anim_Idle" xml:space="preserve">
+    <value>Animacja etapów pojawi się tutaj po rozpoczęciu konwersji</value>
+  </data>
+  <data name="Anim_Analysis" xml:space="preserve">
+    <value>Odczyt parametrów obrazu, HDR i ścieżek pliku</value>
+  </data>
+  <data name="Anim_ExtractSource" xml:space="preserve">
+    <value>Strumień HEVC wychodzi z kontenera źródła razem z metadanymi</value>
+  </data>
+  <data name="Anim_DolbyVision" xml:space="preserve">
+    <value>Z każdej klatki zdejmowane są metadane RPU Dolby Vision do DoVi.bin</value>
+  </data>
+  <data name="Anim_DolbyVisionConvert" xml:space="preserve">
+    <value>Metadane RPU Dolby Vision trafiają do DoVi.bin z konwersją profilu {0} na 8.1</value>
+  </data>
+  <data name="Anim_Hdr10Plus" xml:space="preserve">
+    <value>Jasność kolejnych scen trafia do HDR10+.json</value>
+  </data>
+  <data name="Anim_Encode" xml:space="preserve">
+    <value>Enkoder kompresuje klatkę blok po bloku, a gotowe klatki trafiają do kontenera</value>
+  </data>
+  <data name="Anim_EncodeDenoise" xml:space="preserve">
+    <value>Klatka jest odszumiana, a potem kompresowana blok po bloku</value>
+  </data>
+  <data name="Anim_ExtractEncoded" xml:space="preserve">
+    <value>Zakodowany obraz wychodzi z kontenera jako surowy HEVC</value>
+  </data>
+  <data name="Anim_InjectDolbyVision" xml:space="preserve">
+    <value>Metadane RPU z DoVi.bin trafiają przed każdą zakodowaną klatkę</value>
+  </data>
+  <data name="Anim_InjectHdr10Plus" xml:space="preserve">
+    <value>Metadane HDR10+ (SEI) trafiają do każdej zakodowanej klatki</value>
+  </data>
+  <data name="Anim_FrameTiming" xml:space="preserve">
+    <value>Czasy klatek źródła - każda klatka trafi do wyniku dokładnie w swoim czasie</value>
+  </data>
+  <data name="Anim_Mux" xml:space="preserve">
+    <value>Obraz, dźwięk i napisy są składane w FINAL.mkv</value>
+  </data>
+  <data name="Anim_SyncCheck" xml:space="preserve">
+    <value>Kontrola synchronizacji: każda klatka wyniku zgadza się z czasem źródła i dźwiękiem</value>
+  </data>
+  <data name="Anim_LabelVideo" xml:space="preserve">
+    <value>wideo</value>
+  </data>
+  <data name="Anim_LabelAudio" xml:space="preserve">
+    <value>audio</value>
+  </data>
+  <data name="Anim_LabelSubtitles" xml:space="preserve">
+    <value>napisy</value>
+  </data>
+  <data name="Anim_LabelSourceTime" xml:space="preserve">
+    <value>czas źródła</value>
   </data>
   <data name="Convert_QueueError" xml:space="preserve">
     <value>BŁĄD KOLEJKI: {0}</value>
@@ -796,6 +883,12 @@ Ukończone kroki zostają - konwersję można później wznowić.</value>
   </data>
   <data name="Help_Resume_1" xml:space="preserve">
     <value>Każdy plik dostaje własny folder roboczy (nazwa = nazwa pliku bez rozszerzenia) z settings.txt. Konwersja przebiega krokami: [1] ekstrakcja HEVC, [2] RPU DV, [3] HDR10+, [4] transkodowanie, [5] ekstrakcja wyniku, [6-7] wstrzykiwanie metadanych, [8] FINAL.hevc, [9] mux mkvmerge (audio i napisy kopiowane bez zmian; wideo dostaje czasy klatek i start obrazu ze źródła, a po muxie każda klatka jest porównywana ze źródłem z dokładnością zapisu czasu, żeby dźwięk nie rozjechał się z obrazem), [10] sprzątanie. Każdy krok jest wznawialny - po przerwaniu wystarczy uruchomić konwersję ponownie, ukończone kroki są pomijane. Do kolejki trafiają tylko pliki z zapisanymi ustawieniami. Plik jest uznawany za ukończony dopiero wtedy, gdy powstanie FINAL_*.mkv.</value>
+  </data>
+  <data name="Help_Progress_Header" xml:space="preserve">
+    <value>PRZEBIEG KONWERSJI - ETAPY I ANIMACJE</value>
+  </data>
+  <data name="Help_Progress_1" xml:space="preserve">
+    <value>Pod nazwą pliku chipy pokazują etapy pracy nad nim w kolejności: zrobione są szare, bieżący pulsuje na czerwono, a etapy, których ten plik nie dotyczy (np. Dolby Vision przy materiale SDR), są wyszarzone i zakreskowane. Pasek postępu działa w każdym kroku - także przy metadanych Dolby Vision i HDR10+, gdzie postęp jest liczony z ilości danych przeczytanych z dysku. Sekcja PRZEBIEG KONWERSJI pokazuje zapętloną animację bieżącego etapu z krótkim opisem i listą używanych narzędzi; przy zmianie etapu animacja wygasa, a kolejna pojawia się przez sekundę. Przełącznik ANIMACJA / DZIENNIK w jej prawym górnym rogu pokazuje zamiast animacji szczegółowy dziennik konwersji (zbierany zawsze, także gdy go nie widać) - wybór jest zapamiętywany. W pauzie kolejki widać pulsujący znak pauzy, a po ukończeniu całej kolejki - flagę mety.</value>
   </data>
   <data name="Help_Pause_Header" xml:space="preserve">
     <value>PAUZA, STOP I MONITORING</value>
@@ -1110,7 +1203,7 @@ Ukończone kroki zostają - konwersję można później wznowić.</value>
     <value>MediaInfo nie zwróciło opisu pliku {0}.</value>
   </data>
   <data name="Error_MediaInfoUnrecognized" xml:space="preserve">
-    <value>MediaInfo nie rozpoznał pliku (brak sekcji &quot;media&quot; w raporcie).</value>
+    <value>MediaInfo nie rozpoznał pliku - nie zawiera obsługiwanego wideo albo jest uszkodzony lub niedostępny.</value>
   </data>
   <data name="Error_SettingsOld" xml:space="preserve">
     <value>{0} jest w starszym, nieobsługiwanym formacie. Zapisz ustawienia tego pliku ponownie.</value>
@@ -1615,6 +1708,15 @@ To potrwa chwilę.</value>
   <data name="Step_ReadOutputFrames" xml:space="preserve">
     <value>[9] Kontrola synchronizacji: odczyt czasów klatek pliku wynikowego</value>
   </data>
+  <data name="Step_Analysis" xml:space="preserve">
+    <value>Analiza pliku</value>
+  </data>
+  <data name="Step_VideoStart" xml:space="preserve">
+    <value>[9] Start obrazu względem dźwięku: próbny mux początku pliku</value>
+  </data>
+  <data name="Step_SyncAudio" xml:space="preserve">
+    <value>[9] Kontrola synchronizacji: położenie dźwięku w pliku wynikowym</value>
+  </data>
   <data name="Log_SyncCheckOk" xml:space="preserve">
     <value>Kontrola synchronizacji: {0:N0} {1}, każda w czasie klatki źródła - największa różnica {2:N3} ms (dopuszczalne {3:N3} ms: dokładność zapisu czasu w źródle i w MKV)</value>
   </data>
@@ -1650,6 +1752,24 @@ To potrwa chwilę.</value>
   </data>
   <data name="Convert_ShutdownTooltip" xml:space="preserve">
     <value>Po zakończeniu całej kolejki program odliczy wybrany czas i wyłączy komputer - także zablokowany. Odliczanie można anulować. Opcję można zmienić także w trakcie konwersji; STOP wyłączenie odwołuje.</value>
+  </data>
+  <data name="Step_StageWait" xml:space="preserve">
+    <value>Oczekiwanie...</value>
+  </data>
+  <data name="Convert_KeepScreenOn" xml:space="preserve">
+    <value>Zachowaj ekran aktywny</value>
+  </data>
+  <data name="Convert_KeepScreenTooltip" xml:space="preserve">
+    <value>W trakcie konwersji ekran się nie wygasi i nie włączy się wygaszacz ekranu (ani blokada, która po nim następuje). Opcję można zmienić także w trakcie konwersji.</value>
+  </data>
+  <data name="Power_DisplayReason" xml:space="preserve">
+    <value>Podgląd konwersji wideo (Konwerteroinator 3000)</value>
+  </data>
+  <data name="Power_KeepScreenOnLog" xml:space="preserve">
+    <value>Do końca konwersji ekran pozostanie włączony</value>
+  </data>
+  <data name="Power_KeepScreenOffLog" xml:space="preserve">
+    <value>Ekran może się znów wygaszać (komputer dalej nie uśnie)</value>
   </data>
   <data name="Shutdown_Title" xml:space="preserve">
     <value>Wyłączanie komputera</value>
@@ -1694,6 +1814,6 @@ To potrwa chwilę.</value>
     <value>WYŁĄCZANIE I OCHRONA KONWERSJI</value>
   </data>
   <data name="Help_Shutdown_1" xml:space="preserve">
-    <value>W trakcie konwersji komputer nie usypia się z bezczynności (ekran może się wygasić i zablokować), a ponowne uruchomienie - np. po aktualizacji Windows - jest wstrzymane: Windows pokazuje ekran „Te aplikacje uniemożliwiają ponowne uruchomienie” z powodem i czeka na decyzję użytkownika. Restartu wymuszonego (np. shutdown /f albo termin narzucony zasadami firmy) żaden program nie zatrzyma. Opcja „Wyłącz komputer po” przy przycisku START wyłącza komputer po zakończeniu całej kolejki (nie po STOP): okno na wierzchu odlicza wybrany czas i miga na pasku zadań, można je anulować albo wyłączyć od razu. Wyłączenie działa także na zablokowanym komputerze i zamyka inne programy bez pytania.</value>
+    <value>W trakcie konwersji komputer nie usypia się z bezczynności (ekran może się wygasić i zablokować, chyba że zaznaczono „Zachowaj ekran aktywny”), a ponowne uruchomienie - np. po aktualizacji Windows - jest wstrzymane: Windows pokazuje ekran „Te aplikacje uniemożliwiają ponowne uruchomienie” z powodem i czeka na decyzję użytkownika. Restartu wymuszonego (np. shutdown /f albo termin narzucony zasadami firmy) żaden program nie zatrzyma. Opcja „Wyłącz komputer po” przy przycisku START wyłącza komputer po zakończeniu całej kolejki (nie po STOP): okno na wierzchu odlicza wybrany czas i miga na pasku zadań, można je anulować albo wyłączyć od razu. Wyłączenie działa także na zablokowanym komputerze i zamyka inne programy bez pytania. Opcja „Zachowaj ekran aktywny” sprawia, że do końca konwersji ekran się nie wygasza i nie włącza się wygaszacz ekranu (ani blokada, która po nim następuje).</value>
   </data>
 </root>

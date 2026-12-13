@@ -48,9 +48,10 @@ public sealed record MediaAnalysis
                                                         CancellationToken ct = default)
     {
         // --Language=raw: nazwy pól i wartości bez tłumaczeń i jednostek
-        // (np. Width = "3840" zamiast "3 840 pikseli")
+        // (np. Width = "3840" zamiast "3 840 pikseli").
+        // MediaInfo nie otwiera ścieżek dłuższych niż 259 znaków (pusty raport) - dostaje postać \\?\
         ProcessResult result = await ProcessRunner.CaptureAsync(
-            mediaInfoPath, ["--Language=raw", "--Output=JSON", videoPath], ct).ConfigureAwait(false);
+            mediaInfoPath, ["--Language=raw", "--Output=JSON", LongPath.ForLegacyTool(videoPath)], ct).ConfigureAwait(false);
 
         if (string.IsNullOrWhiteSpace(result.StdOut))
         {

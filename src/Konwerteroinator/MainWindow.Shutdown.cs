@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using Konwerteroinator.Localization;
@@ -15,11 +15,13 @@ public partial class MainWindow
 
     private ShutdownBlocker? _shutdownBlocker;
     private KeepAwakeRequest? _keepAwake;
+    private DisplayKeeper? _displayKeeper;
 
     /// <summary>Wywoływane w konstruktorze okna, przed jego pokazaniem.</summary>
     private void InitializeShutdownOption()
     {
         _shutdownBlocker = new ShutdownBlocker(this);
+        _displayKeeper = new DisplayKeeper(this, Strings.Power_DisplayReason);
         CmbShutdownDelay.ItemsSource = ShutdownDelays.Select(m => string.Format(Strings.Convert_ShutdownDelayItem, m)).ToList();
         CmbShutdownDelay.SelectedIndex = 0;
     }
@@ -53,6 +55,20 @@ public partial class MainWindow
             : Strings.Shutdown_DisabledLog));
     }
 
+    /// <summary>
+    /// "Zachowaj ekran aktywny" - jak wyłączenie po kolejce: domyślnie odznaczone,
+    /// zmiana działa także w trakcie konwersji i trafia do dziennika.
+    /// </summary>
+    private void ChkKeepScreen_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_uiReady) return;
+        UpdateDisplayKeeper();
+        if (_running) AppendLog("[~] " + (ChkKeepScreen.IsChecked == true ? Strings.Power_KeepScreenOnLog : Strings.Power_KeepScreenOffLog));
+    }
+
+    /// <summary>Ekran podtrzymywany, gdy opcja jest zaznaczona i trwa konwersja (albo odliczanie do wyłączenia).</summary>
+    private void UpdateDisplayKeeper() => _displayKeeper?.Set(ChkKeepScreen.IsChecked == true && _keepAwake is not null);
+
     // ---------------------------------------------------------------------
     //  Ochrona konwersji
     // ---------------------------------------------------------------------
@@ -66,6 +82,8 @@ public partial class MainWindow
         _keepAwake ??= KeepAwakeRequest.Start(Strings.Power_KeepAwakeReason);
         _shutdownBlocker?.Block(Strings.Power_BlockReason);
         AppendLog("[~] " + Strings.Power_ProtectionLog);
+        UpdateDisplayKeeper();
+        if (ChkKeepScreen.IsChecked == true) AppendLog("[~] " + Strings.Power_KeepScreenOnLog);
     }
 
     /// <summary>
@@ -79,6 +97,7 @@ public partial class MainWindow
     {
         _keepAwake?.Dispose();
         _keepAwake = null;
+        UpdateDisplayKeeper();
     }
 
     // ---------------------------------------------------------------------

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 using Konwerteroinator.Core.Container;
 using Konwerteroinator.Core.Ffmpeg;
@@ -53,6 +53,16 @@ internal sealed class FileConverter
     /// <summary>Bieżący krok - decyduje, co posprzątać po błędzie.</summary>
     private int _step;
 
+    /// <summary>Bieżący etap pliku (do przerwy między etapami); null = żaden jeszcze się nie zaczął.</summary>
+    private ConversionStage? _stage;
+
+    /// <summary>
+    /// Przerwa po każdym etapie: przy krótkich plikach etapy trwają ułamki sekundy i okno
+    /// przeskakiwałoby po nich bez ładu (decyzja Matiego 2026-12-13). Kosztuje kilkadziesiąt
+    /// sekund na plik - przy filmach liczonych w godzinach to nic.
+    /// </summary>
+    private static readonly TimeSpan StageDwell = TimeSpan.FromSeconds(5);
+
     public FileConverter(ToolSet tools, string rootDir, IProgress<ConversionEvent> events, CancellationToken ct)
     {
         _tools = tools;
@@ -66,6 +76,7 @@ internal sealed class FileConverter
     public async Task<FileResult> ConvertAsync(VideoFile file)
     {
         _step = 0;
+        _stage = null;
         bool usesGpu = false;
 
         Log(LogKind.Head, Separator);
@@ -119,6 +130,8 @@ internal sealed class FileConverter
         Log(LogKind.Info, string.Format(Strings.Log_Encoder, s.UseGpu ? "GPU NVENC" : "CPU x265", presetName));
 
         // ----- Analiza źródła -----
+        await EnterStageAsync(ConversionStage.Analysis).ConfigureAwait(false);
+        Step(Strings.Step_Analysis, ConversionStage.Analysis);
         MediaAnalysis media = await MediaAnalysis.AnalyzeAsync(_tools.PathOf(Tool.MediaInfo), file.Path, _ct)
                                                  .ConfigureAwait(false);
         double duration = media.DurationSeconds ?? 0;
@@ -181,6 +194,11 @@ internal sealed class FileConverter
             hasDv = true;
             isHdr = true;
         }
+
+        // Rodzaj HDR jest już znany - okno dostaje listę etapów tego filmu
+        string? dvConversion = hdr.HasDolbyVision && !hdr.IsDvProfile8 ? DvProfileNumber(hdr.DvProfileShort) : null;
+        _events.Report(new StagesEvent(PlanStages(hasDv, hasHdr10Plus),
+                                       new StageDetails(s.UseGpu, s.DenoiseIndex > 0, dvConversion)));
 
         // ----- Skalowanie: decyduje szerokość PO CROPIE, tylko w dół -----
         int cropWidth = media.Width;
@@ -258,7 +276,7 @@ internal sealed class FileConverter
         await ProduceAsync(file.FinalOutputPath, async output =>
         {
             List<string> muxArgs = MuxArguments.Build(file.Path, W(WorkFiles.FinalHevc), output, videoOptions, s.Container);
-            await RunToolAsync(Tool.MkvMerge, Strings.Step_Mux, muxArgs,
+            await RunToolAsync(Tool.MkvMerge, ConversionStage.Mux, Strings.Step_Mux, muxArgs,
                 okExitCodes: [0, 1]).ConfigureAwait(false);   // mkvmerge zwraca 1 przy ostrzeżeniach
 
             // ----- Kontrola synchronizacji: każda klatka wyniku w czasie klatki źródła -----
@@ -270,6 +288,9 @@ internal sealed class FileConverter
         {
             await CheckFinalSizeAsync(file, s.SizeLimitGiBPerHour).ConfigureAwait(false);
         }
+
+        // Ostatni etap pliku też dostaje swoją przerwę, zanim zacznie się następny plik
+        await WaitAfterStageAsync().ConfigureAwait(false);
 
         // =========================================================
         // [10] Sprzątanie
@@ -306,7 +327,7 @@ internal sealed class FileConverter
                         List<string> args = [.. inputFlags, "-i", file.Path, "-v", "error", "-c:v", "copy"];
                         if (!annexB) args.AddRange(["-bsf:v", "hevc_mp4toannexb"]);
                         args.AddRange(["-f", "hevc", output]);
-                        return RunFfmpegAsync(Strings.Step_ExtractHevc, args, duration);
+                        return RunFfmpegAsync(ConversionStage.ExtractSource, Strings.Step_ExtractHevc, args, duration);
                     }).ConfigureAwait(false);
                 }
                 else
@@ -329,8 +350,11 @@ internal sealed class FileConverter
                         ? ("0", Strings.Step_ExtractRpu)
                         : ("2", Strings.Step_ExtractRpuConvert);
 
-                    await ProduceAsync(W(WorkFiles.DoviRpu), output => RunToolAsync(Tool.DoviTool, label,
-                        ["-m", mode, "extract-rpu", W(WorkFiles.OriginalHevc), "-o", output])).ConfigureAwait(false);
+                    // dovi_tool czyta cały HEVC raz - z tego liczony jest postęp
+                    await ProduceAsync(W(WorkFiles.DoviRpu), output => RunToolAsync(Tool.DoviTool,
+                        ConversionStage.DolbyVisionMetadata, label,
+                        ["-m", mode, "extract-rpu", W(WorkFiles.OriginalHevc), "-o", output],
+                        expectedReadBytes: SizeOf(W(WorkFiles.OriginalHevc)))).ConfigureAwait(false);
                 }
                 else
                 {
@@ -347,7 +371,9 @@ internal sealed class FileConverter
                 if (!File.Exists(W(WorkFiles.Hdr10PlusJson)))
                 {
                     await ProduceAsync(W(WorkFiles.Hdr10PlusJson), output => RunToolAsync(Tool.Hdr10PlusTool,
-                        Strings.Step_ExtractHdr10Plus, ["extract", W(WorkFiles.OriginalHevc), "-o", output])).ConfigureAwait(false);
+                        ConversionStage.Hdr10PlusMetadata, Strings.Step_ExtractHdr10Plus,
+                        ["extract", W(WorkFiles.OriginalHevc), "-o", output],
+                        expectedReadBytes: SizeOf(W(WorkFiles.OriginalHevc)))).ConfigureAwait(false);
                 }
                 else
                 {
@@ -375,7 +401,8 @@ internal sealed class FileConverter
             _step = 5;
             if (!File.Exists(W(WorkFiles.TranscodedHevc)))
             {
-                await ProduceAsync(W(WorkFiles.TranscodedHevc), output => RunFfmpegAsync(Strings.Step_ExtractTranscoded,
+                await ProduceAsync(W(WorkFiles.TranscodedHevc), output => RunFfmpegAsync(
+                    ConversionStage.ExtractEncoded, Strings.Step_ExtractTranscoded,
                     ["-i", W(WorkFiles.TranscodedMkv), "-v", "error", "-c:v", "copy",
                      "-bsf:v", "hevc_mp4toannexb", "-f", "hevc", output],
                     duration)).ConfigureAwait(false);
@@ -395,8 +422,11 @@ internal sealed class FileConverter
                 injected = W(WorkFiles.DoviHevc);
                 if (!File.Exists(injected))
                 {
-                    await ProduceAsync(injected, output => RunToolAsync(Tool.DoviTool, Strings.Step_InjectDv,
-                        ["inject-rpu", "-i", W(WorkFiles.TranscodedHevc), "--rpu-in", W(WorkFiles.DoviRpu), "-o", output]))
+                    // Wstrzykiwanie czyta HEVC dwa razy: kolejność klatek, potem przepisanie z RPU
+                    await ProduceAsync(injected, output => RunToolAsync(Tool.DoviTool,
+                        ConversionStage.InjectDolbyVision, Strings.Step_InjectDv,
+                        ["inject-rpu", "-i", W(WorkFiles.TranscodedHevc), "--rpu-in", W(WorkFiles.DoviRpu), "-o", output],
+                        expectedReadBytes: 2 * SizeOf(W(WorkFiles.TranscodedHevc)) + SizeOf(W(WorkFiles.DoviRpu))))
                         .ConfigureAwait(false);
                 }
                 else
@@ -417,8 +447,10 @@ internal sealed class FileConverter
 
                 if (!File.Exists(injected))
                 {
-                    await ProduceAsync(injected, output => RunToolAsync(Tool.Hdr10PlusTool, Strings.Step_InjectHdr10Plus,
-                        ["inject", "-i", source, "-j", W(WorkFiles.Hdr10PlusJson), "-o", output])).ConfigureAwait(false);
+                    await ProduceAsync(injected, output => RunToolAsync(Tool.Hdr10PlusTool,
+                        ConversionStage.InjectHdr10Plus, Strings.Step_InjectHdr10Plus,
+                        ["inject", "-i", source, "-j", W(WorkFiles.Hdr10PlusJson), "-o", output],
+                        expectedReadBytes: 2 * SizeOf(source) + SizeOf(W(WorkFiles.Hdr10PlusJson)))).ConfigureAwait(false);
                 }
                 else
                 {
@@ -455,7 +487,7 @@ internal sealed class FileConverter
             {
                 IReadOnlyList<string> nvenc = EncoderParameters.BuildNvencArgs(s.Mode, isHdr, cq, rate.TargetKbps,
                                                                                rate.VbvMaxKbps, rate.VbvBufKbps, presetName);
-                await RunFfmpegAsync(string.Format(Strings.Step_TranscodeNvenc, presetName),
+                await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_TranscodeNvenc, presetName),
                     [.. input, .. nvenc, .. mkvOutput], duration).ConfigureAwait(false);
                 return;
             }
@@ -477,7 +509,7 @@ internal sealed class FileConverter
             {
                 string p = EncoderParameters.BuildX265Params(s.Mode, isHdr, hdr, s.Crf,
                                                              rate.VbvMaxKbps, rate.VbvBufKbps, X265Pass.Single);
-                await RunFfmpegAsync(string.Format(Strings.Step_TranscodeCrf, s.Crf, presetName),
+                await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_TranscodeCrf, s.Crf, presetName),
                     [.. input, .. x265, "-x265-params", p, .. mkvOutput],
                     duration).ConfigureAwait(false);
                 return;
@@ -490,13 +522,13 @@ internal sealed class FileConverter
 
             string pass1 = EncoderParameters.BuildX265Params(s.Mode, isHdr, hdr, s.Crf, rate.VbvMaxKbps, rate.VbvBufKbps,
                                                              X265Pass.First, WorkFiles.X265Stats);
-            await RunFfmpegAsync(string.Format(Strings.Step_Pass1, presetName),
+            await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_Pass1, presetName),
                 [.. input, .. x265, "-b:v", bitrate, "-x265-params", pass1, "-an", "-sn", "-f", "null", "-"],
                 duration, workingDirectory: wd).ConfigureAwait(false);
 
             string pass2 = EncoderParameters.BuildX265Params(s.Mode, isHdr, hdr, s.Crf, rate.VbvMaxKbps, rate.VbvBufKbps,
                                                              X265Pass.Second, WorkFiles.X265Stats);
-            await RunFfmpegAsync(string.Format(Strings.Step_Pass2, presetName),
+            await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_Pass2, presetName),
                 [.. input, .. x265, "-b:v", bitrate, "-x265-params", pass2, .. mkvOutput],
                 duration, workingDirectory: wd).ConfigureAwait(false);
 
@@ -610,13 +642,14 @@ internal sealed class FileConverter
         }
         else
         {
-            await ProduceAsync(sourceList, output => RunFfmpegAsync(Strings.Step_ReadSourceFrames,
+            await ProduceAsync(sourceList, output => RunFfmpegAsync(ConversionStage.FrameTiming, Strings.Step_ReadSourceFrames,
                 VideoTimestamps.FrameListArguments(file.Path, output, inputFlags), duration)).ConfigureAwait(false);
         }
         VideoTimestamps source = VideoTimestamps.FromFrameCrc(File.ReadLines(sourceList));
 
         // ----- Start obrazu: przesunięty tak jak dźwięk źródła, który trafi do wyniku -----
         // (pierwsza ścieżka dźwięku ze źródła w kolejności wyniku; bez planu - pierwsza w pliku)
+        await StepWithoutProgressAsync(Strings.Step_VideoStart, ConversionStage.FrameTiming).ConfigureAwait(false);
         int? audioTrackId = plan is null
             ? (await ContainerInfo.IdentifyAsync(_tools.PathOf(Tool.MkvMerge), file.Path, _ct).ConfigureAwait(false))
                   .Tracks.FirstOrDefault(t => t.Kind == TrackKind.Audio)?.Id
@@ -692,7 +725,7 @@ internal sealed class FileConverter
         }
 
         string listPath = Path.Combine(file.Directory, WorkFiles.OutputFrames);
-        await RunFfmpegAsync(Strings.Step_ReadOutputFrames,
+        await RunFfmpegAsync(ConversionStage.SyncCheck, Strings.Step_ReadOutputFrames,
             VideoTimestamps.FrameListArguments(outputPath, listPath), duration).ConfigureAwait(false);
         VideoTimestamps result = VideoTimestamps.FromFrameCrc(File.ReadLines(listPath));
         DeleteQuietly(listPath);
@@ -716,6 +749,7 @@ internal sealed class FileConverter
         // ----- Dźwięk wzorcowy: w wyniku tam, gdzie w próbnym muxie, względem którego stoi obraz -----
         if (timing.Anchor.AudioTrackId is int track)
         {
+            await StepWithoutProgressAsync(Strings.Step_SyncAudio, ConversionStage.SyncCheck).ConfigureAwait(false);
             double? measured = await timing.Anchor.MeasureOutputDifferenceAsync(_tools.PathOf(Tool.Ffmpeg), outputPath, _ct)
                                                   .ConfigureAwait(false);
             if (measured is not double difference)
@@ -841,25 +875,90 @@ internal sealed class FileConverter
         File.Move(partial, path, overwrite: true);
     }
 
-    private Task RunFfmpegAsync(string label, IEnumerable<string> args, double duration, string? workingDirectory = null)
+    private async Task RunFfmpegAsync(ConversionStage stage, string label, IEnumerable<string> args, double duration,
+                                      string? workingDirectory = null)
     {
-        Step(label);
+        await EnterStageAsync(stage).ConfigureAwait(false);
+        Step(label, stage);
         Log(LogKind.Step, label);
-        return FfmpegRunner.RunAsync(_tools.PathOf(Tool.Ffmpeg), args, duration, _processProgress, _ct, workingDirectory);
+        await FfmpegRunner.RunAsync(_tools.PathOf(Tool.Ffmpeg), args, duration, _processProgress, _ct, workingDirectory)
+                          .ConfigureAwait(false);
     }
 
-    private Task<int> RunToolAsync(Tool tool, string label, IEnumerable<string> args, IReadOnlyCollection<int>? okExitCodes = null)
+    /// <param name="expectedReadBytes">Postęp z liczby przeczytanych bajtów (<see cref="ExternalToolRunner.RunAsync"/>).</param>
+    private async Task<int> RunToolAsync(Tool tool, ConversionStage stage, string label, IEnumerable<string> args,
+                                         IReadOnlyCollection<int>? okExitCodes = null, long expectedReadBytes = 0)
     {
-        Step(label);
+        await EnterStageAsync(stage).ConfigureAwait(false);
+        Step(label, stage);
         Log(LogKind.Step, label);
-        return ExternalToolRunner.RunAsync(_tools.PathOf(tool), args, _processProgress, _toolLog, okExitCodes, _ct);
+        return await ExternalToolRunner.RunAsync(_tools.PathOf(tool), args, _processProgress, _toolLog, okExitCodes, _ct,
+                                                 expectedReadBytes).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// Krok bez paska postępu (trwa chwilę): pasek wraca do zera, a wskaźniki pokazują
+    /// "---" - inaczej zostałyby na nich wartości poprzedniego kroku.
+    /// </summary>
+    private async Task StepWithoutProgressAsync(string label, ConversionStage stage)
+    {
+        await EnterStageAsync(stage).ConfigureAwait(false);
+        Step(label, stage);
+        Log(LogKind.Step, label);
+        _events.Report(new ProgressEvent(new ProcessProgress()));
+    }
+
+    /// <summary>Początek etapu; jeśli poprzedni etap właśnie się skończył - najpierw przerwa.</summary>
+    private async Task EnterStageAsync(ConversionStage stage)
+    {
+        if (_stage == stage) return;   // kolejny krok tego samego etapu (np. drugie przejście x265)
+        await WaitAfterStageAsync().ConfigureAwait(false);
+        _stage = stage;
+    }
+
+    /// <summary>
+    /// Przerwa po zakończonym etapie (<see cref="StageDwell"/>). Okno pokazuje wtedy
+    /// "Oczekiwanie...", a chipy dalej wskazują zakończony etap.
+    /// </summary>
+    private async Task WaitAfterStageAsync()
+    {
+        if (_stage is null) return;
+        _stage = null;
+        _events.Report(new StepEvent(_step, Strings.Step_StageWait));
+        _events.Report(new StageWaitEvent(StageDwell));
+        await Task.Delay(StageDwell, _ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Etapy filmu w kolejności wykonywania - te same warunki co kroki w <see cref="ConvertAsync(VideoFile, ConversionSettings)"/>.</summary>
+    private static List<ConversionStage> PlanStages(bool hasDv, bool hasHdr10Plus)
+    {
+        List<ConversionStage> stages = [ConversionStage.Analysis];
+        if (hasDv || hasHdr10Plus) stages.Add(ConversionStage.ExtractSource);
+        if (hasDv) stages.Add(ConversionStage.DolbyVisionMetadata);
+        if (hasHdr10Plus) stages.Add(ConversionStage.Hdr10PlusMetadata);
+        stages.AddRange([ConversionStage.Encode, ConversionStage.ExtractEncoded]);
+        if (hasDv) stages.Add(ConversionStage.InjectDolbyVision);
+        if (hasHdr10Plus) stages.Add(ConversionStage.InjectHdr10Plus);
+        stages.AddRange([ConversionStage.FrameTiming, ConversionStage.Mux, ConversionStage.SyncCheck]);
+        return stages;
+    }
+
+    /// <summary>Numer profilu Dolby Vision z zapisu "dvhe.07" ("7"); inny zapis zostaje bez zmian.</summary>
+    private static string DvProfileNumber(string shortProfile)
+    {
+        int dot = shortProfile.IndexOf('.');
+        return dot >= 0 && int.TryParse(shortProfile.AsSpan(dot + 1), NumberStyles.None, CultureInfo.InvariantCulture, out int number)
+            ? number.ToString(CultureInfo.InvariantCulture)
+            : shortProfile;
+    }
+
+    private static long SizeOf(string path) => File.Exists(path) ? new FileInfo(path).Length : 0;
 
     private const string Separator = "===========================================================";
 
     private void Log(LogKind kind, string text) => _events.Report(new LogEvent(kind, text));
 
-    private void Step(string text) => _events.Report(new StepEvent(_step, text));
+    private void Step(string text, ConversionStage? stage = null) => _events.Report(new StepEvent(_step, text, stage));
 
     private static void DeleteQuietly(string path)
     {

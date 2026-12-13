@@ -157,6 +157,29 @@ internal static class NativeProcess
         Call(process, h => AssignProcessToJobObject(job, h) ? 0 : -1);
     }
 
+    // ----- Liczniki operacji dyskowych -----
+    //
+    // Windows liczy dla każdego procesu bajty przeczytane i zapisane przez
+    // ReadFile/WriteFile (te same liczby co kolumny "Odczyt/Zapis we/wy"
+    // w Menedżerze zadań). Z nich da się policzyć postęp narzędzia, które
+    // samo go nie wypisuje.
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetProcessIoCounters(SafeProcessHandle process, out IoCounters counters);
+
+    /// <summary>Bajty przeczytane dotąd przez proces; null, gdy liczników nie da się odczytać.</summary>
+    public static long? ReadBytes(Process process)
+    {
+        long? bytes = null;
+        Call(process, h =>
+        {
+            if (!GetProcessIoCounters(h, out IoCounters counters)) return -1;
+            bytes = (long)counters.ReadTransferCount;
+            return 0;
+        });
+        return bytes;
+    }
+
     // ----- Pomocnicze -----
 
     /// <summary>Wywołanie z uchwytem procesu; błędy (proces zakończony, brak uprawnień) są pomijane.</summary>

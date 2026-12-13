@@ -550,20 +550,41 @@ NEW ONLY - the settings go only to files that do not have any yet.</value>
   <data name="Convert_Preparing" xml:space="preserve">
     <value>Preparing...</value>
   </data>
-  <data name="Stage_Extract" xml:space="preserve">
-    <value>EXTRACTION</value>
+  <data name="Stage_Analysis" xml:space="preserve">
+    <value>Analysis</value>
   </data>
-  <data name="Stage_HdrMetadata" xml:space="preserve">
-    <value>HDR METADATA</value>
+  <data name="Stage_ExtractSource" xml:space="preserve">
+    <value>Source extraction</value>
+  </data>
+  <data name="Stage_DolbyVision" xml:space="preserve">
+    <value>DV metadata</value>
+  </data>
+  <data name="Stage_Hdr10Plus" xml:space="preserve">
+    <value>HDR10+ metadata</value>
   </data>
   <data name="Stage_Encode" xml:space="preserve">
     <value>ENCODING</value>
   </data>
-  <data name="Stage_Assemble" xml:space="preserve">
-    <value>ASSEMBLY</value>
+  <data name="Stage_ExtractEncoded" xml:space="preserve">
+    <value>Output extraction</value>
+  </data>
+  <data name="Stage_InjectDolbyVision" xml:space="preserve">
+    <value>DV injection</value>
+  </data>
+  <data name="Stage_InjectHdr10Plus" xml:space="preserve">
+    <value>HDR10+ injection</value>
+  </data>
+  <data name="Stage_FrameTiming" xml:space="preserve">
+    <value>Frame timing</value>
   </data>
   <data name="Stage_Mux" xml:space="preserve">
-    <value>MUX</value>
+    <value>Mux</value>
+  </data>
+  <data name="Stage_SyncCheck" xml:space="preserve">
+    <value>Sync check</value>
+  </data>
+  <data name="Stage_SkippedTooltip" xml:space="preserve">
+    <value>This file does not go through this stage</value>
   </data>
   <data name="Convert_Disk" xml:space="preserve">
     <value>DISK</value>
@@ -573,6 +594,72 @@ NEW ONLY - the settings go only to files that do not have any yet.</value>
   </data>
   <data name="Convert_LogHeader" xml:space="preserve">
     <value>CONVERSION LOG</value>
+  </data>
+  <data name="Convert_AnimHeader" xml:space="preserve">
+    <value>CONVERSION PROGRESS</value>
+  </data>
+  <data name="Convert_ViewAnimation" xml:space="preserve">
+    <value>ANIMATION</value>
+  </data>
+  <data name="Convert_ViewLog" xml:space="preserve">
+    <value>LOG</value>
+  </data>
+  <data name="Anim_Tools" xml:space="preserve">
+    <value>(Tools used: {0})</value>
+  </data>
+  <data name="Anim_Idle" xml:space="preserve">
+    <value>The stage animation will appear here once the conversion starts</value>
+  </data>
+  <data name="Anim_Analysis" xml:space="preserve">
+    <value>Reading the video parameters, HDR and tracks of the file</value>
+  </data>
+  <data name="Anim_ExtractSource" xml:space="preserve">
+    <value>The HEVC stream leaves the source container together with its metadata</value>
+  </data>
+  <data name="Anim_DolbyVision" xml:space="preserve">
+    <value>Dolby Vision RPU metadata is taken from every frame into DoVi.bin</value>
+  </data>
+  <data name="Anim_DolbyVisionConvert" xml:space="preserve">
+    <value>Dolby Vision RPU metadata goes into DoVi.bin, converted from profile {0} to 8.1</value>
+  </data>
+  <data name="Anim_Hdr10Plus" xml:space="preserve">
+    <value>The brightness of each scene goes into HDR10+.json</value>
+  </data>
+  <data name="Anim_Encode" xml:space="preserve">
+    <value>The encoder compresses each frame block by block, and finished frames go into the container</value>
+  </data>
+  <data name="Anim_EncodeDenoise" xml:space="preserve">
+    <value>Each frame is denoised, then compressed block by block</value>
+  </data>
+  <data name="Anim_ExtractEncoded" xml:space="preserve">
+    <value>The encoded video leaves the container as raw HEVC</value>
+  </data>
+  <data name="Anim_InjectDolbyVision" xml:space="preserve">
+    <value>RPU metadata from DoVi.bin is placed before every encoded frame</value>
+  </data>
+  <data name="Anim_InjectHdr10Plus" xml:space="preserve">
+    <value>HDR10+ metadata (SEI) is added to every encoded frame</value>
+  </data>
+  <data name="Anim_FrameTiming" xml:space="preserve">
+    <value>Source frame times - every frame will land in the output exactly at its own time</value>
+  </data>
+  <data name="Anim_Mux" xml:space="preserve">
+    <value>Video, audio and subtitles are put together into FINAL.mkv</value>
+  </data>
+  <data name="Anim_SyncCheck" xml:space="preserve">
+    <value>Sync check: every output frame matches the source time and the audio</value>
+  </data>
+  <data name="Anim_LabelVideo" xml:space="preserve">
+    <value>video</value>
+  </data>
+  <data name="Anim_LabelAudio" xml:space="preserve">
+    <value>audio</value>
+  </data>
+  <data name="Anim_LabelSubtitles" xml:space="preserve">
+    <value>subtitles</value>
+  </data>
+  <data name="Anim_LabelSourceTime" xml:space="preserve">
+    <value>source time</value>
   </data>
   <data name="Convert_QueueError" xml:space="preserve">
     <value>QUEUE ERROR: {0}</value>
@@ -796,6 +883,12 @@ Finished steps remain - the conversion can be resumed later.</value>
   </data>
   <data name="Help_Resume_1" xml:space="preserve">
     <value>Each file gets its own working folder (name = file name without extension) with settings.txt. The conversion runs in steps: [1] HEVC extraction, [2] DV RPU, [3] HDR10+, [4] transcoding, [5] result extraction, [6-7] metadata injection, [8] FINAL.hevc, [9] mkvmerge mux (audio and subtitles copied unchanged; the video gets its frame times and start position from the source, and after muxing every frame is compared with the source at the precision of the stored times so the audio stays in sync), [10] cleanup. Every step can be resumed - after an interruption, just start the conversion again and finished steps are skipped. Only files that have settings saved go to the queue. A file counts as done only once FINAL_*.mkv exists.</value>
+  </data>
+  <data name="Help_Progress_Header" xml:space="preserve">
+    <value>CONVERSION PROGRESS - STAGES AND ANIMATIONS</value>
+  </data>
+  <data name="Help_Progress_1" xml:space="preserve">
+    <value>Below the file name, chips show the stages of work on the file in order: finished ones are gray, the current one pulses red, and stages that do not apply to this file (e.g. Dolby Vision for SDR material) are grayed out and hatched. The progress bar works in every step - also for the Dolby Vision and HDR10+ metadata, where progress is measured from the amount of data read from disk. The CONVERSION PROGRESS section shows a looping animation of the current stage with a short description and the tools in use; when the stage changes, the animation fades out and the next one fades in over a second. The ANIMATION / LOG switch in its top right corner shows the detailed conversion log instead (it is always collected, even when hidden) - the choice is remembered. While the queue is paused, a pulsing pause sign is shown, and when the whole queue is finished - a finish flag.</value>
   </data>
   <data name="Help_Pause_Header" xml:space="preserve">
     <value>PAUSE, STOP AND MONITORING</value>
@@ -1110,7 +1203,7 @@ Finished steps remain - the conversion can be resumed later.</value>
     <value>MediaInfo returned no description of file {0}.</value>
   </data>
   <data name="Error_MediaInfoUnrecognized" xml:space="preserve">
-    <value>MediaInfo did not recognize the file (no &quot;media&quot; section in the report).</value>
+    <value>MediaInfo did not recognize the file - it contains no supported video, or it is damaged or inaccessible.</value>
   </data>
   <data name="Error_SettingsOld" xml:space="preserve">
     <value>{0} is in an older, unsupported format. Save this file&apos;s settings again.</value>
@@ -1615,6 +1708,15 @@ It takes a moment.</value>
   <data name="Step_ReadOutputFrames" xml:space="preserve">
     <value>[9] Sync check: reading the frame times of the output file</value>
   </data>
+  <data name="Step_Analysis" xml:space="preserve">
+    <value>Analyzing the file</value>
+  </data>
+  <data name="Step_VideoStart" xml:space="preserve">
+    <value>[9] Video start relative to audio: trial mux of the beginning of the file</value>
+  </data>
+  <data name="Step_SyncAudio" xml:space="preserve">
+    <value>[9] Sync check: audio position in the output file</value>
+  </data>
   <data name="Log_SyncCheckOk" xml:space="preserve">
     <value>Sync check: {0:N0} {1}, each at the time of its source frame - largest difference {2:N3} ms (allowed {3:N3} ms: time precision of the source and of MKV)</value>
   </data>
@@ -1650,6 +1752,24 @@ It takes a moment.</value>
   </data>
   <data name="Convert_ShutdownTooltip" xml:space="preserve">
     <value>When the whole queue is finished, the program counts down the selected time and shuts the computer down - also when it is locked. The countdown can be cancelled. The option can be changed during conversion too; STOP cancels the shutdown.</value>
+  </data>
+  <data name="Step_StageWait" xml:space="preserve">
+    <value>Waiting...</value>
+  </data>
+  <data name="Convert_KeepScreenOn" xml:space="preserve">
+    <value>Keep the screen on</value>
+  </data>
+  <data name="Convert_KeepScreenTooltip" xml:space="preserve">
+    <value>During conversion the display will not turn off and the screen saver will not start (nor the lock that follows it). The option can be changed during conversion too.</value>
+  </data>
+  <data name="Power_DisplayReason" xml:space="preserve">
+    <value>Video conversion preview (Konwerteroinator 3000)</value>
+  </data>
+  <data name="Power_KeepScreenOnLog" xml:space="preserve">
+    <value>The screen will stay on until the conversion ends</value>
+  </data>
+  <data name="Power_KeepScreenOffLog" xml:space="preserve">
+    <value>The screen may turn off again (the computer still will not sleep)</value>
   </data>
   <data name="Shutdown_Title" xml:space="preserve">
     <value>Shutting down</value>
@@ -1694,6 +1814,6 @@ It takes a moment.</value>
     <value>SHUTDOWN AND CONVERSION PROTECTION</value>
   </data>
   <data name="Help_Shutdown_1" xml:space="preserve">
-    <value>During conversion the computer does not go to sleep when idle (the screen may still turn off and lock), and restarts - e.g. after a Windows update - are held back: Windows shows the &quot;These apps are preventing restart&quot; screen with the reason and waits for the user to decide. No program can stop a forced restart (e.g. shutdown /f or a deadline set by company policy). The &quot;Shut down after&quot; option next to the START button shuts the computer down when the whole queue is finished (not after STOP): a window on top counts down the selected time and flashes on the taskbar; it can be cancelled or used to shut down right away. Shutdown also works on a locked computer and closes other programs without asking.</value>
+    <value>During conversion the computer does not go to sleep when idle (the screen may still turn off and lock, unless &quot;Keep the screen on&quot; is checked), and restarts - e.g. after a Windows update - are held back: Windows shows the &quot;These apps are preventing restart&quot; screen with the reason and waits for the user to decide. No program can stop a forced restart (e.g. shutdown /f or a deadline set by company policy). The &quot;Shut down after&quot; option next to the START button shuts the computer down when the whole queue is finished (not after STOP): a window on top counts down the selected time and flashes on the taskbar; it can be cancelled or used to shut down right away. Shutdown also works on a locked computer and closes other programs without asking. The &quot;Keep the screen on&quot; option keeps the display on until the conversion ends - no display timeout and no screen saver (nor the lock that follows it).</value>
   </data>
 </root>

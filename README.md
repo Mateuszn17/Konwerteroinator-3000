@@ -110,8 +110,10 @@ START. Kolejka sama przejdzie przez wszystkie pliki — na procesorze (x265) alb
   jest odrzucany, zanim trafi na dysk jako gotowy;
 - PAUZA i STOP (natychmiast albo po bieżącym pliku), test NVENC przed startem z propozycją przejścia na CPU;
 - panel na żywo: obciążenie GPU (silnik Video Encode), CPU, dysku, FPS, bitrate, prędkość i ETA;
-- komputer nie usypia się w trakcie kolejki, restart po aktualizacji Windows jest wstrzymany, a po
-  zakończeniu można go **automatycznie wyłączyć** (z odliczaniem i możliwością anulowania).
+- **obrazowy przebieg konwersji**: chipy etapów pliku i zapętlona animacja bieżącego etapu z opisem
+  i używanymi narzędziami — także dla niewtajemniczonych; jednym kliknięciem zamiast niej szczegółowy dziennik;
+- komputer nie usypia się w trakcie kolejki (na życzenie nie gaśnie też ekran), restart po aktualizacji
+  Windows jest wstrzymany, a po zakończeniu można go **automatycznie wyłączyć** (z odliczaniem i możliwością anulowania).
 
 **Wygoda**
 - interfejs po **polsku i angielsku** (język Windows albo wybrany w POMOC);
@@ -244,8 +246,11 @@ every file on the CPU (x265) or on an NVIDIA GPU (NVENC).
   over from the source and **verified frame by frame after muxing** so audio never drifts (variable frame
   rate game recordings included), pause / stop, NVENC check before start.
 - **Live dashboard** — GPU Video Encode load, CPU, disk, FPS, bitrate, speed and ETA.
-- **Unattended runs** — no sleep during the queue, Windows Update restarts held back, optional
-  **shutdown when done** with a cancellable countdown.
+- **See what is happening** — stage chips for every file and a looping animation of the current stage with
+  a short description and the tools at work, readable without any video know-how; one click switches to the
+  detailed log.
+- **Unattended runs** — no sleep during the queue (optionally the screen stays on too), Windows Update
+  restarts held back, optional **shutdown when done** with a cancellable countdown.
 - **Polish and English UI**, dark OLED theme, built-in help for every setting, **portable** build that needs
   no .NET install.
 

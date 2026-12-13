@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -158,7 +158,8 @@ public partial class MainWindow
         TxtFps.Text = TxtBitrate.Text = TxtSpeed.Text = TxtEta.Text = DisplayFormat.Unknown;
         ShowPauseInfo(PauseInfo.None);
         SetRunningState(true);
-        UpdateStageStrip(0);
+        SetPlannedStages(null);
+        ShowIdleScene(Strings.Convert_Preparing);
         StartStepSpinner();
         StartProgressShine();
         StatusDot.Fill = DotRunning;
@@ -217,11 +218,28 @@ public partial class MainWindow
             case FileEvent file:
                 TxtCurrentFile.Text = file.File.Name;
                 SyncSelectionToConverting(file.File);
+                _activeStage = null;      // nowy plik nie zaczął jeszcze żadnego etapu
+                SetPlannedStages(null);   // które etapy dotyczą pliku, wie dopiero jego analiza
+                _stageDetails = null;
+                ShowIdleScene(Strings.Step_WaitingForStart);
+                break;
+
+            case StagesEvent stages:
+                SetPlannedStages(stages.Stages);
+                _stageDetails = stages.Details;
                 break;
 
             case StepEvent step:
                 TxtStepText.Text = step.Text;
-                if (step.Step > 0) UpdateStageStrip(StageForStep(step.Step));
+                if (step.Stage is ConversionStage stage)
+                {
+                    SetActiveStage(stage);
+                    ShowStageScene(stage);
+                }
+                break;
+
+            case StageWaitEvent wait:
+                FadeOutSceneAfter(wait.Duration);
                 break;
 
             case ProgressEvent progress:
@@ -417,11 +435,11 @@ public partial class MainWindow
             StatusDot.Fill = DotPaused;
             TxtStatus.Text = Strings.Status_Paused;
 
-            // Kolejny plik nie zaczął jeszcze żadnego etapu - pasek faz wraca
-            // do "wszystko oczekuje". Podświetlony MUX sugerowałby, że
-            // konwersja zawiesiła się na ostatnim kroku.
+            // Kolejny plik nie zaczął jeszcze żadnego etapu (pasek etapów
+            // pokazuje go jako oczekujący) - pulsowanie zastyga
             _stagePaused = true;
-            UpdateStageStrip(0, force: true);
+            RenderStageStrip();
+            UpdateSceneRunning();   // animacja etapu zastyga
             if (_convertingItem is not null) _convertingItem.Status = FileItemStatus.Paused;
 
             StopEtaSpinner();
@@ -439,7 +457,8 @@ public partial class MainWindow
             Anim.StartPulse(StatusDot, to: 0.25, ms: 650);
             TxtStatus.Text = Strings.Status_Converting;
             _stagePaused = false;
-            UpdateStageStrip(_currentStage, force: true);
+            RenderStageStrip();
+            UpdateSceneRunning();
             if (_convertingItem is not null) _convertingItem.Status = FileItemStatus.Converting;
         }
     }
@@ -490,25 +509,92 @@ public partial class MainWindow
     }
 
     // ---------------------------------------------------------------------
-    //  Fazy pipeline'u: spinner + chipy
+    //  Etapy pracy nad plikiem: spinner + chipy
     // ---------------------------------------------------------------------
 
-    private int _currentStage = -99;
+    /// <summary>Chipy wszystkich etapów w kolejności wykonywania (tworzone raz, przy starcie okna).</summary>
+    private readonly List<(ConversionStage Stage, Border Chip, TextBlock Text)> _stageChips = [];
+
+    /// <summary>Etapy, przez które przejdzie bieżący plik; null = jeszcze nieznane (przed analizą).</summary>
+    private HashSet<ConversionStage>? _plannedStages;
+
+    /// <summary>Etap, który właśnie trwa; null = żaden (plik czeka na start).</summary>
+    private ConversionStage? _activeStage;
+
+    /// <summary>Kolejka skończona - wszystkie etapy oznaczone jako zrobione.</summary>
+    private bool _stagesDone;
+
     private bool _stagePaused;
 
     /// <summary>
-    /// Kroki [1]-[10] w pięciu fazach widocznych jako chipy: EKSTRAKCJA (1),
-    /// METADANE HDR (2-3), KODOWANIE (4), SKŁADANIE (5-8), MUX (9-10).
+    /// Chip każdego możliwego etapu. Pasek ma zawsze ten sam układ - etapy, których
+    /// bieżący plik nie dotyczy (np. Dolby Vision dla SDR), są wyszarzone i zakreskowane
+    /// (<see cref="SetPlannedStages"/>), a nie ukryte.
     /// </summary>
-    private static int StageForStep(int step) => step switch
+    private void InitializeStageStrip()
     {
-        <= 0 => 0,
-        1 => 1,
-        <= 3 => 2,
-        4 => 3,
-        <= 8 => 4,
-        _ => 5,
+        var chipStyle = (Style)FindResource("StageChip");
+        var textStyle = (Style)FindResource("StageText");
+        foreach (ConversionStage stage in Enum.GetValues<ConversionStage>())
+        {
+            var text = new TextBlock { Text = StageLabel(stage), Style = textStyle };
+            var chip = new Border { Style = chipStyle, Child = text };
+            _stageChips.Add((stage, chip, text));
+            StageStrip.Children.Add(chip);
+        }
+        RenderStageStrip();
+    }
+
+    /// <summary>
+    /// Nazwa etapu na chipie. KODOWANIE jest pisane wielkimi literami, pozostałe
+    /// zwykłym zapisem - najcięższy etap wyróżnia się od reszty.
+    /// </summary>
+    private static string StageLabel(ConversionStage stage) => stage switch
+    {
+        ConversionStage.Analysis => Strings.Stage_Analysis,
+        ConversionStage.ExtractSource => Strings.Stage_ExtractSource,
+        ConversionStage.DolbyVisionMetadata => Strings.Stage_DolbyVision,
+        ConversionStage.Hdr10PlusMetadata => Strings.Stage_Hdr10Plus,
+        ConversionStage.Encode => Strings.Stage_Encode,
+        ConversionStage.ExtractEncoded => Strings.Stage_ExtractEncoded,
+        ConversionStage.InjectDolbyVision => Strings.Stage_InjectDolbyVision,
+        ConversionStage.InjectHdr10Plus => Strings.Stage_InjectHdr10Plus,
+        ConversionStage.FrameTiming => Strings.Stage_FrameTiming,
+        ConversionStage.Mux => Strings.Stage_Mux,
+        _ => Strings.Stage_SyncCheck,
     };
+
+    /// <summary>
+    /// Etapy bieżącego pliku (<see cref="StagesEvent"/>); pozostałe chipy zostają
+    /// na swoim miejscu jako pominięte. null = plik jeszcze nieprzeanalizowany -
+    /// żaden etap nie jest oznaczony jako pominięty.
+    /// </summary>
+    private void SetPlannedStages(IReadOnlyList<ConversionStage>? stages)
+    {
+        _plannedStages = stages is null ? null : [.. stages];
+        _stagesDone = false;
+        if (_activeStage is ConversionStage active && !IsPlanned(active)) _activeStage = null;
+        RenderStageStrip();
+    }
+
+    private bool IsPlanned(ConversionStage stage) => _plannedStages?.Contains(stage) ?? true;
+
+    /// <summary>Początek etapu; wcześniejsze etapy pliku są oznaczane jako zrobione.</summary>
+    private void SetActiveStage(ConversionStage stage)
+    {
+        if (stage == _activeStage && !_stagesDone) return;   // kolejny krok tego samego etapu
+        _activeStage = stage;
+        _stagesDone = false;
+        RenderStageStrip();
+    }
+
+    /// <summary>Koniec kolejki: wszystkie etapy pliku zrobione (pominięte zostają pominięte).</summary>
+    private void MarkStagesDone()
+    {
+        _stagesDone = true;
+        _activeStage = null;
+        RenderStageStrip();
+    }
 
     private static readonly Brush ChipDoneBorder = Anim.ToBrush("#3A3A3A");
     private static readonly Brush ChipDoneBack = Anim.ToBrush("#141414");
@@ -518,34 +604,70 @@ public partial class MainWindow
     private static readonly Brush ChipActiveText = Anim.ToBrush("#EAEAEA");
     private static readonly Brush ChipWaitingBorder = Anim.ToBrush("#2A2A2A");
     private static readonly Brush ChipWaitingText = Anim.ToBrush("#8A8A8A");
+    private static readonly Brush ChipSkippedBorder = Anim.ToBrush("#1F1F1F");
+    private static readonly Brush ChipSkippedText = Anim.ToBrush("#4A4A4A");
 
-    /// <summary>stage: 0 = wszystko oczekuje, 1-5 = aktywna faza, -1 = wszystko zrobione.</summary>
-    private void UpdateStageStrip(int stage, bool force = false)
+    /// <summary>
+    /// Delikatne ukośne kreski pod etapem pominiętym. Gradient liniowy w jednostkach
+    /// ekranu (Absolute) od (0,0) do (5,5), powtarzany (Repeat): pas ciemnej szarości,
+    /// potem przerwa - linie prostopadłe do wektora gradientu, czyli pod kątem 45°.
+    /// Freeze = pędzel niezmienny, współdzielony przez chipy bez kopiowania.
+    /// </summary>
+    private static readonly Brush ChipSkippedHatch = CreateHatch();
+
+    private static Brush CreateHatch()
     {
-        if (stage == _currentStage && !force) return;
-        _currentStage = stage;
-
-        (Border Chip, TextBlock Text)[] chips =
-        [
-            (StageChip1, StageTxt1), (StageChip2, StageTxt2), (StageChip3, StageTxt3),
-            (StageChip4, StageTxt4), (StageChip5, StageTxt5),
-        ];
-
-        for (int i = 1; i <= chips.Length; i++)
+        Color line = (Color)ColorConverter.ConvertFromString("#1C1C1C");
+        var brush = new LinearGradientBrush
         {
-            var (chip, text) = chips[i - 1];
-            Anim.StopPulse(chip);
+            MappingMode = BrushMappingMode.Absolute,
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(5, 5),
+            SpreadMethod = GradientSpreadMethod.Repeat,
+            GradientStops =
+            [
+                new GradientStop(line, 0),
+                new GradientStop(line, 0.35),
+                new GradientStop(Colors.Transparent, 0.35),
+                new GradientStop(Colors.Transparent, 1),
+            ],
+        };
+        brush.Freeze();
+        return brush;
+    }
 
-            if (stage == -1 || (stage > 0 && i < stage))
+    /// <summary>
+    /// Wygląd chipów: etapy pliku przed aktywnym - zrobione, aktywny - czerwony, dalsze -
+    /// oczekujące; etapy, których plik nie dotyczy - wyszarzone i zakreskowane.
+    /// </summary>
+    private void RenderStageStrip()
+    {
+        int active = _activeStage is ConversionStage stage ? _stageChips.FindIndex(c => c.Stage == stage) : -1;
+
+        for (int i = 0; i < _stageChips.Count; i++)
+        {
+            var (chipStage, chip, text) = _stageChips[i];
+            Anim.StopPulse(chip);
+            chip.ToolTip = null;
+
+            if (!IsPlanned(chipStage))
             {
-                // faza ukończona
+                // etap pominięty - ten plik przez niego nie przechodzi
+                chip.BorderBrush = ChipSkippedBorder;
+                chip.Background = ChipSkippedHatch;
+                text.Foreground = ChipSkippedText;
+                chip.ToolTip = Strings.Stage_SkippedTooltip;
+            }
+            else if (_stagesDone || i < active)
+            {
+                // etap zrobiony
                 chip.BorderBrush = ChipDoneBorder;
                 chip.Background = ChipDoneBack;
                 text.Foreground = ChipDoneText;
             }
-            else if (i == stage)
+            else if (i == active)
             {
-                // faza aktywna - czerwona, pulsująca (w pauzie zastyga)
+                // etap aktywny - czerwony, pulsujący (w pauzie zastyga)
                 chip.BorderBrush = ChipActiveBorder;
                 chip.Background = ChipActiveBack;
                 text.Foreground = ChipActiveText;
@@ -553,7 +675,7 @@ public partial class MainWindow
             }
             else
             {
-                // faza oczekująca
+                // etap oczekujący
                 chip.BorderBrush = ChipWaitingBorder;
                 chip.Background = Brushes.Transparent;
                 text.Foreground = ChipWaitingText;
@@ -622,7 +744,8 @@ public partial class MainWindow
         Anim.StopPulse(StatusDot);
         StopStepSpinner();
         StopProgressShine();
-        UpdateStageStrip(-1);
+        MarkStagesDone();
+        ShowFinishedScene(completed: summary is not null && !stopped);
 
         // Wskaźniki chwilowe nie mają już źródła - gasimy je zamiast zostawiać
         // ostatni odczyt sprzed zakończenia
