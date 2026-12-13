@@ -267,7 +267,7 @@ public partial class MainWindow
 
         TxtFps.Text = p.Fps ?? DisplayFormat.Unknown;
         TxtBitrate.Text = DisplayFormat.Bitrate(p.Bitrate);
-        TxtSpeed.Text = p.Speed ?? DisplayFormat.Unknown;
+        TxtSpeed.Text = DisplayFormat.Speed(p.Speed);
         ShowEta(p);
     }
 

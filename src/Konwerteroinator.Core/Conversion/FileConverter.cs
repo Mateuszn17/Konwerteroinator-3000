@@ -63,13 +63,24 @@ internal sealed class FileConverter
     /// </summary>
     private static readonly TimeSpan StageDwell = TimeSpan.FromSeconds(5);
 
+    // ----- Postęp etapu: pasek idzie 0-100% przez cały etap, a nie przez każdą operację osobno -----
+
+    /// <summary>Część paska etapu (w procentach) zajmowana przez bieżącą operację.</summary>
+    private double _shareFrom, _shareTo = 100;
+
+    /// <summary>Bieżąca operacja to kodowanie - tylko wtedy FPS i bitrate z ffmpeg coś mówią.</summary>
+    private bool _encoderStats;
+
+    /// <summary>Ostatni raport postępu etapu - koniec etapu pokazuje go z paskiem na 100%.</summary>
+    private ProcessProgress _lastProgress = new();
+
     public FileConverter(ToolSet tools, string rootDir, IProgress<ConversionEvent> events, CancellationToken ct)
     {
         _tools = tools;
         _rootDir = rootDir;
         _events = events;
         _ct = ct;
-        _processProgress = new ActionProgress<ProcessProgress>(p => events.Report(new ProgressEvent(p)));
+        _processProgress = new ActionProgress<ProcessProgress>(ReportOperationProgress);
         _toolLog = new ActionProgress<string>(line => Log(LogKind.Tool, line));
     }
 
@@ -488,7 +499,7 @@ internal sealed class FileConverter
                 IReadOnlyList<string> nvenc = EncoderParameters.BuildNvencArgs(s.Mode, isHdr, cq, rate.TargetKbps,
                                                                                rate.VbvMaxKbps, rate.VbvBufKbps, presetName);
                 await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_TranscodeNvenc, presetName),
-                    [.. input, .. nvenc, .. mkvOutput], duration).ConfigureAwait(false);
+                    [.. input, .. nvenc, .. mkvOutput], duration, encoding: true).ConfigureAwait(false);
                 return;
             }
 
@@ -511,7 +522,7 @@ internal sealed class FileConverter
                                                              rate.VbvMaxKbps, rate.VbvBufKbps, X265Pass.Single);
                 await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_TranscodeCrf, s.Crf, presetName),
                     [.. input, .. x265, "-x265-params", p, .. mkvOutput],
-                    duration).ConfigureAwait(false);
+                    duration, encoding: true).ConfigureAwait(false);
                 return;
             }
 
@@ -524,13 +535,13 @@ internal sealed class FileConverter
                                                              X265Pass.First, WorkFiles.X265Stats);
             await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_Pass1, presetName),
                 [.. input, .. x265, "-b:v", bitrate, "-x265-params", pass1, "-an", "-sn", "-f", "null", "-"],
-                duration, workingDirectory: wd).ConfigureAwait(false);
+                duration, workingDirectory: wd, encoding: true, share: (0, 50)).ConfigureAwait(false);
 
             string pass2 = EncoderParameters.BuildX265Params(s.Mode, isHdr, hdr, s.Crf, rate.VbvMaxKbps, rate.VbvBufKbps,
                                                              X265Pass.Second, WorkFiles.X265Stats);
             await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_Pass2, presetName),
                 [.. input, .. x265, "-b:v", bitrate, "-x265-params", pass2, .. mkvOutput],
-                duration, workingDirectory: wd).ConfigureAwait(false);
+                duration, workingDirectory: wd, encoding: true, share: (50, 100)).ConfigureAwait(false);
 
             DeleteQuietly(W(WorkFiles.X265Stats));
             DeleteQuietly(W(WorkFiles.X265StatsCutree));
@@ -643,13 +654,13 @@ internal sealed class FileConverter
         else
         {
             await ProduceAsync(sourceList, output => RunFfmpegAsync(ConversionStage.FrameTiming, Strings.Step_ReadSourceFrames,
-                VideoTimestamps.FrameListArguments(file.Path, output, inputFlags), duration)).ConfigureAwait(false);
+                VideoTimestamps.FrameListArguments(file.Path, output, inputFlags), duration, share: (0, 95))).ConfigureAwait(false);
         }
         VideoTimestamps source = VideoTimestamps.FromFrameCrc(File.ReadLines(sourceList));
 
         // ----- Start obrazu: przesunięty tak jak dźwięk źródła, który trafi do wyniku -----
         // (pierwsza ścieżka dźwięku ze źródła w kolejności wyniku; bez planu - pierwsza w pliku)
-        await StepWithoutProgressAsync(Strings.Step_VideoStart, ConversionStage.FrameTiming).ConfigureAwait(false);
+        await StepWithoutProgressAsync(Strings.Step_VideoStart, ConversionStage.FrameTiming, at: 95).ConfigureAwait(false);
         int? audioTrackId = plan is null
             ? (await ContainerInfo.IdentifyAsync(_tools.PathOf(Tool.MkvMerge), file.Path, _ct).ConfigureAwait(false))
                   .Tracks.FirstOrDefault(t => t.Kind == TrackKind.Audio)?.Id
@@ -726,7 +737,7 @@ internal sealed class FileConverter
 
         string listPath = Path.Combine(file.Directory, WorkFiles.OutputFrames);
         await RunFfmpegAsync(ConversionStage.SyncCheck, Strings.Step_ReadOutputFrames,
-            VideoTimestamps.FrameListArguments(outputPath, listPath), duration).ConfigureAwait(false);
+            VideoTimestamps.FrameListArguments(outputPath, listPath), duration, share: (0, 95)).ConfigureAwait(false);
         VideoTimestamps result = VideoTimestamps.FromFrameCrc(File.ReadLines(listPath));
         DeleteQuietly(listPath);
 
@@ -749,7 +760,7 @@ internal sealed class FileConverter
         // ----- Dźwięk wzorcowy: w wyniku tam, gdzie w próbnym muxie, względem którego stoi obraz -----
         if (timing.Anchor.AudioTrackId is int track)
         {
-            await StepWithoutProgressAsync(Strings.Step_SyncAudio, ConversionStage.SyncCheck).ConfigureAwait(false);
+            await StepWithoutProgressAsync(Strings.Step_SyncAudio, ConversionStage.SyncCheck, at: 95).ConfigureAwait(false);
             double? measured = await timing.Anchor.MeasureOutputDifferenceAsync(_tools.PathOf(Tool.Ffmpeg), outputPath, _ct)
                                                   .ConfigureAwait(false);
             if (measured is not double difference)
@@ -875,10 +886,14 @@ internal sealed class FileConverter
         File.Move(partial, path, overwrite: true);
     }
 
+    /// <param name="encoding">Kodowanie obrazu - jedyna operacja ffmpeg, przy której FPS i bitrate mają sens.</param>
+    /// <param name="share">Część paska etapu dla tej operacji (procenty); domyślnie cały pasek.</param>
     private async Task RunFfmpegAsync(ConversionStage stage, string label, IEnumerable<string> args, double duration,
-                                      string? workingDirectory = null)
+                                      string? workingDirectory = null, bool encoding = false,
+                                      (double From, double To)? share = null)
     {
         await EnterStageAsync(stage).ConfigureAwait(false);
+        BeginOperation(share ?? (0, 100), encoding);
         Step(label, stage);
         Log(LogKind.Step, label);
         await FfmpegRunner.RunAsync(_tools.PathOf(Tool.Ffmpeg), args, duration, _processProgress, _ct, workingDirectory)
@@ -890,6 +905,7 @@ internal sealed class FileConverter
                                          IReadOnlyCollection<int>? okExitCodes = null, long expectedReadBytes = 0)
     {
         await EnterStageAsync(stage).ConfigureAwait(false);
+        BeginOperation((0, 100), encoding: false);
         Step(label, stage);
         Log(LogKind.Step, label);
         return await ExternalToolRunner.RunAsync(_tools.PathOf(tool), args, _processProgress, _toolLog, okExitCodes, _ct,
@@ -897,15 +913,35 @@ internal sealed class FileConverter
     }
 
     /// <summary>
-    /// Krok bez paska postępu (trwa chwilę): pasek wraca do zera, a wskaźniki pokazują
-    /// "---" - inaczej zostałyby na nich wartości poprzedniego kroku.
+    /// Krótka operacja bez postępu (próbny mux, położenie dźwięku): pasek stoi na
+    /// <paramref name="at"/> procentach etapu, a wskaźniki i ETA pokazują "---" - narzędzie
+    /// nie mówi, ile pracy zostało. Do 100% pasek dochodzi na końcu etapu.
     /// </summary>
-    private async Task StepWithoutProgressAsync(string label, ConversionStage stage)
+    private async Task StepWithoutProgressAsync(string label, ConversionStage stage, double at)
     {
         await EnterStageAsync(stage).ConfigureAwait(false);
+        BeginOperation((at, 100), encoding: false);
         Step(label, stage);
         Log(LogKind.Step, label);
-        _events.Report(new ProgressEvent(new ProcessProgress()));
+        ReportOperationProgress(new ProcessProgress());
+    }
+
+    private void BeginOperation((double From, double To) share, bool encoding)
+    {
+        (_shareFrom, _shareTo) = share;
+        _encoderStats = encoding;
+    }
+
+    /// <summary>
+    /// Postęp operacji (0-100%) przeliczony na jej część paska etapu. Przy operacjach innych
+    /// niż kodowanie zostaje tylko prędkość - FPS i bitrate kopiowania strumienia nic nie mówią.
+    /// </summary>
+    private void ReportOperationProgress(ProcessProgress operation)
+    {
+        ProcessProgress stage = operation with { Percent = _shareFrom + operation.Percent * (_shareTo - _shareFrom) / 100 };
+        if (!_encoderStats) stage = stage with { Fps = null, Bitrate = null };
+        _lastProgress = stage;
+        _events.Report(new ProgressEvent(stage));
     }
 
     /// <summary>Początek etapu; jeśli poprzedni etap właśnie się skończył - najpierw przerwa.</summary>
@@ -914,6 +950,7 @@ internal sealed class FileConverter
         if (_stage == stage) return;   // kolejny krok tego samego etapu (np. drugie przejście x265)
         await WaitAfterStageAsync().ConfigureAwait(false);
         _stage = stage;
+        _lastProgress = new ProcessProgress();
     }
 
     /// <summary>
@@ -924,6 +961,10 @@ internal sealed class FileConverter
     {
         if (_stage is null) return;
         _stage = null;
+
+        // Etap skończony - pasek na 100% także po operacjach bez postępu (analiza, próbny mux),
+        // prędkość z ostatniego raportu zostaje
+        _events.Report(new ProgressEvent(_lastProgress with { Percent = 100, Eta = TimeSpan.Zero, EtaPending = false }));
         _events.Report(new StepEvent(_step, Strings.Step_StageWait));
         _events.Report(new StageWaitEvent(StageDwell));
         await Task.Delay(StageDwell, _ct).ConfigureAwait(false);

@@ -25,12 +25,30 @@ public static class DisplayFormat
         if (string.IsNullOrWhiteSpace(raw)) return Unknown;
 
         string t = raw.Trim();
+        if (t.Equals("N/A", StringComparison.OrdinalIgnoreCase)) return Unknown;   // np. pierwsze przejście x265 (wyjście do null)
         Match m = KbitsPattern.Match(t);
         if (m.Success && double.TryParse(m.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double kb))
         {
             return kb >= 1000 ? $"{kb / 1000.0:N2} Mb/s" : $"{kb:N0} kb/s";
         }
         return t;
+    }
+
+    /// <summary>
+    /// Prędkość z ffmpeg ("2.13x", przy kopiowaniu strumienia nawet "1.22e+03x") w zapisie
+    /// zwykłym: "2,13x", "0,036x", "1 220x". "N/A" i pusty tekst = nieznana.
+    /// </summary>
+    public static string Speed(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return Unknown;
+        string t = raw.Trim().TrimEnd('x', 'X');
+        if (!double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out double speed)) return Unknown;
+        return speed switch
+        {
+            >= 100 => $"{speed:N0}x",
+            >= 10 => $"{speed:N1}x",
+            _ => $"{speed.ToString("0.###", CultureInfo.CurrentCulture)}x",
+        };
     }
 
     /// <summary>Czas jako gg:mm:ss; godziny mogą przekroczyć 24 (np. "27:05:00").</summary>
