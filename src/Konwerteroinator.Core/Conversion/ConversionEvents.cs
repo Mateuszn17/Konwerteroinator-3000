@@ -70,13 +70,17 @@ public sealed record FileEvent(VideoFile File) : ConversionEvent;
 /// <summary>Etapy, przez które przejdzie bieżący film (znane po analizie pliku), w kolejności.</summary>
 public sealed record StagesEvent(IReadOnlyList<ConversionStage> Stages, StageDetails Details) : ConversionEvent;
 
+/// <summary>Rozmiar obrazu filmu zmienia się w trakcie - okno zapamiętuje fragmenty do podglądu w KADRZE.</summary>
+public sealed record FrameSizesEvent(VideoFile File, Media.FrameSizes Sizes) : ConversionEvent;
+
 /// <summary>Szczegóły pracy nad filmem, od których zależy wygląd etapów w oknie (animacja, opis).</summary>
 /// <param name="UsesGpu">Kodowanie przez NVENC; false = x265.</param>
 /// <param name="Denoise">Odszumianie (filtr hqdn3d) przed kodowaniem.</param>
 /// <param name="DvSourceProfile">
 /// Profil Dolby Vision źródła (np. "7"), gdy metadane są konwertowane do profilu 8.1; null = bez konwersji.
 /// </param>
-public sealed record StageDetails(bool UsesGpu, bool Denoise, string? DvSourceProfile);
+/// <param name="IsCopy">Tryb bez kodowania - te same etapy robią wtedy co innego (np. przepisanie obrazu z nowym kadrem).</param>
+public sealed record StageDetails(bool UsesGpu, bool Denoise, string? DvSourceProfile, bool IsCopy = false);
 
 /// <summary>
 /// Bieżący krok: numer 1-10 (0 = poza krokami), opis do paska stanu i etap;

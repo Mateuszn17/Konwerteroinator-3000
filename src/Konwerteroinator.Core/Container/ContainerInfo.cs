@@ -47,6 +47,9 @@ public sealed record ContainerTrack
     /// </summary>
     public long? DefaultDurationNs { get; init; }
 
+    /// <summary>Niepowtarzalny numer ścieżki (TrackUID) - po nim tagi w pliku wskazują ścieżkę; 0 = brak.</summary>
+    public ulong Uid { get; init; }
+
     /// <summary>Napisy tekstowe (SRT, ASS) - w odróżnieniu od obrazkowych (PGS, VobSub).</summary>
     public bool IsTextSubtitles { get; init; }
 
@@ -83,11 +86,23 @@ public sealed record ContainerInfo
     /// <summary>Tytuł pliku (segment title Matroski); pusty = brak.</summary>
     public string Title { get; init; } = "";
 
+    /// <summary>
+    /// Data wydania tak, jak jest zapisana w pliku ("2018", "2018-05-06"); pusta = brak. mkvmerge jej
+    /// nie podaje - wypełnia ją ten, kto jej potrzebuje (<see cref="FileTags.ReadReleaseDateAsync"/>).
+    /// </summary>
+    public string ReleaseDate { get; init; } = "";
+
+    /// <summary>Rok wydania; pusty = brak.</summary>
+    public string Year => FileTags.YearOf(ReleaseDate);
+
     public IReadOnlyList<ContainerTrack> Tracks { get; init; } = [];
     public IReadOnlyList<ContainerAttachment> Attachments { get; init; } = [];
 
     /// <summary>Liczba rozdziałów (0 = plik bez rozdziałów).</summary>
     public int ChapterCount { get; init; }
+
+    /// <summary>Rozmiar głównej ścieżki wideo; null = nieznany.</summary>
+    public long? VideoBytes => Tracks.FirstOrDefault(t => t.Kind == TrackKind.Video)?.SizeBytes;
 
     /// <summary>Choć jedna ścieżka nie ma znanego rozmiaru - potrzebny pomiar.</summary>
     public bool HasUnknownSizes => Tracks.Any(t => t.SizeBytes is null);
@@ -110,8 +125,18 @@ public sealed record ContainerInfo
         }
 
         ContainerInfo info = FromMkvMergeJson(result.StdOut, System.IO.Path.GetFileName(path));
-        return info with { Path = path, FileSizeBytes = new FileInfo(path).Length };
+        return (info with { Path = path, FileSizeBytes = new FileInfo(path).Length }).WithoutStaleSizes();
     }
+
+    /// <summary>
+    /// Odrzuca rozmiary z tagów, gdy ścieżki ważyłyby razem więcej niż cały plik.
+    /// Film przycięty bez kodowania (np. ffmpeg -c copy) przepisuje tagi statystyk
+    /// z pełnej wersji - takie rozmiary trzeba zmierzyć od nowa.
+    /// </summary>
+    internal ContainerInfo WithoutStaleSizes() =>
+        Tracks.Sum(t => t.SizeBytes ?? 0) <= FileSizeBytes
+            ? this
+            : this with { Tracks = [.. Tracks.Select(t => t with { SizeBytes = null })] };
 
     /// <summary>
     /// Odczyt raportu "mkvmerge -J". Struktura:
@@ -170,6 +195,7 @@ public sealed record ContainerInfo
             SamplingRate = (int?)Long(p, "audio_sampling_frequency"),
             Dimensions = Text(p, "pixel_dimensions"),
             DefaultDurationNs = Long(p, "default_duration"),
+            Uid = Child(p, "uid") is { ValueKind: JsonValueKind.Number } uid && uid.TryGetUInt64(out ulong number) ? number : 0,
             IsTextSubtitles = Bool(p, "text_subtitles"),
             // Tag statystyk zapisywany przez mkvmerge/MakeMKV - jako tekst
             SizeBytes = Long(p, "tag_number_of_bytes"),

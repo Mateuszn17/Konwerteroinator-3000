@@ -5,19 +5,40 @@ namespace Konwerteroinator.Core.Container;
 /// <summary>
 /// Argumenty mkvmerge dla kroku [9]. Opcje stojące przed nazwą pliku
 /// dotyczą tylko tego pliku; numery plików w --track-order wynikają
-/// z kolejności na liście: 0 = film źródłowy, 1 = nowe wideo, 2+ = dodane pliki.
+/// z kolejności na liście: 0 = film źródłowy, 1 = nowe wideo (jeśli jest), dalej dodane pliki.
 /// </summary>
 public static class MuxArguments
 {
     private const int SourceFile = 0;
     private const int VideoFile = 1;
 
+    /// <summary>Opóźnienie ścieżki o podaną liczbę ms (stawiane przed nazwą pliku, w którym leży ścieżka).</summary>
+    public static IReadOnlyList<string> Delay(int trackId, long milliseconds) =>
+        ["--sync", string.Create(CultureInfo.InvariantCulture, $"{trackId}:{milliseconds}")];
+
+    /// <summary>
+    /// Mux bez nowego wideo: obraz prosto ze źródła, reszta bez zmian albo według planu.
+    /// </summary>
+    /// <param name="videoId">Numer ścieżki wideo w źródle.</param>
+    /// <param name="sourceOptions">Dodatkowe opcje ścieżek źródła, np. <see cref="Delay"/>.</param>
+    public static List<string> BuildRemux(string sourcePath, int videoId, string outputPath,
+                                          IReadOnlyList<string> sourceOptions, ContainerPlan? plan) =>
+        Build(sourcePath, null, outputPath, [], plan, sourceOptions, videoId);
+
     /// <param name="sourcePath">Film źródłowy - z niego pochodzą audio, napisy, rozdziały i załączniki.</param>
     /// <param name="videoPath">Nowy strumień wideo (FINAL.hevc).</param>
     /// <param name="videoTrackOptions">Dodatkowe opcje ścieżki wideo, np. metadane HDR dla NVENC.</param>
     /// <param name="plan">Plan kontenera; null = audio, napisy, rozdziały i załączniki bez zmian.</param>
+    /// <param name="sourceOptions">Dodatkowe opcje ścieżek źródła, np. <see cref="Delay"/>.</param>
     public static List<string> Build(string sourcePath, string videoPath, string outputPath,
-                                     IReadOnlyList<string> videoTrackOptions, ContainerPlan? plan)
+                                     IReadOnlyList<string> videoTrackOptions, ContainerPlan? plan,
+                                     IReadOnlyList<string>? sourceOptions = null) =>
+        Build(sourcePath, videoPath, outputPath, videoTrackOptions, plan, sourceOptions ?? [], videoId: 0);
+
+    /// <param name="videoPath">Nowy strumień wideo; null = wideo <paramref name="videoId"/> ze źródła.</param>
+    private static List<string> Build(string sourcePath, string? videoPath, string outputPath,
+                                      IReadOnlyList<string> videoTrackOptions, ContainerPlan? plan,
+                                      IReadOnlyList<string> sourceOptions, int videoId)
     {
         // --output-charset: komunikaty mkvmerge w UTF-8, żeby polskie znaki
         // w dzienniku nie zamieniały się w krzaki
@@ -27,18 +48,23 @@ public static class MuxArguments
         {
             // Wszystko poza wideo ze źródła, potem nowe wideo. mkvmerge sam
             // stawia ścieżkę wideo na początku pliku wynikowego.
-            args.AddRange(["--no-video", sourcePath]);
+            if (videoPath is not null) args.Add("--no-video");
+            args.AddRange(sourceOptions);
+            args.Add(sourcePath);
             args.AddRange(videoTrackOptions);
-            args.Add(videoPath);
+            if (videoPath is not null) args.Add(videoPath);
             return args;
         }
 
         // Pusty tytuł też jest przekazywany - usuwa tytuł przejęty ze źródła
         args.AddRange(["--title", plan.Title]);
 
-        // ----- Plik 0: film źródłowy (bez starego wideo) -----
+        string[] videoProperties = ["--language", $"{videoId}:{plan.VideoLanguage}", "--track-name", $"{videoId}:{plan.VideoName}"];
+
+        // ----- Plik 0: film źródłowy (bez starego wideo, jeśli jest nowe) -----
         List<PlannedTrack> fromSource = [.. plan.KeptTracks.Where(t => !t.IsExternal)];
-        args.Add("--no-video");
+        if (videoPath is not null) args.Add("--no-video");
+        else args.AddRange(videoProperties);
         AddTrackSelection(args, fromSource);
         if (!plan.KeepChapters) args.Add("--no-chapters");
 
@@ -47,20 +73,26 @@ public static class MuxArguments
         else if (keptAttachments.Count < plan.Attachments.Count) args.AddRange(["--attachments", JoinIds(keptAttachments)]);
 
         foreach (PlannedTrack track in fromSource) AddTrackProperties(args, track);
+        args.AddRange(sourceOptions);
         args.Add(sourcePath);
 
         // ----- Plik 1: nowe wideo -----
-        args.AddRange(videoTrackOptions);
-        args.AddRange(["--language", $"0:{plan.VideoLanguage}", "--track-name", $"0:{plan.VideoName}"]);
-        args.Add(videoPath);
+        int files = 1;
+        if (videoPath is not null)
+        {
+            args.AddRange(videoTrackOptions);
+            args.AddRange(videoProperties);
+            args.Add(videoPath);
+            files++;
+        }
 
-        // ----- Pliki 2+: dodane pliki, w kolejności pierwszego wystąpienia w planie -----
-        var trackOrder = new List<string> { $"{VideoFile}:0" };
+        // ----- Kolejne: dodane pliki, w kolejności pierwszego wystąpienia w planie -----
+        var trackOrder = new List<string> { $"{(videoPath is null ? SourceFile : VideoFile)}:{videoId}" };
         var fileIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         foreach (IGrouping<string, PlannedTrack> external in plan.KeptTracks.Where(t => t.IsExternal).GroupBy(t => t.File))
         {
-            fileIndex[external.Key] = VideoFile + 1 + fileIndex.Count;
+            fileIndex[external.Key] = files++;
 
             // Z dodanego pliku tylko wybrane audio i napisy - bez wideo, rozdziałów,
             // załączników i tagów globalnych, które należą do tamtego pliku

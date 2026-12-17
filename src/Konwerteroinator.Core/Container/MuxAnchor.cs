@@ -19,19 +19,27 @@ namespace Konwerteroinator.Core.Container;
 /// </summary>
 /// <param name="ShiftMs">Przesunięcie ścieżek źródła w wyniku, w ms.</param>
 /// <param name="AudioPackets">
-/// Pierwsze pakiety dźwięku wzorcowego tak, jak stoją w wyniku (próbny mux); pusta lista = wzorcem
+/// Ciąg początkowych pakietów dźwięku wzorcowego tak, jak stoją w wyniku (próbny mux); pusta lista = wzorcem
 /// jest obraz. Kontrola po muxie sprawdza, czy w prawdziwym wyniku stoją w tym samym miejscu.
 /// </param>
 /// <param name="AudioTrackId">Numer mkvmerge ścieżki dźwięku wzorcowego; null = wzorcem jest obraz.</param>
+/// <param name="VideoStartMs">Gdzie mkvmerge sam kładzie pierwszy pakiet oryginalnego obrazu (oś czasu wyniku).</param>
 /// <param name="AudioNotMatched">Ścieżka dźwięku była, ale jej pakietów nie udało się jednoznacznie odnaleźć w źródle.</param>
 public sealed record MuxAnchor(double ShiftMs, IReadOnlyList<FrameCrcPacket> AudioPackets, int? AudioTrackId,
-                               bool AudioNotMatched)
+                               double VideoStartMs, bool AudioNotMatched)
 {
     /// <summary>Ile pierwszych pakietów dźwięku musi się zgadzać po kolei.</summary>
     private const int MatchLength = 8;
 
-    /// <summary>Ile pierwszych pakietów każdej ścieżki dźwięku źródła jest przeszukiwanych.</summary>
-    private const int SourcePacketsSearched = 64;
+    /// <summary>
+    /// Ile pierwszych pakietów każdej ścieżki dźwięku jest przeszukiwanych. Z zapasem na film przycięty
+    /// bez kodowania: przed jego początkiem zostaje dźwięk od ostatniej klatki kluczowej (nawet kilka
+    /// sekund), a próbny mux zaczyna się dopiero za nim.
+    /// </summary>
+    private const int AudioPacketsSearched = 1024;
+
+    /// <summary>Ile pierwszych pakietów obrazu wystarcza, żeby znaleźć najwcześniejszy (klatki B).</summary>
+    private const int VideoPacketsSearched = 64;
 
     /// <summary>
     /// Próbny mux pierwszych klatek źródła (do najbliższej klatki kluczowej, sekunda-dwie
@@ -41,11 +49,15 @@ public sealed record MuxAnchor(double ShiftMs, IReadOnlyList<FrameCrcPacket> Aud
     /// <param name="sourceFirstVideoPacketMs">Najwcześniejszy pakiet obrazu źródła (<see cref="VideoTimestamps.FirstPacketMs"/>).</param>
     /// <param name="inputFlags">Opcje wejścia ffmpeg takie jak przy liście klatek źródła (np. +genpts dla TS).</param>
     /// <param name="probePath">Plik tymczasowy; usuwany po odczycie.</param>
+    /// <param name="audioCutMs">
+    /// Dźwięk sprzed tego czasu (oś źródła) nie trafi do wyniku - do kontroli po muxie wybierane są
+    /// pakiety stojące za nim; null = dźwięk zostaje cały.
+    /// </param>
     /// <exception cref="ToolFailedException">mkvmerge zakończył się błędem.</exception>
     /// <exception cref="InvalidDataException">W pliku próbnym nie ma klatek obrazu.</exception>
     public static async Task<MuxAnchor> MeasureAsync(string mkvMergePath, string ffmpegPath, string sourcePath,
                                                      int? audioTrackId, double sourceFirstVideoPacketMs,
-                                                     IReadOnlyList<string> inputFlags, string probePath,
+                                                     IReadOnlyList<string> inputFlags, string probePath, double? audioCutMs = null,
                                                      CancellationToken ct = default)
     {
         try
@@ -73,28 +85,40 @@ public sealed record MuxAnchor(double ShiftMs, IReadOnlyList<FrameCrcPacket> Aud
             {
                 throw new InvalidDataException(string.Format(Strings.Error_VideoStartProbe, "-"));
             }
+            double videoStartMs = probeVideo.Min(p => p.TimeMs);
 
-            List<FrameCrcPacket> probeAudio = [.. probe.Where(p => p.Stream == 1).Take(MatchLength)];
+            List<FrameCrcPacket> probeAudio = [.. probe.Where(p => p.Stream == 1)];
             if (probeAudio.Count > 0)
             {
                 // Pierwsze pakiety wszystkich ścieżek dźwięku źródła - gdzie w nich zaczyna się dźwięk wyniku
                 List<FrameCrcPacket> sourceAudio = await ListAsync(ffmpegPath,
                     [.. inputFlags, "-copyts", "-i", sourcePath, "-map", "0:a", "-c", "copy",
-                     "-frames:a", SourcePacketsSearched.ToString(System.Globalization.CultureInfo.InvariantCulture)], ct)
+                     "-frames:a", AudioPacketsSearched.ToString(System.Globalization.CultureInfo.InvariantCulture)], ct)
                     .ConfigureAwait(false);
 
-                List<double> shifts = [.. FindShifts(probeAudio, sourceAudio)];
-
-                // Kilka trafień (np. identyczne ścieżki) jest w porządku, o ile dają to samo przesunięcie
-                if (shifts.Count > 0 && shifts.All(s => Math.Abs(s - shifts[0]) < 1e-6))
+                // Pierwszy ciąg pakietów, który da się odnaleźć. Nie musi stać na samym początku: w MP4 przyciętym
+                // bez kodowania mkvmerge zostawia też dźwięk sprzed listy edycji, a ffmpeg wymienia go tylko w części.
+                for (int start = 0; start == 0 || start + MatchLength <= probeAudio.Count; start++)
                 {
-                    return new MuxAnchor(shifts[0], probeAudio, audioTrackId, false);
+                    List<FrameCrcPacket> wanted = [.. probeAudio.Skip(start).Take(MatchLength)];
+                    List<(int Stream, double Shift)> found = [.. FindShifts(wanted, sourceAudio)];
+
+                    // Kilka trafień (np. identyczne ścieżki) jest w porządku, o ile dają to samo przesunięcie
+                    if (found.Count > 0 && found.All(f => Math.Abs(f.Shift - found[0].Shift) < 1e-6))
+                    {
+                        (int stream, double shift) = found[0];
+                        if (audioCutMs is double cut)
+                        {
+                            wanted = [.. sourceAudio.Where(p => p.Stream == stream && p.TimeMs >= cut).Take(MatchLength)
+                                                    .Select(p => p with { TimeMs = p.TimeMs + shift })];
+                        }
+                        return new MuxAnchor(shift, wanted, audioTrackId, videoStartMs, false);
+                    }
                 }
             }
 
             // Wzorzec: oryginalny obraz (mkvmerge kładzie też klatki sprzed listy edycji)
-            double shift = probeVideo.Min(p => p.TimeMs) - sourceFirstVideoPacketMs;
-            return new MuxAnchor(shift, [], null, probeAudio.Count > 0);
+            return new MuxAnchor(videoStartMs - sourceFirstVideoPacketMs, [], null, videoStartMs, probeAudio.Count > 0);
         }
         finally
         {
@@ -108,6 +132,35 @@ public sealed record MuxAnchor(double ShiftMs, IReadOnlyList<FrameCrcPacket> Aud
     }
 
     /// <summary>
+    /// Czy obraz zaczyna się klatkami sprzed początku filmu (lista edycji MP4) - zostają po
+    /// przycięciu pliku bez kodowania, a odtwarzacz ma je pominąć. Wystarcza pierwszy pakiet:
+    /// to klatka kluczowa, od której zależą następne.
+    /// </summary>
+    public static async Task<bool> HasHiddenStartAsync(string ffmpegPath, string path, IReadOnlyList<string> inputFlags,
+                                                       CancellationToken ct = default)
+    {
+        List<FrameCrcPacket> packets = await ListAsync(ffmpegPath,
+            [.. inputFlags, "-copyts", "-i", path, "-map", "0:v:0", "-c", "copy", "-frames:v", "1"], ct).ConfigureAwait(false);
+        return packets.Count > 0 && packets[0].IsDiscarded;
+    }
+
+    /// <summary>
+    /// Czas najwcześniejszego pakietu obrazu w ms, bez czytania całego pliku (klatki B
+    /// stoją w pliku przed wcześniejszymi od siebie, więc sprawdzanych jest kilkadziesiąt pierwszych).
+    /// </summary>
+    /// <exception cref="InvalidDataException">Plik bez klatek obrazu.</exception>
+    public static async Task<double> FirstVideoPacketMsAsync(string ffmpegPath, string path, IReadOnlyList<string> inputFlags,
+                                                             CancellationToken ct = default)
+    {
+        List<FrameCrcPacket> packets = await ListAsync(ffmpegPath,
+            [.. inputFlags, "-copyts", "-i", path, "-map", "0:v:0", "-c", "copy",
+             "-frames:v", VideoPacketsSearched.ToString(System.Globalization.CultureInfo.InvariantCulture)], ct).ConfigureAwait(false);
+        return packets.Count > 0
+            ? packets.Min(p => p.TimeMs)
+            : throw new InvalidDataException(string.Format(Strings.Error_VideoStartProbe, "-"));
+    }
+
+    /// <summary>
     /// Gdzie w pliku wynikowym stoi dźwięk wzorcowy: różnica czasu względem próbnego muxu
     /// (0 = dokładnie tam, gdzie wyznaczono). null = takiego ciągu pakietów w wyniku nie ma.
     /// </summary>
@@ -115,20 +168,20 @@ public sealed record MuxAnchor(double ShiftMs, IReadOnlyList<FrameCrcPacket> Aud
     {
         List<FrameCrcPacket> output = await ListAsync(ffmpegPath,
             ["-copyts", "-i", outputPath, "-map", "0:a?", "-c", "copy",
-             "-frames:a", SourcePacketsSearched.ToString(System.Globalization.CultureInfo.InvariantCulture)],
+             "-frames:a", AudioPacketsSearched.ToString(System.Globalization.CultureInfo.InvariantCulture)],
             ct).ConfigureAwait(false);
 
         // Te same pakiety na początku ścieżki wyniku: różnica = czas w wyniku - czas w próbnym muxie.
         // Ciąg nie musi zaczynać ścieżki: próbny mux (--split) odrzuca pakiety sprzed zera, pełny je zostawia.
-        List<double> differences = [.. FindShifts(AudioPackets, output).Select(shift => -shift)];
+        List<double> differences = [.. FindShifts(AudioPackets, output).Select(found => -found.Shift)];
         return differences.Count > 0 ? differences.MinBy(Math.Abs) : null;
     }
 
     /// <summary>
     /// Wszystkie miejsca, w których ciąg <paramref name="wanted"/> występuje w kolejnych pakietach
-    /// jednego strumienia z <paramref name="packets"/>; zwraca przesunięcie czasu (wanted − znaleziony).
+    /// jednego strumienia z <paramref name="packets"/>; zwraca strumień i przesunięcie czasu (wanted − znaleziony).
     /// </summary>
-    private static IEnumerable<double> FindShifts(IReadOnlyList<FrameCrcPacket> wanted, IEnumerable<FrameCrcPacket> packets)
+    private static IEnumerable<(int Stream, double Shift)> FindShifts(IReadOnlyList<FrameCrcPacket> wanted, IEnumerable<FrameCrcPacket> packets)
     {
         foreach (IGrouping<int, FrameCrcPacket> stream in packets.GroupBy(p => p.Stream))
         {
@@ -140,7 +193,7 @@ public sealed record MuxAnchor(double ShiftMs, IReadOnlyList<FrameCrcPacket> Aud
                 {
                     same = list[start + k].HasSameData(wanted[k]);
                 }
-                if (same) yield return wanted[0].TimeMs - list[start].TimeMs;
+                if (same) yield return (stream.Key, wanted[0].TimeMs - list[start].TimeMs);
             }
         }
     }

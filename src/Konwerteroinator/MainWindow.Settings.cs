@@ -20,9 +20,6 @@ public partial class MainWindow
 {
     private static readonly ConversionSettings Defaults = new();
 
-    /// <summary>Wybrany tryb - wskazują go dwa przyciski-karty, a nie lista.</summary>
-    private ConversionMode _mode = Defaults.Mode;
-
     private void InitializeSettingsPanel()
     {
         Fill(CmbDenoise, Presets.DenoiseLabels);
@@ -65,16 +62,6 @@ public partial class MainWindow
         UpdateModeUi();
     }
 
-    private void BtnModeQuality_Click(object sender, RoutedEventArgs e) => SetMode(ConversionMode.Quality);
-
-    private void BtnModeSize_Click(object sender, RoutedEventArgs e) => SetMode(ConversionMode.Size);
-
-    private void SetMode(ConversionMode mode)
-    {
-        _mode = mode;
-        UpdateModeUi();
-    }
-
     private void TxtCrf_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (_uiReady) UpdateModeUi();
@@ -96,22 +83,13 @@ public partial class MainWindow
     //  Widoczność pól zależnie od trybu
     // ---------------------------------------------------------------------
 
-    private static readonly Brush ModeActiveBack = Anim.ToBrush("#1C0F10");
-    private static readonly Brush ModeActiveBorder = Anim.ToBrush("#EF4444");
-    private static readonly Brush ModeInactiveBack = Anim.ToBrush("#0E0E0E");
-    private static readonly Brush ModeInactiveBorder = Anim.ToBrush("#2A2A2A");
-
     /// <summary>Nagłówek sekcji, widoczne pola trybu i podgląd mapowania CRF -> CQ.</summary>
     private void UpdateModeUi()
     {
         bool quality = _mode == ConversionMode.Quality;
         bool gpuOn = ChkGpu.IsChecked == true;
 
-        BtnModeQuality.Background = quality ? ModeActiveBack : ModeInactiveBack;
-        BtnModeQuality.BorderBrush = quality ? ModeActiveBorder : ModeInactiveBorder;
-        BtnModeSize.Background = quality ? ModeInactiveBack : ModeActiveBack;
-        BtnModeSize.BorderBrush = quality ? ModeInactiveBorder : ModeActiveBorder;
-
+        UpdateModeCards();
         TxtModeSettingsHeader.Text = quality ? Strings.Settings_ModeSettingsQuality : Strings.Settings_ModeSettingsSize;
 
         PnlCrf.Visibility = quality ? Visibility.Visible : Visibility.Collapsed;
@@ -134,43 +112,7 @@ public partial class MainWindow
         PnlVbv.Visibility = PnlSize.Visibility;
         UpdateBudgetInfo();
         UpdateContainerSummary();   // szacowany rozmiar wyniku zależy od trybu i budżetu
-    }
-
-    /// <summary>
-    /// Żywy podgląd budżetu: ile to Mb/s, jaka będzie rozdzielczość wyjściowa
-    /// i ile bitrate przypada na megapiksel. Ostrzega, gdy target przekracza
-    /// bitrate źródła - 2-pass ABR wydaje CAŁY budżet, więc plik mógłby urosnąć.
-    /// </summary>
-    private void UpdateBudgetInfo()
-    {
-        if (_mode != ConversionMode.Size) return;
-
-        double limit = InvariantNumber.ParseOrDefault(TxtSizeLimit.Text, Defaults.SizeLimitGiBPerHour);
-        MediaAnalysis? info = SelectedItem?.Analysis;
-        CropSize? crop = CropSize.TryParse(TxtCrop.Text, out CropSize c) ? c : null;
-
-        BudgetEstimate budget = BudgetEstimate.Calculate(limit, info?.Width ?? 0, info?.Height ?? 0, crop,
-                                                         CmbResolution.SelectedIndex, info?.VideoBitrateKbps ?? 0,
-                                                         info?.OverallBitrateKbps ?? 0);
-
-        var lines = new List<string> { string.Format(Strings.Settings_BudgetLine, limit, budget.TargetMbps) };
-        if (budget.MbpsPerMegapixel is double perMegapixel)
-        {
-            lines.Add(string.Format(Strings.Settings_OutputLine,
-                                    budget.OutputWidth, budget.OutputHeight, budget.OutputMegapixels, perMegapixel));
-        }
-        if (budget.PercentOfSource is double percent)
-        {
-            double sourceMbps = budget.SourceVideoKbps / 1000.0;
-            string source = budget.SourceIsWholeFile
-                ? string.Format(Strings.Settings_SourceWholeFile, sourceMbps)
-                : string.Format(Strings.Settings_SourceVideo, sourceMbps);
-            lines.Add(string.Format(Strings.Settings_SourceLine, source, percent));
-        }
-        TxtBudgetInfo.Text = string.Join("\n", lines);
-
-        TxtBudgetWarn.Text = budget.ExceedsSource ? Strings.Settings_BudgetWarn : "";
-        TxtBudgetWarn.Visibility = budget.ExceedsSource ? Visibility.Visible : Visibility.Collapsed;
+        UpdateSizeTestUi();         // w trybie ROZMIAR test liczy wynik z budżetu
     }
 
     private bool TryReadCrf(out int crf) =>
@@ -182,7 +124,7 @@ public partial class MainWindow
 
     private ConversionSettings ReadSettingsFromUi(int crf, string crop) => new()
     {
-        Mode = _mode,
+        Mode = _mode ?? Defaults.Mode,
         Crf = crf,
         PresetIndex = CmbPreset.SelectedIndex,
         UseGpu = ChkGpu.IsChecked == true,
@@ -194,8 +136,61 @@ public partial class MainWindow
         Crop = crop,
     };
 
+    /// <summary>
+    /// Ustawienia pliku z pól okna (bez planu kontenera). Null, gdy któreś pole
+    /// jest niepoprawne - <paramref name="problem"/> mówi wtedy, które.
+    /// </summary>
+    private ConversionSettings? TryReadSettings(FileItem item, out string problem)
+    {
+        problem = "";
+        if (_mode is null)
+        {
+            problem = Strings.Settings_ChooseMode;
+            return null;
+        }
+        if (_mode == ConversionMode.Copy && CopyCropProblem(item, TxtCrop.Text) is string cropProblem)
+        {
+            problem = cropProblem;
+            return null;
+        }
+
+        // Bez kodowania pola CRF nie widać - niepoprawna wartość nie może blokować zapisu
+        if (!TryReadCrf(out int crf) && _mode == ConversionMode.Copy) crf = Defaults.Crf;
+        else if (crf is < 0 or > 51 || !TryReadCrf(out _))
+        {
+            problem = Strings.Settings_CrfInvalid;
+            return null;
+        }
+
+        if (item.FrameSizes is { Varies: true } sizes)
+        {
+            bool fullFrame = item.Analysis is { } media && TxtCrop.Text.Trim() == $"{media.Width}:{media.Height}";
+            string? sizeProblem = _mode != ConversionMode.Copy ? sizes.FindCropProblem(TxtCrop.Text)
+                                : fullFrame ? null : Strings.Error_CopyCropVariable;
+            if (sizeProblem is not null)
+            {
+                problem = sizeProblem;
+                return null;
+            }
+        }
+
+        string crop = TxtCrop.Text.Trim();
+        if (!CropSize.TryParse(crop, out _))
+        {
+            if (item.Analysis is not { Width: > 0 } info)
+            {
+                problem = Strings.Settings_CropInvalid;
+                return null;
+            }
+            crop = $"{info.Width}:{info.Height}";
+            TxtCrop.Text = crop;
+        }
+        return ReadSettingsFromUi(crf, crop);
+    }
+
     private void ApplySettingsToUi(ConversionSettings settings)
     {
+        bool modeChanged = _mode != settings.Mode;
         _mode = settings.Mode;
 
         // Najpierw GPU - zmiana pola przełącza listę presetów
@@ -210,6 +205,7 @@ public partial class MainWindow
         TxtSizeLimit.Text = InvariantNumber.Format(settings.SizeLimitGiBPerHour);
         TxtCrop.Text = settings.Crop;
         UpdateModeUi();
+        if (modeChanged) AnimateModeOptions();
 
         static void SelectIfInRange(ComboBox combo, int index)
         {
@@ -227,8 +223,11 @@ public partial class MainWindow
     private void ShowSaveInfo(string text) => TxtSaveInfo.Text = text;
 
     /// <summary>Wybór zakresu "Zastosuj dla wszystkich" ma sens tylko przy zaznaczonym polu.</summary>
-    private void ChkApplyAll_Changed(object sender, RoutedEventArgs e) =>
+    private void ChkApplyAll_Changed(object sender, RoutedEventArgs e)
+    {
         PnlApplyScope.IsEnabled = ChkApplyAll.IsChecked == true;
+        PnlApplyTitleYear.IsEnabled = ChkApplyContainer.IsChecked == true;   // tytuł i rok są częścią planu kontenera
+    }
 
     /// <summary>
     /// Zapis ustawień wybranego pliku (konwersja, kadr i plan kontenera) oraz
@@ -274,22 +273,10 @@ public partial class MainWindow
             }
             if (SelectedItem != item || _running) return;
         }
-        if (!TryReadCrf(out int crf) || crf is < 0 or > 51)
+        if (TryReadSettings(item, out string settingsProblem) is not ConversionSettings settings)
         {
-            ShowSaveInfo(Strings.Settings_CrfInvalid);
+            ShowSaveInfo(settingsProblem);
             return;
-        }
-
-        string crop = TxtCrop.Text.Trim();
-        if (!CropSize.TryParse(crop, out _))
-        {
-            if (item.Analysis is not { Width: > 0 } info)
-            {
-                ShowSaveInfo(Strings.Settings_CropInvalid);
-                return;
-            }
-            crop = $"{info.Width}:{info.Height}";
-            TxtCrop.Text = crop;
         }
 
         bool applyAll = ChkApplyAll.IsChecked == true;
@@ -298,6 +285,11 @@ public partial class MainWindow
         if (applyAll && !applyEncoding && !applyContainer)
         {
             ShowSaveInfo(Strings.Settings_ApplyAllNothing);
+            return;
+        }
+        if (SizeTestBlocksSave(item, applyAll))
+        {
+            ShowSaveInfo(string.Format(Strings.SizeTest_SaveBlocked, _sizeTest!.Item.Name));
             return;
         }
 
@@ -311,7 +303,7 @@ public partial class MainWindow
             return;
         }
 
-        ConversionSettings settings = ReadSettingsFromUi(crf, crop) with { Container = plan };
+        settings = settings with { Container = plan };
 
         _saving = true;
         BtnSaveSettings.IsEnabled = false;
@@ -456,7 +448,8 @@ public partial class MainWindow
             }
             else
             {
-                targetPlan = await AdaptContainerPlanAsync(plan, planSource!, target);
+                targetPlan = await AdaptContainerPlanAsync(plan, planSource!, target, includeTitle: ChkApplyTitle.IsChecked == true,
+                                                           includeYear: ChkApplyYear.IsChecked == true);
                 if (targetPlan is null)
                 {
                     problems.Add(target.ContainerError is null
@@ -470,13 +463,7 @@ public partial class MainWindow
 
         if (problems.Count > 0)
         {
-            // Okno komunikatu rośnie z treścią - długa lista (np. cały sezon) wypchnęłaby przycisk poza ekran
-            const int MaxListed = 8;
-            List<string> lines = [.. problems.Take(MaxListed).Select(p => "•  " + p)];
-            if (problems.Count > MaxListed) lines.Add(string.Format(Strings.ApplyAll_ProblemMore, problems.Count - MaxListed));
-
-            ShowMessage(string.Format(Strings.ApplyAll_ContainerMismatch, string.Join("\n", lines)),
-                        Strings.ApplyAll_Title, MessageBoxImage.Error);
+            ShowProblems(Strings.ApplyAll_ContainerMismatch, problems, Strings.ApplyAll_Title);
             return null;
         }
         return new ApplyAllPlan(prepared, container, skippedNew);
@@ -491,7 +478,11 @@ public partial class MainWindow
     private async Task SaveSettingsAsync(FileItem item, ConversionSettings settings)
     {
         bool move = !item.File.IsInOwnFolder;
-        if (move) await _sizeQueue.HoldAsync(item);
+        if (move)
+        {
+            await StopFrameScanAsync();
+            await _sizeQueue.HoldAsync(item);
+        }
         try
         {
             item.File = VideoLibrary.MoveToOwnFolder(item.File, _scannedRoot);

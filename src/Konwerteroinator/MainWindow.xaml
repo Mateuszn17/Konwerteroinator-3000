@@ -124,177 +124,422 @@
                         <Button x:Name="BtnNavPreview"  Content="{x:Static loc:Strings.Nav_Crop}"       Style="{StaticResource BtnNav}" Click="BtnNav_Click"/>
                         <Button x:Name="BtnNavContainer" Content="{x:Static loc:Strings.Nav_Container}" Style="{StaticResource BtnNav}" Click="BtnNav_Click"/>
                         <Button x:Name="BtnNavConvert"  Content="{x:Static loc:Strings.Nav_Convert}"  Style="{StaticResource BtnNav}" Click="BtnNav_Click"/>
+                        <Button x:Name="BtnNavFinished" Content="{x:Static loc:Strings.Nav_Finished}" Style="{StaticResource BtnNav}" Click="BtnNav_Click"/>
                         <Button x:Name="BtnNavHelp"     Content="{x:Static loc:Strings.Nav_Help}"      Style="{StaticResource BtnNav}" Click="BtnNav_Click"/>
                     </StackPanel>
 
                     <Grid Grid.Row="1">
 
                         <!-- ===== PANEL: USTAWIENIA ===== -->
-                        <ScrollViewer x:Name="PanelSettings" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer x:Name="PanelSettings" VerticalScrollBarVisibility="Auto"
+                                      SizeChanged="PanelSettings_SizeChanged" ScrollChanged="PanelSettings_ScrollChanged">
                             <StackPanel Margin="0,0,6,0">
 
-                                <Border Style="{StaticResource Card}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <!-- Kręci się, gdy MediaInfo analizuje wybrany plik -->
-                                        <Grid x:Name="SelSpinner" Width="16" Height="16" Margin="0,0,10,0"
-                                              RenderTransformOrigin="0.5,0.5" Visibility="Collapsed" VerticalAlignment="Center">
-                                            <Ellipse Stroke="#2A2A2A" StrokeThickness="3"/>
-                                            <Path Stroke="#EF4444" StrokeThickness="3" StrokeStartLineCap="Round"
-                                                  StrokeEndLineCap="Round" Data="M 8 1.5 A 6.5 6.5 0 0 1 14.5 8"/>
-                                        </Grid>
-                                        <TextBlock x:Name="TxtSelName" Text="{x:Static loc:Strings.Settings_NoFile}" FontFamily="Consolas"
-                                                   FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
-                                        <Border x:Name="BdgHdr" Background="#200A0B" BorderBrush="#F87171" BorderThickness="1"
-                                                CornerRadius="10" Padding="10,3" Margin="14,0,0,0" Visibility="Collapsed"
-                                                VerticalAlignment="Center">
-                                            <TextBlock x:Name="TxtHdrBadge" Text="HDR10" Foreground="#F87171"
-                                                       FontFamily="Consolas" FontWeight="Bold" FontSize="12"/>
-                                        </Border>
-                                        <TextBlock x:Name="TxtDims" Text="" Foreground="{StaticResource BrMuted}"
-                                                   FontFamily="Consolas" Margin="14,0,0,0" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource Card}">
+                                <Border x:Name="CardFile" Style="{StaticResource Card}" SizeChanged="PanelSettings_SizeChanged">
                                     <StackPanel>
-                                        <TextBlock Text="{x:Static loc:Strings.Settings_ModeHeader}" Style="{StaticResource TxtCardHeader}"/>
-                                        <UniformGrid Columns="2">
-                                            <Button x:Name="BtnModeQuality" Style="{StaticResource BtnMode}" Margin="0,0,6,0"
-                                                    Click="BtnModeQuality_Click">
-                                                <StackPanel>
-                                                    <TextBlock Text="{x:Static loc:Strings.Settings_ModeQuality}" FontFamily="Consolas" FontSize="16" FontWeight="Bold"/>
-                                                    <TextBlock Text="{x:Static loc:Strings.Settings_ModeQualityDesc}"
-                                                               TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0" Opacity="0.75"/>
-                                                </StackPanel>
-                                            </Button>
-                                            <Button x:Name="BtnModeSize" Style="{StaticResource BtnMode}" Margin="6,0,0,0"
-                                                    Click="BtnModeSize_Click">
-                                                <StackPanel>
-                                                    <TextBlock Text="{x:Static loc:Strings.Settings_ModeSize}" FontFamily="Consolas" FontSize="16" FontWeight="Bold"/>
-                                                    <TextBlock Text="{x:Static loc:Strings.Settings_ModeSizeDesc}"
-                                                               TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0" Opacity="0.75"/>
-                                                </StackPanel>
-                                            </Button>
-                                        </UniformGrid>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource Card}">
-                                    <StackPanel>
-                                        <TextBlock Text="{x:Static loc:Strings.Settings_CommonHeader}" Style="{StaticResource TxtCardHeader}"/>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="20"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
-                                                <CheckBox x:Name="ChkGpu" Content="{x:Static loc:Strings.Settings_UseGpu}" Margin="0,6,0,0"
-                                                          Checked="ChkGpu_Changed" Unchecked="ChkGpu_Changed"
-                                                          ToolTip="{x:Static loc:Strings.Settings_UseGpuTooltip}"/>
-                                                <TextBlock Style="{StaticResource TxtMuted}"
-                                                           Text="{x:Static loc:Strings.Settings_UseGpuDesc}"/>
-                                                <TextBlock Text="{x:Static loc:Strings.Settings_PresetLabel}" Style="{StaticResource TxtLabel}"/>
-                                                <ComboBox x:Name="CmbPreset"
-                                                          ToolTip="{x:Static loc:Strings.Settings_PresetTooltip}"/>
-                                                <TextBlock Style="{StaticResource TxtMuted}" Margin="0,4,0,0"
-                                                           Text="{x:Static loc:Strings.Settings_PresetDesc}"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2">
-                                                <TextBlock Text="{x:Static loc:Strings.Settings_DenoiseLabel}" Style="{StaticResource TxtLabel}" Margin="0,4,0,4"/>
-                                                <ComboBox x:Name="CmbDenoise"
-                                                          ToolTip="{x:Static loc:Strings.Settings_DenoiseTooltip}"/>
-                                                <TextBlock Style="{StaticResource TxtMuted}" Margin="0,4,0,0"
-                                                           Text="{x:Static loc:Strings.Settings_DenoiseDesc}"/>
-                                                <TextBlock Text="{x:Static loc:Strings.Settings_DeintLabel}" Style="{StaticResource TxtLabel}"/>
-                                                <ComboBox x:Name="CmbDeint"
-                                                          ToolTip="{x:Static loc:Strings.Settings_DeintTooltip}"/>
-                                                <TextBlock Style="{StaticResource TxtMuted}" Margin="0,4,0,0"
-                                                           Text="{x:Static loc:Strings.Settings_DeintDesc}"/>
-                                                <TextBlock Text="{x:Static loc:Strings.Settings_ResolutionLabel}" Style="{StaticResource TxtLabel}"/>
-                                                <ComboBox x:Name="CmbResolution" SelectionChanged="CmbResolution_SelectionChanged"
-                                                          ToolTip="{x:Static loc:Strings.Settings_ResolutionTooltip}"/>
-                                                <TextBlock Style="{StaticResource TxtMuted}" Margin="0,4,0,0"
-                                                           Text="{x:Static loc:Strings.Settings_ResolutionDesc}"/>
-                                            </StackPanel>
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource Card}">
-                                    <StackPanel>
-                                        <TextBlock x:Name="TxtModeSettingsHeader" Text="{x:Static loc:Strings.Settings_ModeSettingsHeader}" Style="{StaticResource TxtCardHeader}"/>
-
-                                        <!-- Tryb JAKOŚĆ: CRF -->
-                                        <StackPanel x:Name="PnlCrf">
-                                            <TextBlock x:Name="LblCrf" Text="{x:Static loc:Strings.Settings_CrfLabelCpu}" Style="{StaticResource TxtLabel}"/>
-                                            <TextBox x:Name="TxtCrf" Width="90" HorizontalAlignment="Left" TextChanged="TxtCrf_TextChanged"
-                                                     ToolTip="{x:Static loc:Strings.Settings_CrfTooltip}"/>
-                                            <TextBlock x:Name="TxtCqMapped" Foreground="{StaticResource BrGray}"
-                                                       FontFamily="Consolas" FontSize="12" Margin="0,6,0,0" Text=""/>
-                                            <TextBlock Style="{StaticResource TxtMuted}" Margin="0,6,0,0"
-                                                       Text="{x:Static loc:Strings.Settings_CrfDesc}"/>
-                                        </StackPanel>
-
-                                        <!-- Tryb ROZMIAR: jeden budżet + żywy podgląd bitrate -->
-                                        <StackPanel x:Name="PnlSize">
-                                            <TextBlock Text="{x:Static loc:Strings.Settings_BudgetLabel}" Style="{StaticResource TxtLabel}"/>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBox x:Name="TxtSizeLimit" Width="90" HorizontalAlignment="Left"
-                                                         TextChanged="TxtSizeLimit_TextChanged"
-                                                         ToolTip="{x:Static loc:Strings.Settings_BudgetTooltip}"/>
-                                                <TextBlock Text="GB/h" Foreground="{StaticResource BrMuted}" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                            </StackPanel>
-                                            <Border Background="#0A0A0A" BorderBrush="#2A2A2A" BorderThickness="1"
-                                                    CornerRadius="6" Padding="12,8" Margin="0,10,0,0">
-                                                <StackPanel>
-                                                    <TextBlock x:Name="TxtBudgetInfo" Text="-" FontFamily="Consolas" FontSize="12.5"
-                                                               Foreground="{StaticResource BrGray}" TextWrapping="Wrap"/>
-                                                    <TextBlock x:Name="TxtBudgetWarn" Text="" FontFamily="Consolas" FontSize="12"
-                                                               Foreground="{StaticResource BrRedSoft}" TextWrapping="Wrap"
-                                                               Margin="0,6,0,0" Visibility="Collapsed"/>
-                                                </StackPanel>
-                                            </Border>
-                                            <TextBlock Style="{StaticResource TxtMuted}" Margin="0,8,0,0"
-                                                       Text="{x:Static loc:Strings.Settings_BudgetDesc}"/>
-                                        </StackPanel>
-
-                                        <!-- Tryb ROZMIAR: ochrona scen akcji (VBV) -->
-                                        <StackPanel x:Name="PnlVbv">
-                                            <TextBlock Text="{x:Static loc:Strings.Settings_VbvLabel}" Style="{StaticResource TxtLabel}"/>
-                                            <ComboBox x:Name="CmbVbv"
-                                                      ToolTip="{x:Static loc:Strings.Settings_VbvTooltip}"/>
-                                            <TextBlock Style="{StaticResource TxtMuted}" Margin="0,6,0,0"
-                                                       Text="{x:Static loc:Strings.Settings_VbvDesc}"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource Card}">
-                                    <StackPanel>
-                                        <CheckBox x:Name="ChkApplyAll" Content="{x:Static loc:Strings.Settings_ApplyAll}"
-                                                  Checked="ChkApplyAll_Changed" Unchecked="ChkApplyAll_Changed"
-                                                  ToolTip="{x:Static loc:Strings.Settings_ApplyAllTooltip}"/>
-                                        <!-- Co trafi do pozostałych plików - aktywne tylko przy zaznaczonym polu powyżej -->
-                                        <StackPanel x:Name="PnlApplyScope" Margin="22,6,0,0" IsEnabled="False">
-                                            <CheckBox x:Name="ChkApplyEncoding" IsChecked="True"
-                                                      Content="{x:Static loc:Strings.Settings_ApplyEncoding}"
-                                                      ToolTip="{x:Static loc:Strings.Settings_ApplyEncodingTooltip}"/>
-                                            <CheckBox x:Name="ChkApplyContainer" Margin="0,4,0,0"
-                                                      Content="{x:Static loc:Strings.Settings_ApplyContainer}"
-                                                      ToolTip="{x:Static loc:Strings.Settings_ApplyContainerTooltip}"/>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource TxtMuted}" Margin="22,6,0,10"
-                                                   Text="{x:Static loc:Strings.Settings_ApplyAllDesc}"/>
                                         <StackPanel Orientation="Horizontal">
-                                            <Button x:Name="BtnSaveSettings" Content="{x:Static loc:Strings.Settings_Save}" Style="{StaticResource BtnAccent}"
-                                                    Click="BtnSaveSettings_Click"/>
-                                            <TextBlock x:Name="TxtSaveInfo" Style="{StaticResource TxtMuted}"
-                                                       VerticalAlignment="Center" Margin="14,0,0,0"
-                                                       Text="{x:Static loc:Strings.Settings_SaveInfo}"/>
+                                            <!-- Kręci się, gdy MediaInfo analizuje wybrany plik -->
+                                            <Grid x:Name="SelSpinner" Width="16" Height="16" Margin="0,0,10,0"
+                                                  RenderTransformOrigin="0.5,0.5" Visibility="Collapsed" VerticalAlignment="Center">
+                                                <Ellipse Stroke="#2A2A2A" StrokeThickness="3"/>
+                                                <Path Stroke="#EF4444" StrokeThickness="3" StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round" Data="M 8 1.5 A 6.5 6.5 0 0 1 14.5 8"/>
+                                            </Grid>
+                                            <TextBlock x:Name="TxtSelName" Text="{x:Static loc:Strings.Settings_NoFile}" FontFamily="Consolas"
+                                                       FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <Border x:Name="BdgHdr" Background="#200A0B" BorderBrush="#F87171" BorderThickness="1"
+                                                    CornerRadius="10" Padding="10,3" Margin="14,0,0,0" Visibility="Collapsed"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock x:Name="TxtHdrBadge" Text="HDR10" Foreground="#F87171"
+                                                           FontFamily="Consolas" FontWeight="Bold" FontSize="12"/>
+                                            </Border>
+                                            <TextBlock x:Name="TxtDims" Text="" Foreground="{StaticResource BrMuted}"
+                                                       FontFamily="Consolas" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <!-- Rozmiar źródła - do porównania z testem rozmiaru -->
+                                        <StackPanel x:Name="PnlSelSizes" Orientation="Horizontal" Margin="0,8,0,0" Visibility="Collapsed">
+                                            <TextBlock Text="{x:Static loc:Strings.Settings_FileSize}" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtSelFileSize" FontFamily="Consolas" FontWeight="Bold" Margin="8,0,24,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{x:Static loc:Strings.Settings_VideoSize}" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtSelVideoSize" FontFamily="Consolas" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
+
+                                <!-- Wybór trybu na tle z kropek uciekających w dal (DotField). Wysokość ustawia kod:
+                                     bez wybranego trybu karta wypełnia panel, po wyborze robi miejsce opcjom -->
+                                <Border x:Name="CardMode" Style="{StaticResource Card}" Background="#000000" Padding="0" Height="380">
+                                    <Grid ClipToBounds="True">
+                                        <ui:DotField x:Name="ModeDots" Margin="1"/>
+                                        <DockPanel Margin="16,12">
+                                            <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:Strings.Settings_ModeHeader}" Style="{StaticResource TxtCardHeader}"/>
+                                            <UniformGrid DockPanel.Dock="Top" Columns="3">
+                                                <Button x:Name="BtnModeQuality" Style="{StaticResource BtnMode}" Margin="0,0,5,0"
+                                                        Click="BtnModeQuality_Click" VerticalContentAlignment="Top">
+                                                    <StackPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Path Data="M9 1 L17 7 L9 17 L1 7 Z M1 7 L17 7 M6 7 L9 17 L12 7" Stroke="#EF4444" StrokeThickness="1.6" StrokeLineJoin="Round"
+                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="18" Margin="0,0,9,0"/>
+                                                            <TextBlock Text="{x:Static loc:Strings.Settings_ModeQuality}" FontFamily="Consolas" FontSize="16" FontWeight="Bold"
+                                                                       VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{x:Static loc:Strings.Settings_ModeQualityDesc}" TextWrapping="Wrap" FontSize="11.5"
+                                                                   Margin="0,6,0,0" Foreground="#A8A8A8"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnModeSize" Style="{StaticResource BtnMode}" Margin="5,0,5,0"
+                                                        Click="BtnModeSize_Click" VerticalContentAlignment="Top">
+                                                    <StackPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Path Data="M1 9 L7 9 M4.5 6 L7.5 9 L4.5 12 M17 9 L11 9 M13.5 6 L10.5 9 L13.5 12 M9 1 L9 4 M9 14 L9 17" Stroke="#EF4444" StrokeThickness="1.6" StrokeLineJoin="Round"
+                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="18" Margin="0,0,9,0"/>
+                                                            <TextBlock Text="{x:Static loc:Strings.Settings_ModeSize}" FontFamily="Consolas" FontSize="16" FontWeight="Bold"
+                                                                       VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{x:Static loc:Strings.Settings_ModeSizeDesc}" TextWrapping="Wrap" FontSize="11.5"
+                                                                   Margin="0,6,0,0" Foreground="#A8A8A8"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnModeCopy" Style="{StaticResource BtnMode}" Margin="5,0,0,0"
+                                                        Click="BtnModeCopy_Click" VerticalContentAlignment="Top">
+                                                    <StackPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Path Data="M4 1 L4 14 L17 14 M1 4 L14 4 L14 17" Stroke="#EF4444" StrokeThickness="1.6" StrokeLineJoin="Round"
+                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="18" Margin="0,0,9,0"/>
+                                                            <TextBlock Text="{x:Static loc:Strings.Settings_ModeCopy}" FontFamily="Consolas" FontSize="16" FontWeight="Bold"
+                                                                       VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{x:Static loc:Strings.Settings_ModeCopyDesc}" TextWrapping="Wrap" FontSize="11.5"
+                                                                   Margin="0,6,0,0" Foreground="#A8A8A8"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </UniformGrid>
+                                            <!-- Czarne tło napisu, żeby kropki nie przechodziły przez litery -->
+                                            <Border x:Name="BoxModeHint" Background="#000000" BorderBrush="#2A2A2A" BorderThickness="1" CornerRadius="14"
+                                                    Padding="18,7" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock x:Name="TxtModeHint" Text="{x:Static loc:Strings.Settings_ModeHint}" FontFamily="Consolas"
+                                                           FontSize="13" TextAlignment="Center" TextWrapping="Wrap"/>
+                                            </Border>
+                                        </DockPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Opcje wybranego trybu - bez wyboru nie ma ich wcale -->
+                                <StackPanel x:Name="PnlModeOptions" Visibility="Collapsed">
+                                    <Border x:Name="CardCommon" Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="{x:Static loc:Strings.Settings_CommonHeader}" Style="{StaticResource TxtCardHeader}"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="20"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <CheckBox x:Name="ChkGpu" Content="{x:Static loc:Strings.Settings_UseGpu}" Margin="0,6,0,0"
+                                                              Checked="ChkGpu_Changed" Unchecked="ChkGpu_Changed"
+                                                              ToolTip="{x:Static loc:Strings.Settings_UseGpuTooltip}"/>
+                                                    <TextBlock Style="{StaticResource TxtMuted}"
+                                                               Text="{x:Static loc:Strings.Settings_UseGpuDesc}"/>
+                                                    <TextBlock Text="{x:Static loc:Strings.Settings_PresetLabel}" Style="{StaticResource TxtLabel}"/>
+                                                    <ComboBox x:Name="CmbPreset"
+                                                              ToolTip="{x:Static loc:Strings.Settings_PresetTooltip}"/>
+                                                    <TextBlock Style="{StaticResource TxtMuted}" Margin="0,4,0,0"
+                                                               Text="{x:Static loc:Strings.Settings_PresetDesc}"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="{x:Static loc:Strings.Settings_DenoiseLabel}" Style="{StaticResource TxtLabel}" Margin="0,4,0,4"/>
+                                                    <ComboBox x:Name="CmbDenoise"
+                                                              ToolTip="{x:Static loc:Strings.Settings_DenoiseTooltip}"/>
+                                                    <TextBlock Style="{StaticResource TxtMuted}" Margin="0,4,0,0"
+                                                               Text="{x:Static loc:Strings.Settings_DenoiseDesc}"/>
+                                                    <TextBlock Text="{x:Static loc:Strings.Settings_DeintLabel}" Style="{StaticResource TxtLabel}"/>
+                                                    <ComboBox x:Name="CmbDeint"
+                                                              ToolTip="{x:Static loc:Strings.Settings_DeintTooltip}"/>
+                                                    <TextBlock Style="{StaticResource TxtMuted}" Margin="0,4,0,0"
+                                                               Text="{x:Static loc:Strings.Settings_DeintDesc}"/>
+                                                    <TextBlock Text="{x:Static loc:Strings.Settings_ResolutionLabel}" Style="{StaticResource TxtLabel}"/>
+                                                    <ComboBox x:Name="CmbResolution" SelectionChanged="CmbResolution_SelectionChanged"
+                                                              ToolTip="{x:Static loc:Strings.Settings_ResolutionTooltip}"/>
+                                                    <TextBlock Style="{StaticResource TxtMuted}" Margin="0,4,0,0"
+                                                               Text="{x:Static loc:Strings.Settings_ResolutionDesc}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border x:Name="CardModeSettings" Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtModeSettingsHeader" Text="{x:Static loc:Strings.Settings_ModeSettingsHeader}" Style="{StaticResource TxtCardHeader}"/>
+
+                                            <!-- Tryb JAKOŚĆ: CRF -->
+                                            <StackPanel x:Name="PnlCrf">
+                                                <TextBlock x:Name="LblCrf" Text="{x:Static loc:Strings.Settings_CrfLabelCpu}" Style="{StaticResource TxtLabel}"/>
+                                                <TextBox x:Name="TxtCrf" Width="90" HorizontalAlignment="Left" TextChanged="TxtCrf_TextChanged"
+                                                         ToolTip="{x:Static loc:Strings.Settings_CrfTooltip}"/>
+                                                <TextBlock x:Name="TxtCqMapped" Foreground="{StaticResource BrGray}"
+                                                           FontFamily="Consolas" FontSize="12" Margin="0,6,0,0" Text=""/>
+                                                <TextBlock Style="{StaticResource TxtMuted}" Margin="0,6,0,0"
+                                                           Text="{x:Static loc:Strings.Settings_CrfDesc}"/>
+                                            </StackPanel>
+
+                                            <!-- Tryb ROZMIAR: jeden budżet + żywy podgląd bitrate -->
+                                            <StackPanel x:Name="PnlSize">
+                                                <TextBlock Text="{x:Static loc:Strings.Settings_BudgetLabel}" Style="{StaticResource TxtLabel}"/>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBox x:Name="TxtSizeLimit" Width="90" HorizontalAlignment="Left"
+                                                             TextChanged="TxtSizeLimit_TextChanged"
+                                                             ToolTip="{x:Static loc:Strings.Settings_BudgetTooltip}"/>
+                                                    <TextBlock Text="GB/h" Foreground="{StaticResource BrMuted}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                                </StackPanel>
+                                                <!-- Budżet na tle źródła: pierścień z procentem, najważniejsze liczby i paski we wspólnej skali -->
+                                                <Border Background="#000000" BorderBrush="#2A2A2A" BorderThickness="1" CornerRadius="10" Padding="16,14" Margin="0,12,0,0">
+                                                    <StackPanel>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <Grid Width="124" Height="124" Margin="0,0,20,0" VerticalAlignment="Center"
+                                                                  ToolTip="{x:Static loc:Strings.Budget_PercentTooltip}">
+                                                                <ui:RingGauge x:Name="GaugeBudget"/>
+                                                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                    <TextBlock x:Name="TxtBudgetPercent" Text="---" FontFamily="Consolas" FontSize="25" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                                                    <TextBlock Text="{x:Static loc:Strings.Budget_OfSource}" Style="{StaticResource TxtMuted}" FontSize="11" HorizontalAlignment="Center"/>
+                                                                </StackPanel>
+                                                            </Grid>
+                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                <UniformGrid Columns="3">
+                                                                    <StackPanel Margin="0,0,10,0">
+                                                                        <TextBlock Text="{x:Static loc:Strings.Budget_Target}" Style="{StaticResource TxtMuted}"/>
+                                                                        <TextBlock x:Name="TxtBudgetTarget" FontFamily="Consolas" FontSize="24" FontWeight="Bold"/>
+                                                                        <TextBlock Text="{x:Static loc:Strings.Budget_TargetUnit}" Style="{StaticResource TxtMuted}"/>
+                                                                    </StackPanel>
+                                                                    <StackPanel Margin="0,0,10,0">
+                                                                        <TextBlock Text="{x:Static loc:Strings.Budget_Size}" Style="{StaticResource TxtMuted}"/>
+                                                                        <TextBlock x:Name="TxtBudgetSize" Style="{StaticResource TxtStat}" Margin="0,5,0,3"/>
+                                                                        <TextBlock x:Name="TxtBudgetSizeInfo" Style="{StaticResource TxtMuted}"/>
+                                                                    </StackPanel>
+                                                                    <StackPanel>
+                                                                        <TextBlock Text="{x:Static loc:Strings.Budget_Output}" Style="{StaticResource TxtMuted}"/>
+                                                                        <TextBlock x:Name="TxtBudgetOutput" Style="{StaticResource TxtStat}" Margin="0,5,0,3"/>
+                                                                        <TextBlock x:Name="TxtBudgetDensity" Style="{StaticResource TxtMuted}"/>
+                                                                    </StackPanel>
+                                                                </UniformGrid>
+                                                                <Grid Margin="0,12,0,0">
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto" MinWidth="62"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="84"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                    </Grid.RowDefinitions>
+                                                                    <TextBlock Grid.Row="0" x:Name="TxtBudgetSourceLabel" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"/>
+                                                                    <Border x:Name="BarSourceBack" Grid.Row="0" Grid.Column="1" Height="10" Background="#161616" CornerRadius="5" Margin="10,5"
+                                                                            SizeChanged="BudgetBars_SizeChanged">
+                                                                        <Border x:Name="BarSource" Width="0" HorizontalAlignment="Left" Background="#71717A" CornerRadius="5"/>
+                                                                    </Border>
+                                                                    <TextBlock x:Name="TxtBudgetSource" Grid.Row="0" Grid.Column="2" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold"
+                                                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                                    <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.Budget_Budget}" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"/>
+                                                                    <Border x:Name="BarBudgetBack" Grid.Row="1" Grid.Column="1" Height="10" Background="#161616" CornerRadius="5" Margin="10,5"
+                                                                            SizeChanged="BudgetBars_SizeChanged">
+                                                                        <Border x:Name="BarBudget" Width="0" HorizontalAlignment="Left" Background="#EAEAEA" CornerRadius="5"/>
+                                                                    </Border>
+                                                                    <TextBlock x:Name="TxtBudgetBar" Grid.Row="1" Grid.Column="2" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold"
+                                                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                                </Grid>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                        <Border x:Name="BoxBudgetWarn" Style="{StaticResource WarnBox}" Margin="0,14,0,0" Visibility="Collapsed">
+                                                            <DockPanel>
+                                                                <Path DockPanel.Dock="Left" Data="M10 2 L19 18 L1 18 Z M10 8 L10 12.5 M10 15.2 L10 15.3" Stroke="#F87171" StrokeThickness="1.8"
+                                                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                      Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"/>
+                                                                <TextBlock Text="{x:Static loc:Strings.Settings_BudgetWarn}" Foreground="{StaticResource BrRedSoft}"
+                                                                           FontSize="12.5" TextWrapping="Wrap"/>
+                                                            </DockPanel>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </Border>
+                                                <TextBlock Style="{StaticResource TxtMuted}" Margin="0,8,0,0"
+                                                           Text="{x:Static loc:Strings.Settings_BudgetDesc}"/>
+                                            </StackPanel>
+
+                                            <!-- Tryb ROZMIAR: ochrona scen akcji (VBV) -->
+                                            <StackPanel x:Name="PnlVbv">
+                                                <TextBlock Text="{x:Static loc:Strings.Settings_VbvLabel}" Style="{StaticResource TxtLabel}"/>
+                                                <ComboBox x:Name="CmbVbv"
+                                                          ToolTip="{x:Static loc:Strings.Settings_VbvTooltip}"/>
+                                                <TextBlock Style="{StaticResource TxtMuted}" Margin="0,6,0,0"
+                                                           Text="{x:Static loc:Strings.Settings_VbvDesc}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Tryb BEZ KODOWANIA: co zmieni się w pliku i skróty do zakładek, w których się to ustawia -->
+                                    <Border x:Name="CardCopy" Style="{StaticResource Card}" Visibility="Collapsed">
+                                        <StackPanel>
+                                            <TextBlock Text="{x:Static loc:Strings.Copy_Header}" Style="{StaticResource TxtCardHeader}"/>
+                                            <TextBlock Text="{x:Static loc:Strings.Copy_Desc}" Style="{StaticResource TxtMuted}"/>
+                                            <UniformGrid Columns="2" Margin="0,12,0,0">
+                                                <Border Style="{StaticResource Tile}" Margin="0,0,5,0">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{x:Static loc:Strings.Copy_CropLabel}" Style="{StaticResource TxtMuted}"/>
+                                                        <TextBlock x:Name="TxtCopyCrop" Style="{StaticResource TxtStat}" Margin="0,3,0,0"/>
+                                                        <TextBlock x:Name="TxtCopyCropInfo" Style="{StaticResource TxtMuted}" Margin="0,3,0,10" MinHeight="31"/>
+                                                        <Button Content="{x:Static loc:Strings.Copy_GoToCrop}" Style="{StaticResource Btn}" HorizontalAlignment="Left"
+                                                                x:Name="BtnCopyGoToCrop" Click="BtnCopyGoToCrop_Click"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource Tile}" Margin="5,0,0,0">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{x:Static loc:Strings.Copy_ContainerLabel}" Style="{StaticResource TxtMuted}"/>
+                                                        <TextBlock x:Name="TxtCopyContainer" Style="{StaticResource TxtStat}" Margin="0,3,0,0"/>
+                                                        <TextBlock x:Name="TxtCopyContainerInfo" Style="{StaticResource TxtMuted}" Margin="0,3,0,10" MinHeight="31"/>
+                                                        <Button Content="{x:Static loc:Strings.Copy_GoToContainer}" Style="{StaticResource Btn}" HorizontalAlignment="Left"
+                                                                x:Name="BtnCopyGoToContainer" Click="BtnCopyGoToContainer_Click"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </UniformGrid>
+                                            <Border x:Name="BoxCopyProblem" Style="{StaticResource WarnBox}" Margin="0,10,0,0" Visibility="Collapsed">
+                                                <TextBlock x:Name="TxtCopyProblem" Foreground="{StaticResource BrRedSoft}" TextWrapping="Wrap" FontSize="12.5"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Test rozmiaru: kodowanie kilku fragmentów i lista prób do porównania -->
+                                    <Border x:Name="CardSizeTest" Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="{x:Static loc:Strings.SizeTest_Header}" Style="{StaticResource TxtCardHeader}"/>
+                                            <TextBlock x:Name="TxtSizeTestDesc" Style="{StaticResource TxtMuted}" Text="{x:Static loc:Strings.SizeTest_Desc}"/>
+
+                                            <WrapPanel x:Name="PnlSizeTestControls" Margin="0,10,0,0">
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,20,8" ToolTip="{x:Static loc:Strings.SizeTest_PointsTooltip}">
+                                                    <TextBlock Text="{x:Static loc:Strings.SizeTest_PointsLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <ComboBox x:Name="CmbTestPoints" Width="64" SelectionChanged="CmbSizeTest_Changed"
+                                                              AutomationProperties.Name="{x:Static loc:Strings.SizeTest_PointsLabel}"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,20,8" ToolTip="{x:Static loc:Strings.SizeTest_LengthTooltip}">
+                                                    <TextBlock Text="{x:Static loc:Strings.SizeTest_LengthLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <ComboBox x:Name="CmbTestSeconds" Width="80" SelectionChanged="CmbSizeTest_Changed"
+                                                              AutomationProperties.Name="{x:Static loc:Strings.SizeTest_LengthLabel}"/>
+                                                </StackPanel>
+                                                <Button x:Name="BtnSizeTest" Content="{x:Static loc:Strings.SizeTest_Run}" Style="{StaticResource Btn}"
+                                                        Margin="0,0,0,8" Click="BtnSizeTest_Click" ToolTip="{x:Static loc:Strings.SizeTest_RunTooltip}"/>
+                                            </WrapPanel>
+
+                                            <!-- Oś filmu z miejscami pomiaru - rysuje ją kod -->
+                                            <Canvas x:Name="SizeTestAxis" Height="36" Margin="0,4,0,0" SizeChanged="SizeTestAxis_SizeChanged"/>
+
+                                            <TextBlock x:Name="TxtSizeTestStatus" Foreground="{StaticResource BrGray}" FontFamily="Consolas"
+                                                       FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                            <Border x:Name="PbSizeTestBack" Style="{StaticResource MiniBarBack}" Margin="0,8,0,0" Visibility="Collapsed">
+                                                <Border x:Name="PbSizeTestFill" HorizontalAlignment="Left" Width="0"
+                                                        Background="#EF4444" CornerRadius="3"/>
+                                            </Border>
+
+                                            <StackPanel x:Name="PnlSizeTests" Margin="0,12,0,0" Visibility="Collapsed">
+                                                <Grid Margin="0,0,0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="30"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="110"/>
+                                                        <ColumnDefinition Width="100"/>
+                                                        <ColumnDefinition Width="56"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="#" Style="{StaticResource TxtMuted}"/>
+                                                    <TextBlock Grid.Column="1" Text="{x:Static loc:Strings.SizeTest_ColSettings}" Style="{StaticResource TxtMuted}"/>
+                                                    <TextBlock Grid.Column="2" Text="{x:Static loc:Strings.SizeTest_ColVideo}" Style="{StaticResource TxtMuted}"/>
+                                                    <TextBlock Grid.Column="3" Text="{x:Static loc:Strings.SizeTest_ColDelta}" Style="{StaticResource TxtMuted}"/>
+                                                </Grid>
+                                                <ItemsControl x:Name="LstSizeTests">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border BorderBrush="{StaticResource BrBorder}" BorderThickness="0,1,0,0" Padding="0,8">
+                                                                <Grid TextElement.Foreground="{StaticResource BrText}" TextElement.FontFamily="Consolas" TextElement.FontSize="12.5">
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="30"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="110"/>
+                                                                        <ColumnDefinition Width="100"/>
+                                                                        <ColumnDefinition Width="56"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBlock Grid.Column="0" Text="{Binding Number}" Foreground="{StaticResource BrMuted}"/>
+                                                                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" TextWrapping="Wrap"/>
+                                                                        <TextBlock Text="{Binding Details}" Foreground="{StaticResource BrMuted}" FontSize="11.5"
+                                                                                   TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                                    </StackPanel>
+                                                                    <StackPanel Grid.Column="2" ToolTip="{Binding BasisText}">
+                                                                        <TextBlock Text="{Binding VideoText}" FontWeight="Bold"/>
+                                                                        <TextBlock x:Name="SmallestTag" Text="{x:Static loc:Strings.SizeTest_Smallest}"
+                                                                                   Foreground="{StaticResource BrRed}" FontSize="11" Margin="0,2,0,0" Visibility="Collapsed"/>
+                                                                    </StackPanel>
+                                                                    <StackPanel Grid.Column="3" ToolTip="{Binding DeltaHint}">
+                                                                        <TextBlock Text="{Binding DeltaText}" Foreground="{Binding DeltaBrush}" FontWeight="Bold"/>
+                                                                        <TextBlock Text="{Binding DeltaBytesText}" Foreground="{Binding DeltaBrush}" FontSize="11.5" Margin="0,2,0,0"/>
+                                                                    </StackPanel>
+                                                                    <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                                                        <Button Content="↺" Style="{StaticResource BtnIcon}" FontSize="13" Click="BtnSizeTestRestore_Click"
+                                                                                AutomationProperties.Name="{x:Static loc:Strings.SizeTest_RestoreTooltip}"
+                                                                                ToolTip="{x:Static loc:Strings.SizeTest_RestoreTooltip}"/>
+                                                                        <Button Content="✕" Style="{StaticResource BtnIcon}" Margin="4,0,0,0" Click="BtnSizeTestRemove_Click"
+                                                                                AutomationProperties.Name="{x:Static loc:Strings.SizeTest_RemoveTooltip}"
+                                                                                ToolTip="{x:Static loc:Strings.SizeTest_RemoveTooltip}"/>
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </Border>
+                                                            <DataTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSmallest}" Value="True">
+                                                                    <Setter TargetName="SmallestTag" Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </DataTemplate.Triggers>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Style="{StaticResource TxtMuted}" Margin="0,4,0,0" Text="{x:Static loc:Strings.SizeTest_Footer}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <CheckBox x:Name="ChkApplyAll" Content="{x:Static loc:Strings.Settings_ApplyAll}"
+                                                      Checked="ChkApplyAll_Changed" Unchecked="ChkApplyAll_Changed"
+                                                      ToolTip="{x:Static loc:Strings.Settings_ApplyAllTooltip}"/>
+                                            <!-- Co trafi do pozostałych plików - aktywne tylko przy zaznaczonym polu powyżej -->
+                                            <StackPanel x:Name="PnlApplyScope" Margin="22,6,0,0" IsEnabled="False">
+                                                <CheckBox x:Name="ChkApplyEncoding" IsChecked="True"
+                                                          Content="{x:Static loc:Strings.Settings_ApplyEncoding}"
+                                                          ToolTip="{x:Static loc:Strings.Settings_ApplyEncodingTooltip}"/>
+                                                <CheckBox x:Name="ChkApplyContainer" Margin="0,4,0,0"
+                                                          Content="{x:Static loc:Strings.Settings_ApplyContainer}"
+                                                          Checked="ChkApplyAll_Changed" Unchecked="ChkApplyAll_Changed"
+                                                          ToolTip="{x:Static loc:Strings.Settings_ApplyContainerTooltip}"/>
+                                                <!-- Część planu kontenera - aktywna tylko razem z nim -->
+                                                <StackPanel x:Name="PnlApplyTitleYear" Margin="22,0,0,0" IsEnabled="False">
+                                                    <TextBlock Style="{StaticResource TxtMuted}" Margin="0,3,0,2" Text="{x:Static loc:Strings.Settings_ApplyContainerNote}"/>
+                                                    <CheckBox x:Name="ChkApplyTitle" Margin="0,4,0,0" Content="{x:Static loc:Strings.Settings_ApplyTitle}"
+                                                              ToolTip="{x:Static loc:Strings.Settings_ApplyTitleTooltip}"/>
+                                                    <CheckBox x:Name="ChkApplyYear" Margin="0,4,0,0" Content="{x:Static loc:Strings.Settings_ApplyYear}"
+                                                              ToolTip="{x:Static loc:Strings.Settings_ApplyYearTooltip}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource TxtMuted}" Margin="22,6,0,10"
+                                                       Text="{x:Static loc:Strings.Settings_ApplyAllDesc}"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button x:Name="BtnSaveSettings" Content="{x:Static loc:Strings.Settings_Save}" Style="{StaticResource BtnAccent}"
+                                                        Click="BtnSaveSettings_Click"/>
+                                                <TextBlock x:Name="TxtSaveInfo" Style="{StaticResource TxtMuted}"
+                                                           VerticalAlignment="Center" Margin="14,0,0,0"
+                                                           Text="{x:Static loc:Strings.Settings_SaveInfo}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
 
                             </StackPanel>
                         </ScrollViewer>
@@ -309,28 +554,29 @@
 
                             <Border Grid.Row="0" Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{x:Static loc:Strings.Crop_FrameTime}" VerticalAlignment="Center"/>
-                                        <TextBox x:Name="TxtFrameTime" Width="90" Margin="8,0,20,0"
+                                    <!-- Zawija się w węższym oknie -->
+                                    <WrapPanel>
+                                        <TextBlock Text="{x:Static loc:Strings.Crop_FrameTime}" VerticalAlignment="Center" Margin="0,0,0,8"/>
+                                        <TextBox x:Name="TxtFrameTime" Width="90" Margin="8,0,20,8"
                                                  ToolTip="{x:Static loc:Strings.Crop_FrameTimeTooltip}"/>
-                                        <TextBlock Text="{x:Static loc:Strings.Crop_CropLabel}" VerticalAlignment="Center"/>
-                                        <TextBox x:Name="TxtCrop" Width="130" Margin="8,0,10,0" TextChanged="TxtCrop_TextChanged"
+                                        <TextBlock Text="{x:Static loc:Strings.Crop_CropLabel}" VerticalAlignment="Center" Margin="0,0,0,8"/>
+                                        <TextBox x:Name="TxtCrop" Width="130" Margin="8,0,10,8" TextChanged="TxtCrop_TextChanged"
                                                  ToolTip="{x:Static loc:Strings.Crop_CropTooltip}"/>
-                                        <Button x:Name="BtnFullFrame" Content="{x:Static loc:Strings.Crop_FullFrame}" Style="{StaticResource Btn}" Margin="0,0,20,0"
+                                        <Button x:Name="BtnFullFrame" Content="{x:Static loc:Strings.Crop_FullFrame}" Style="{StaticResource Btn}" Margin="0,0,20,8"
                                                 Click="BtnFullFrame_Click"
                                                 ToolTip="{x:Static loc:Strings.Crop_FullFrameTooltip}"/>
-                                        <Button x:Name="BtnDetectCrop" Content="{x:Static loc:Strings.Crop_Detect}" Style="{StaticResource Btn}" Margin="0,0,10,0"
+                                        <Button x:Name="BtnDetectCrop" Content="{x:Static loc:Strings.Crop_Detect}" Style="{StaticResource Btn}" Margin="0,0,10,8"
                                                 Click="BtnDetectCrop_Click"
                                                 ToolTip="{x:Static loc:Strings.Crop_DetectTooltip}"/>
-                                        <Button x:Name="BtnGenPreview" Content="{x:Static loc:Strings.Crop_Generate}" Style="{StaticResource Btn}"
+                                        <Button x:Name="BtnGenPreview" Content="{x:Static loc:Strings.Crop_Generate}" Style="{StaticResource Btn}" Margin="0,0,10,8"
                                                 Click="BtnGenPreview_Click"
                                                 ToolTip="{x:Static loc:Strings.Crop_GenerateTooltip}"/>
-                                        <Button x:Name="BtnZoom" Content="{x:Static loc:Strings.Crop_Zoom}" Style="{StaticResource Btn}" Margin="10,0,0,0"
+                                        <Button x:Name="BtnZoom" Content="{x:Static loc:Strings.Crop_Zoom}" Style="{StaticResource Btn}" Margin="0,0,0,8"
                                                 Click="BtnZoom_Click"
                                                 ToolTip="{x:Static loc:Strings.Crop_ZoomTooltip}"/>
-                                    </StackPanel>
+                                    </WrapPanel>
                                     <!-- Porównanie oryginał vs crop - od razu widać ile zostanie odcięte -->
-                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                                         <TextBlock Text="{x:Static loc:Strings.Crop_Original}" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="TxtSrcRes" Text="-" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
                                                    Foreground="{StaticResource BrGray}" Margin="8,0,20,0" VerticalAlignment="Center"/>
@@ -339,6 +585,24 @@
                                                    Foreground="{StaticResource BrRed}" Margin="8,0,20,0" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="TxtCropDelta" Text="" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"/>
                                     </StackPanel>
+
+                                    <!-- Czy rozmiar obrazu zmienia się w trakcie filmu (np. pliki sklejone z kilku) -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <TextBlock x:Name="TxtFrameSizes" Style="{StaticResource TxtMuted}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                                        <Button x:Name="BtnScanSizes" Style="{StaticResource Btn}" Padding="10,3" Margin="14,0,0,0" Visibility="Collapsed"
+                                                Click="BtnScanSizes_Click" ToolTip="{x:Static loc:Strings.Crop_ScanTooltip}"/>
+                                    </StackPanel>
+                                    <Border x:Name="BoxFrameSizes" Style="{StaticResource WarnBox}" Margin="0,8,0,0" Visibility="Collapsed">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                                                <Button x:Name="BtnCompareSizes" Content="{x:Static loc:Strings.Crop_CompareSizes}" Style="{StaticResource Btn}"
+                                                        Click="BtnCompareSizes_Click" ToolTip="{x:Static loc:Strings.Crop_CompareSizesTooltip}"/>
+                                                <Button x:Name="BtnCommonCrop" Content="{x:Static loc:Strings.Crop_CommonCrop}" Style="{StaticResource Btn}" Margin="8,0,0,0"
+                                                        Click="BtnCommonCrop_Click" ToolTip="{x:Static loc:Strings.Crop_CommonCropTooltip}"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="TxtFrameSizesWarning" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
                                 </StackPanel>
                             </Border>
 
@@ -457,42 +721,10 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Rozmiary: trzy równe kolumny w dwóch rzędach - mieszczą się w każdej szerokości okna -->
-                                <Border Style="{StaticResource Card}">
-                                    <UniformGrid Columns="3">
-                                        <StackPanel ToolTip="{x:Static loc:Strings.Container_SumSourceTooltip}">
-                                            <TextBlock Text="{x:Static loc:Strings.Container_SumSource}" Style="{StaticResource TxtMuted}"/>
-                                            <TextBlock x:Name="TxtSumSource" Text="---" Style="{StaticResource TxtStat}" FontSize="15"/>
-                                        </StackPanel>
-                                        <StackPanel ToolTip="{x:Static loc:Strings.Container_SumVideoTooltip}">
-                                            <TextBlock Text="{x:Static loc:Strings.Container_SumVideo}" Style="{StaticResource TxtMuted}"/>
-                                            <TextBlock x:Name="TxtSumVideo" Text="---" Style="{StaticResource TxtStat}" FontSize="15"/>
-                                        </StackPanel>
-                                        <StackPanel ToolTip="{x:Static loc:Strings.Container_SumKeptTooltip}">
-                                            <TextBlock Text="{x:Static loc:Strings.Container_SumKept}" Style="{StaticResource TxtMuted}"/>
-                                            <TextBlock x:Name="TxtSumKept" Text="---" Style="{StaticResource TxtStat}" FontSize="15"/>
-                                        </StackPanel>
-                                        <StackPanel ToolTip="{x:Static loc:Strings.Container_SumRemovedTooltip}" Margin="0,10,0,0">
-                                            <TextBlock Text="{x:Static loc:Strings.Container_SumRemoved}" Style="{StaticResource TxtMuted}"/>
-                                            <TextBlock x:Name="TxtSumRemoved" Text="---" Style="{StaticResource TxtStat}" FontSize="15"
-                                                       Foreground="{StaticResource BrRedSoft}"/>
-                                        </StackPanel>
-                                        <StackPanel ToolTip="{x:Static loc:Strings.Container_SumAddedTooltip}" Margin="0,10,0,0">
-                                            <TextBlock Text="{x:Static loc:Strings.Container_SumAdded}" Style="{StaticResource TxtMuted}"/>
-                                            <TextBlock x:Name="TxtSumAdded" Text="---" Style="{StaticResource TxtStat}" FontSize="15"/>
-                                        </StackPanel>
-                                        <StackPanel ToolTip="{x:Static loc:Strings.Container_SumResultTooltip}" Margin="0,10,0,0">
-                                            <TextBlock Text="{x:Static loc:Strings.Container_SumResult}" Style="{StaticResource TxtMuted}"/>
-                                            <TextBlock x:Name="TxtSumResult" Text="---" Style="{StaticResource TxtStat}" FontSize="15"
-                                                       Foreground="{StaticResource BrRed}"/>
-                                        </StackPanel>
-                                    </UniformGrid>
-                                </Border>
-
-                                <!-- Zawartość kontenera -->
+                                <!-- Pliki źródłowe: film i dodane pliki, każdy ze swoim kolorem -->
                                 <Border Style="{StaticResource Card}">
                                     <StackPanel>
-                                        <DockPanel Margin="0,0,0,10">
+                                        <DockPanel Margin="0,0,0,8">
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                                 <Button x:Name="BtnContainerAdd" Content="{x:Static loc:Strings.Container_Add}"
                                                         Style="{StaticResource Btn}" Click="BtnContainerAdd_Click"
@@ -501,20 +733,99 @@
                                                         Style="{StaticResource Btn}" Margin="8,0,0,0" Click="BtnContainerReset_Click"
                                                         ToolTip="{x:Static loc:Strings.Container_ResetTooltip}"/>
                                             </StackPanel>
-                                            <TextBlock Text="{x:Static loc:Strings.Container_Header}" Style="{StaticResource TxtCardHeader}"
-                                                       Margin="0" VerticalAlignment="Center"/>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{x:Static loc:Strings.Container_SourcesHeader}" Style="{StaticResource TxtCardHeader}" Margin="0"/>
+                                                <TextBlock Text="{x:Static loc:Strings.Container_SourcesHint}" Style="{StaticResource TxtMuted}"
+                                                           Margin="0,3,10,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
                                         </DockPanel>
 
-                                        <Grid Margin="0,0,0,8">
+                                        <ItemsControl x:Name="LstContainerSources" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{Binding RowBack}" BorderBrush="{Binding RowLine}" BorderThickness="1"
+                                                            CornerRadius="8" Margin="0,2" Padding="10,6" ToolTip="{Binding FullPath}">
+                                                        <DockPanel>
+                                                            <Border DockPanel.Dock="Left" Width="14" Height="14" CornerRadius="3"
+                                                                    Background="{Binding Color}" VerticalAlignment="Center"/>
+                                                            <TextBlock DockPanel.Dock="Left" Text="{Binding KindLabel}" Foreground="{Binding Color}" Width="58"
+                                                                       FontFamily="Consolas" FontSize="11" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                                            <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource BtnIcon}" Margin="12,0,0,0"
+                                                                    Click="BtnSourceRemove_Click" IsEnabled="{Binding CanRemove}"
+                                                                    Visibility="{Binding RemoveVisibility}" VerticalAlignment="Center"
+                                                                    AutomationProperties.Name="{Binding Name}"
+                                                                    ToolTip="{x:Static loc:Strings.Container_RemoveSourceTooltip}"/>
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding UsedText}" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource BrText}"
+                                                                       Margin="14,0,0,0" VerticalAlignment="Center"/>
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Info}" Foreground="#8A8A8A" FontSize="11.5"
+                                                                       Margin="14,0,0,0" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding Name}" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource BrText}"
+                                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                        </DockPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Ścieżki, załączniki i rozdziały wszystkich plików, w kolejności wyniku -->
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <!-- Z prawej: ile danych ubyło i przybyło względem filmu -->
+                                        <DockPanel Margin="0,0,0,10">
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{x:Static loc:Strings.Container_SumRemoved}" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"
+                                                           ToolTip="{x:Static loc:Strings.Container_SumRemovedTooltip}"/>
+                                                <TextBlock x:Name="TxtSumRemoved" Text="---" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
+                                                           Foreground="{StaticResource BrRedSoft}" Margin="8,0,20,0" VerticalAlignment="Center"
+                                                           ToolTip="{x:Static loc:Strings.Container_SumRemovedTooltip}"/>
+                                                <TextBlock Text="{x:Static loc:Strings.Container_SumAdded}" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"
+                                                           ToolTip="{x:Static loc:Strings.Container_SumAddedTooltip}"/>
+                                                <TextBlock x:Name="TxtSumAdded" Text="---" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
+                                                           Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{x:Static loc:Strings.Container_SumAddedTooltip}"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{x:Static loc:Strings.Container_Header}" Style="{StaticResource TxtCardHeader}" Margin="0" VerticalAlignment="Center"/>
+                                        </DockPanel>
+
+                                        <!-- Tytuł i rok: bez edycji widać wartości odczytane z pliku; szary napis leży na pustym polu -->
+                                        <Grid Margin="0,0,0,10">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="118"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{x:Static loc:Strings.Container_TitleLabel}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                             <TextBox x:Name="TxtContainerTitle" Grid.Column="1" TextChanged="TxtContainerTitle_TextChanged"
                                                      ToolTip="{x:Static loc:Strings.Container_TitleTooltip}"/>
+                                            <TextBlock x:Name="TxtContainerTitleHint" Grid.Column="1" Style="{StaticResource TxtMuted}" IsHitTestVisible="False"
+                                                       Margin="11,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                            <TextBlock Grid.Column="2" Text="{x:Static loc:Strings.Container_YearLabel}" VerticalAlignment="Center" Margin="16,0,10,0"/>
+                                            <TextBox x:Name="TxtContainerYear" Grid.Column="3" MaxLength="4" TextChanged="TxtContainerYear_TextChanged"
+                                                     PreviewTextInput="TxtContainerYear_PreviewTextInput"
+                                                     ToolTip="{x:Static loc:Strings.Container_YearTooltip}"/>
+                                            <TextBlock x:Name="TxtContainerYearHint" Grid.Column="3" Style="{StaticResource TxtMuted}" IsHitTestVisible="False"
+                                                       Margin="11,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
                                         </Grid>
 
+                                        <!-- Nagłówki kolumn - te same szerokości co w wierszu (plus pasek koloru i odstęp ramki) -->
+                                        <Grid Margin="19,0,11,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="28"/>
+                                                <ColumnDefinition Width="82"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="112"/>
+                                                <ColumnDefinition Width="84"/>
+                                                <ColumnDefinition Width="56"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="1" Text="{x:Static loc:Strings.Container_ColKind}" Style="{StaticResource TxtColumn}"/>
+                                            <TextBlock Grid.Column="2" Text="{x:Static loc:Strings.Container_ColDetails}" Style="{StaticResource TxtColumn}"/>
+                                            <TextBlock Grid.Column="3" Text="{x:Static loc:Strings.Container_ColOutcome}" Style="{StaticResource TxtColumn}"/>
+                                            <TextBlock Grid.Column="4" Text="{x:Static loc:Strings.Container_ColSize}" Style="{StaticResource TxtColumn}"/>
+                                            <TextBlock Grid.Column="5" Text="{x:Static loc:Strings.Container_ColOrder}" Style="{StaticResource TxtColumn}"
+                                                       HorizontalAlignment="Right"/>
+                                        </Grid>
 
                                         <!-- Szablon listy bez własnego przewijania (samo ItemsPresenter) - kółko myszy
                                              przewija cały panel, a wszystkie wiersze istnieją od razu -->
@@ -525,14 +836,16 @@
                                                 </ControlTemplate>
                                             </ListBox.Template>
                                             <ListBox.ItemTemplate>
-                                                <!-- Wiersz w dwóch liniach: u góry co to jest i ile waży,
-                                                     pod spodem język, nazwa i flagi (tylko ścieżki) -->
+                                                <!-- Wiersz w dwóch liniach: u góry co to jest, co się z tym stanie i ile waży,
+                                                     pod spodem plik źródłowy, język, nazwa i flagi (tylko ścieżki) -->
                                                 <DataTemplate>
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="28"/>
+                                                            <ColumnDefinition Width="82"/>
                                                             <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="88"/>
+                                                            <ColumnDefinition Width="112"/>
+                                                            <ColumnDefinition Width="84"/>
                                                             <ColumnDefinition Width="56"/>
                                                         </Grid.ColumnDefinitions>
                                                         <Grid.RowDefinitions>
@@ -545,38 +858,46 @@
                                                                   AutomationProperties.Name="{Binding Title}"
                                                                   ToolTip="{x:Static loc:Strings.Container_KeepTooltip}"/>
 
-                                                        <!-- Rodzaj, kodek i szczegóły -->
-                                                        <DockPanel x:Name="InfoCell" Grid.Row="0" Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center">
-                                                            <Border DockPanel.Dock="Left" BorderBrush="{Binding KindBrush}" BorderThickness="1"
-                                                                    CornerRadius="6" Padding="6,1" Margin="0,0,8,0" VerticalAlignment="Center">
-                                                                <TextBlock Text="{Binding KindLabel}" Foreground="{Binding KindBrush}"
-                                                                           FontFamily="Consolas" FontSize="10.5" FontWeight="Bold"/>
-                                                            </Border>
-                                                            <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                                                                <TextBlock.ToolTip>
-                                                                    <TextBlock>
-                                                                        <Run Text="{Binding Title, Mode=OneWay}"/>
-                                                                        <LineBreak/>
-                                                                        <Run Text="{Binding Details, Mode=OneWay}"/>
-                                                                    </TextBlock>
-                                                                </TextBlock.ToolTip>
-                                                                <Run Text="{Binding Title, Mode=OneWay}" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold"/>
-                                                                <Run Text="   "/>
-                                                                <Run Text="{Binding Details, Mode=OneWay}" Foreground="#8A8A8A" FontSize="11.5"/>
-                                                            </TextBlock>
-                                                        </DockPanel>
+                                                        <TextBlock x:Name="KindCell" Grid.Row="0" Grid.Column="1" Text="{Binding KindLabel}"
+                                                                   Foreground="#B4B4BC" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold"
+                                                                   VerticalAlignment="Center"/>
 
-                                                        <!-- Rozmiar i pasek udziału w rozmiarze pliku źródłowego -->
-                                                        <StackPanel x:Name="SizeCell" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center">
+                                                        <!-- Kodek i szczegóły -->
+                                                        <TextBlock x:Name="InfoCell" Grid.Row="0" Grid.Column="2" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis">
+                                                            <TextBlock.ToolTip>
+                                                                <TextBlock>
+                                                                    <Run Text="{Binding Title, Mode=OneWay}"/>
+                                                                    <LineBreak/>
+                                                                    <Run Text="{Binding Details, Mode=OneWay}"/>
+                                                                    <LineBreak/>
+                                                                    <Run Text="{Binding Source.FullPath, Mode=OneWay}"/>
+                                                                </TextBlock>
+                                                            </TextBlock.ToolTip>
+                                                            <Run Text="{Binding Title, Mode=OneWay}" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold"/>
+                                                            <Run Text="  "/>
+                                                            <Run Text="{Binding Details, Mode=OneWay}" Foreground="#9A9A9A" FontSize="11.5"/>
+                                                        </TextBlock>
+
+                                                        <!-- Co stanie się z elementem: KODOWANE / KOPIOWANE / POMIJANE -->
+                                                        <Border Grid.Row="0" Grid.Column="3" BorderBrush="{Binding OutcomeLine}" BorderThickness="1"
+                                                                CornerRadius="6" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                                ToolTip="{Binding OutcomeTooltip}">
+                                                            <TextBlock Text="{Binding OutcomeText}" Foreground="{Binding OutcomeBrush}"
+                                                                       FontFamily="Consolas" FontSize="10.5" FontWeight="Bold"/>
+                                                        </Border>
+
+                                                        <!-- Rozmiar i pasek udziału w rozmiarze filmu, w kolorze pliku -->
+                                                        <StackPanel x:Name="SizeCell" Grid.Row="0" Grid.Column="4" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding SizeText}" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold"/>
                                                             <Border Width="72" Height="4" Background="#1A1A1A" CornerRadius="2"
                                                                     HorizontalAlignment="Left" Margin="0,4,0,0">
-                                                                <Border Width="{Binding SizeBarWidth}" Background="{Binding KindBrush}"
+                                                                <Border Width="{Binding SizeBarWidth}" Background="{Binding Source.Color}"
                                                                         CornerRadius="2" HorizontalAlignment="Left"/>
                                                             </Border>
                                                         </StackPanel>
 
-                                                        <StackPanel Grid.Row="0" Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center"
+                                                        <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center"
                                                                     HorizontalAlignment="Right" Visibility="{Binding MoveVisibility}">
                                                             <Button Content="▲" Style="{StaticResource BtnIcon}" Click="BtnRowUp_Click"
                                                                     IsEnabled="{Binding CanMove}" ToolTip="{x:Static loc:Strings.Container_MoveUpTooltip}"/>
@@ -584,25 +905,36 @@
                                                                     IsEnabled="{Binding CanMove}" ToolTip="{x:Static loc:Strings.Container_MoveDownTooltip}"/>
                                                         </StackPanel>
 
-                                                        <!-- Druga linia: język, nazwa, flagi -->
-                                                        <Grid x:Name="EditCell" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,8,8,0"
-                                                              Visibility="{Binding LanguageVisibility}">
+                                                        <!-- Druga linia: plik źródłowy, język, nazwa, flagi -->
+                                                        <!-- Prawy margines 34 = miejsce na przycisk usuwania dodanej ścieżki -->
+                                                        <Grid x:Name="EditCell" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="5" Margin="0,8,34,0">
                                                             <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="172"/>
-                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="2*" MaxWidth="190"/>
+                                                                <ColumnDefinition Width="156"/>
+                                                                <ColumnDefinition Width="3*"/>
                                                                 <ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
-                                                            <ComboBox Grid.Column="0" Height="30" Margin="0,0,8,0"
+                                                            <Border Grid.Column="0" BorderBrush="{Binding Source.Color}" BorderThickness="1" CornerRadius="6"
+                                                                    Padding="7,3" Margin="0,0,10,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                                    ToolTip="{Binding Source.FullPath}">
+                                                                <DockPanel>
+                                                                    <Border Width="9" Height="9" CornerRadius="2" Background="{Binding Source.Color}"
+                                                                            Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                                    <TextBlock Text="{Binding Source.Label}" Foreground="{Binding Source.Color}"
+                                                                               FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                                </DockPanel>
+                                                            </Border>
+                                                            <ComboBox Grid.Column="1" Height="30" Margin="0,0,8,0"
                                                                       ItemsSource="{Binding LanguageChoices}" SelectedItem="{Binding Language}"
-                                                                      IsEnabled="{Binding CanEditLanguage}"
+                                                                      IsEnabled="{Binding CanEditLanguage}" Visibility="{Binding LanguageVisibility}"
                                                                       AutomationProperties.Name="{x:Static loc:Strings.Container_ColLanguage}"
                                                                       ToolTip="{x:Static loc:Strings.Container_LanguageTooltip}"/>
-                                                            <TextBox Grid.Column="1" VerticalAlignment="Center"
+                                                            <TextBox Grid.Column="2" VerticalAlignment="Center"
                                                                      Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                                                                     IsEnabled="{Binding CanEditLanguage}"
+                                                                     IsEnabled="{Binding CanEditLanguage}" Visibility="{Binding LanguageVisibility}"
                                                                      AutomationProperties.Name="{x:Static loc:Strings.Container_ColName}"
                                                                      ToolTip="{x:Static loc:Strings.Container_NameTooltip}"/>
-                                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                                                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center"
                                                                         Margin="12,0,0,0" Visibility="{Binding FlagsVisibility}">
                                                                 <CheckBox Content="{x:Static loc:Strings.Container_FlagDefaultLabel}" FontSize="12"
                                                                           IsChecked="{Binding IsDefault}" IsEnabled="{Binding CanEditFlags}"
@@ -613,18 +945,23 @@
                                                             </StackPanel>
                                                         </Grid>
 
-                                                        <Button Grid.Row="1" Grid.Column="3" Content="✕" Style="{StaticResource BtnIcon}"
+                                                        <Button Grid.Row="1" Grid.Column="5" Content="✕" Style="{StaticResource BtnIcon}"
                                                                 Margin="0,8,0,0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                                 Click="BtnRowRemove_Click" IsEnabled="{Binding CanMove}"
                                                                 Visibility="{Binding RemoveVisibility}"
                                                                 ToolTip="{x:Static loc:Strings.Container_RemoveTooltip}"/>
                                                     </Grid>
-                                                    <!-- Element usuwany z wyniku: przygaszony, ale wciąż widać jego rozmiar -->
+                                                    <!-- Element, którego nie będzie w wyniku: przygaszony, ale wciąż widać, skąd jest i ile waży -->
                                                     <DataTemplate.Triggers>
-                                                        <DataTrigger Binding="{Binding Keep}" Value="False">
+                                                        <DataTrigger Binding="{Binding IsSkipped}" Value="True">
+                                                            <Setter TargetName="KindCell" Property="Opacity" Value="0.4"/>
                                                             <Setter TargetName="InfoCell" Property="Opacity" Value="0.4"/>
                                                             <Setter TargetName="SizeCell" Property="Opacity" Value="0.4"/>
                                                             <Setter TargetName="EditCell" Property="Opacity" Value="0.4"/>
+                                                        </DataTrigger>
+                                                        <!-- Załączniki i rozdziały są zawsze z filmu i nie mają czego edytować - jedna linia -->
+                                                        <DataTrigger Binding="{Binding HasSecondLine}" Value="False">
+                                                            <Setter TargetName="EditCell" Property="Visibility" Value="Collapsed"/>
                                                         </DataTrigger>
                                                     </DataTemplate.Triggers>
                                                 </DataTemplate>
@@ -641,18 +978,22 @@
                         </Grid>
 
                         <!-- ===== PANEL: KONWERSJA ===== -->
-                        <Grid x:Name="PanelConvert" Visibility="Collapsed">
+                        <!-- Zawartość ma zawsze wysokość zakładki: gdy miejsca ubywa, maleje przebieg konwersji. Przewijanie
+                             włącza się dopiero, gdy zszedł do najmniejszej sensownej wysokości (FitConvertPanel) -->
+                        <ScrollViewer x:Name="PanelConvert" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
+                                      SizeChanged="ConvertPanel_SizeChanged">
+                        <Grid x:Name="GridConvert" VerticalAlignment="Top">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <Border Grid.Row="0" Style="{StaticResource Card}">
+                            <Border x:Name="CardProgress" Grid.Row="0" Style="{StaticResource Card}" SizeChanged="ConvertPanel_SizeChanged">
                                 <StackPanel>
-                                    <TextBlock x:Name="TxtCurrentFile" Text="-" FontFamily="Consolas" FontSize="16" FontWeight="Bold"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,8">
+                                    <TextBlock x:Name="TxtCurrentFile" Text="-" FontFamily="Consolas" FontSize="16" FontWeight="Bold"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,14,0,12">
                                         <Grid x:Name="StepSpinner" Width="16" Height="16" Margin="0,0,9,0"
                                               RenderTransformOrigin="0.5,0.5" Visibility="Collapsed">
                                             <Ellipse Stroke="#2A2A2A" StrokeThickness="3"/>
@@ -665,7 +1006,7 @@
                                     <!-- Etapy pracy nad plikiem: jeden chip na etap, budowane z kodu. Etapy, których plik
                                          nie dotyczy (np. Dolby Vision dla SDR), są wyszarzone i zakreskowane.
                                          Na wąskim oknie chipy przechodzą do drugiej linii. Aktywny etap pulsuje. -->
-                                    <WrapPanel x:Name="StageStrip" Margin="0,0,0,4"/>
+                                    <WrapPanel x:Name="StageStrip" Margin="0,0,0,6"/>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -705,7 +1046,7 @@
                             </Border>
 
                             <!-- Równe kolumny (UniformGrid) - wartości nie przesuwają sąsiadów -->
-                            <Border x:Name="CardStats" Grid.Row="1" Style="{StaticResource Card}">
+                            <Border x:Name="CardStats" Grid.Row="1" Style="{StaticResource Card}" SizeChanged="ConvertPanel_SizeChanged">
                                 <UniformGrid Columns="7">
                                     <StackPanel>
                                         <TextBlock Text="FPS" Style="{StaticResource TxtMuted}"/>
@@ -751,22 +1092,18 @@
                                 </UniformGrid>
                             </Border>
 
-                            <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16,8">
-                                <!-- Tekst z liczbami ustawia kod (Convert_Counters) -->
-                                <TextBlock x:Name="TxtCounters" FontFamily="Consolas" FontSize="13"/>
-                            </Border>
-
-                            <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0">
+                            <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <!-- Nagłówek i przełącznik: animacja etapu albo dziennik (wybór zapamiętany) -->
-                                    <Grid Grid.Row="0" Margin="0,0,0,8">
-                                        <TextBlock x:Name="TxtLogHeader" Text="{x:Static loc:Strings.Convert_AnimHeader}"
+                                    <!-- Nagłówek, liczniki kolejki (tekst ustawia kod: Convert_Counters) i przełącznik:
+                                         animacja etapu albo dziennik (wybór zapamiętany) -->
+                                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                                        <TextBlock x:Name="TxtLogHeader" DockPanel.Dock="Left" Text="{x:Static loc:Strings.Convert_AnimHeader}"
                                                    Style="{StaticResource TxtCardHeader}" Margin="0" VerticalAlignment="Center"/>
-                                        <Border HorizontalAlignment="Right" BorderBrush="#2A2A2A" BorderThickness="1"
+                                        <Border DockPanel.Dock="Right" BorderBrush="#2A2A2A" BorderThickness="1"
                                                 CornerRadius="8" Padding="2">
                                             <StackPanel Orientation="Horizontal">
                                                 <Button x:Name="BtnViewAnimation" Content="{x:Static loc:Strings.Convert_ViewAnimation}"
@@ -775,7 +1112,11 @@
                                                         Style="{StaticResource SegButton}" Margin="2,0,0,0" Click="BtnViewLog_Click"/>
                                             </StackPanel>
                                         </Border>
-                                    </Grid>
+                                        <!-- DownOnly: w wąskim oknie liczniki maleją, zamiast się ucinać -->
+                                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="24,0,12,0">
+                                            <TextBlock x:Name="TxtCounters" FontFamily="Consolas" FontSize="13"/>
+                                        </Viewbox>
+                                    </DockPanel>
                                     <TextBox x:Name="TxtLog" Grid.Row="1" IsReadOnly="True" TextWrapping="Wrap"
                                              FontFamily="Consolas" FontSize="11.5" Background="#000000"
                                              BorderThickness="0" VerticalScrollBarVisibility="Auto"
@@ -817,6 +1158,134 @@
                                 </Grid>
                             </Border>
                         </Grid>
+                        </ScrollViewer>
+
+                        <!-- ===== PANEL: PRZEKONWERTOWANE ===== -->
+                        <ScrollViewer x:Name="PanelFinished" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock x:Name="TxtFinishedEmpty" Text="{x:Static loc:Strings.Finished_Empty}"
+                                           Style="{StaticResource TxtMuted}" Margin="2,6,0,0"/>
+
+                                <!-- Wynik przenoszenia - poza panelem, bo po przeniesieniu wszystkich lista jest pusta -->
+                                <TextBlock x:Name="TxtFinishedInfo" Foreground="{StaticResource BrGray}" TextWrapping="Wrap" Margin="2,2,0,10">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <Trigger Property="Text" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <StackPanel x:Name="PnlFinished" Visibility="Collapsed">
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <UniformGrid Columns="4">
+                                                <StackPanel>
+                                                    <TextBlock Text="{x:Static loc:Strings.Finished_SumCount}" Style="{StaticResource TxtMuted}"/>
+                                                    <TextBlock x:Name="TxtFinishedCount" Text="---" Style="{StaticResource TxtStat}" FontSize="15"/>
+                                                </StackPanel>
+                                                <StackPanel>
+                                                    <TextBlock Text="{x:Static loc:Strings.Finished_SumBefore}" Style="{StaticResource TxtMuted}"/>
+                                                    <TextBlock x:Name="TxtFinishedBefore" Text="---" Style="{StaticResource TxtStat}" FontSize="15"/>
+                                                </StackPanel>
+                                                <StackPanel>
+                                                    <TextBlock Text="{x:Static loc:Strings.Finished_SumAfter}" Style="{StaticResource TxtMuted}"/>
+                                                    <TextBlock x:Name="TxtFinishedAfter" Text="---" Style="{StaticResource TxtStat}" FontSize="15"/>
+                                                </StackPanel>
+                                                <StackPanel>
+                                                    <TextBlock Text="{x:Static loc:Strings.Finished_SumDelta}" Style="{StaticResource TxtMuted}"/>
+                                                    <TextBlock x:Name="TxtFinishedDelta" Text="---" Style="{StaticResource TxtStat}" FontSize="15"/>
+                                                    <TextBlock x:Name="TxtFinishedPercent" FontFamily="Consolas" FontSize="12" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </UniformGrid>
+                                            <TextBlock x:Name="TxtFinishedNote" Style="{StaticResource TxtMuted}" Margin="0,8,0,0" Visibility="Collapsed"/>
+                                            <!-- Wyciągnięcie ukończonych plików do wspólnego folderu -->
+                                            <WrapPanel Margin="0,12,0,0">
+                                                <Button x:Name="BtnMoveAll" Content="{x:Static loc:Strings.Finished_MoveAll}" Style="{StaticResource Btn}"
+                                                        Margin="0,0,8,6" Click="BtnMoveAll_Click" ToolTip="{x:Static loc:Strings.Finished_MoveTooltip}"/>
+                                                <Button x:Name="BtnMoveSelected" Style="{StaticResource Btn}" Margin="0,0,0,6"
+                                                        Click="BtnMoveSelected_Click" ToolTip="{x:Static loc:Strings.Finished_MoveTooltip}"/>
+                                            </WrapPanel>
+                                            <TextBlock x:Name="TxtFinishedTarget" Style="{StaticResource TxtMuted}"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="28"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="84"/>
+                                                    <ColumnDefinition Width="80"/>
+                                                    <ColumnDefinition Width="80"/>
+                                                    <ColumnDefinition Width="64"/>
+                                                    <ColumnDefinition Width="84"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox x:Name="ChkFinishedAll" VerticalAlignment="Center" Click="ChkFinishedAll_Click"
+                                                          AutomationProperties.Name="{x:Static loc:Strings.Finished_SelectAll}"
+                                                          ToolTip="{x:Static loc:Strings.Finished_SelectAll}"/>
+                                                <TextBlock Grid.Column="1" Text="{x:Static loc:Strings.Finished_ColFile}" Style="{StaticResource TxtMuted}"/>
+                                                <TextBlock Grid.Column="3" Text="{x:Static loc:Strings.Finished_ColBefore}" Style="{StaticResource TxtMuted}"/>
+                                                <TextBlock Grid.Column="4" Text="{x:Static loc:Strings.Finished_ColAfter}" Style="{StaticResource TxtMuted}"/>
+                                                <TextBlock Grid.Column="5" Grid.ColumnSpan="2" Text="{x:Static loc:Strings.Finished_ColDelta}" Style="{StaticResource TxtMuted}"/>
+                                            </Grid>
+                                            <ItemsControl x:Name="LstFinished">
+                                                <ItemsControl.ItemTemplate>
+                                                    <!-- Po lewej nazwa i opis, po prawej dwie linie: cały plik i samo wideo -->
+                                                    <DataTemplate>
+                                                        <Border BorderBrush="{StaticResource BrBorder}" BorderThickness="0,1,0,0" Padding="0,9">
+                                                            <Grid TextElement.Foreground="{StaticResource BrText}" TextElement.FontFamily="Consolas" TextElement.FontSize="12.5">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="28"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="84"/>
+                                                                    <ColumnDefinition Width="80"/>
+                                                                    <ColumnDefinition Width="80"/>
+                                                                    <ColumnDefinition Width="64"/>
+                                                                    <ColumnDefinition Width="84"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Grid.RowDefinitions>
+                                                                    <RowDefinition Height="Auto"/>
+                                                                    <RowDefinition Height="Auto"/>
+                                                                    <RowDefinition Height="*"/>
+                                                                </Grid.RowDefinitions>
+
+                                                                <CheckBox Grid.RowSpan="3" VerticalAlignment="Top" IsChecked="{Binding IsSelected}"
+                                                                          AutomationProperties.Name="{Binding Name}"/>
+                                                                <StackPanel Grid.Column="1" Grid.RowSpan="3" Margin="0,0,12,0">
+                                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap" ToolTip="{Binding FinalPath}"/>
+                                                                    <TextBlock Text="{Binding DetailsText}" Foreground="{StaticResource BrMuted}" FontSize="11.5"
+                                                                               TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                                </StackPanel>
+
+                                                                <TextBlock Grid.Column="2" Text="{x:Static loc:Strings.Finished_RowFile}" Foreground="{StaticResource BrMuted}"/>
+                                                                <TextBlock Grid.Column="3" Text="{Binding SourceText}"/>
+                                                                <TextBlock Grid.Column="4" Text="{Binding FinalText}" FontWeight="Bold"/>
+                                                                <TextBlock Grid.Column="5" Text="{Binding PercentText}" Foreground="{Binding DeltaBrush}" FontWeight="Bold"/>
+                                                                <TextBlock Grid.Column="6" Text="{Binding BytesText}" Foreground="{Binding DeltaBrush}"/>
+
+                                                                <TextBlock Grid.Row="1" Grid.Column="2" Text="{x:Static loc:Strings.Finished_RowVideo}" Margin="0,5,0,0"
+                                                                           Foreground="{StaticResource BrMuted}"/>
+                                                                <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding SourceVideoText}" Margin="0,5,0,0"/>
+                                                                <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding FinalVideoText}" Margin="0,5,0,0" FontWeight="Bold"/>
+                                                                <TextBlock Grid.Row="1" Grid.Column="5" Text="{Binding VideoPercentText}" Margin="0,5,0,0"
+                                                                           Foreground="{Binding VideoDeltaBrush}" FontWeight="Bold"/>
+                                                                <TextBlock Grid.Row="1" Grid.Column="6" Text="{Binding VideoBytesText}" Margin="0,5,0,0"
+                                                                           Foreground="{Binding VideoDeltaBrush}"/>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
 
                         <!-- ===== PANEL: POMOC ===== -->
                         <ScrollViewer x:Name="PanelHelp" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
@@ -840,6 +1309,8 @@
                                             Text="{x:Static loc:Strings.Help_Modes_1}"/>
                                         <TextBlock Style="{StaticResource TxtHelp}"
                                             Text="{x:Static loc:Strings.Help_Modes_2}"/>
+                                        <TextBlock Style="{StaticResource TxtHelp}"
+                                            Text="{x:Static loc:Strings.Help_Modes_Copy}"/>
                                         <TextBlock Style="{StaticResource TxtHelp}" Margin="0"
                                             Text="{x:Static loc:Strings.Help_Modes_3}"/>
                                     </StackPanel>
@@ -853,6 +1324,15 @@
                                             Text="{x:Static loc:Strings.Help_Budget_2}"/>
                                         <TextBlock Style="{StaticResource TxtHelp}" Margin="0"
                                             Text="{x:Static loc:Strings.Help_Budget_3}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="{x:Static loc:Strings.Help_SizeTest_Header}" Style="{StaticResource TxtCardHeader}"/>
+                                        <TextBlock Style="{StaticResource TxtHelp}"
+                                            Text="{x:Static loc:Strings.Help_SizeTest_1}"/>
+                                        <TextBlock Style="{StaticResource TxtHelp}" Margin="0"
+                                            Text="{x:Static loc:Strings.Help_SizeTest_2}"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource Card}">
@@ -916,6 +1396,8 @@
                                         <TextBlock Text="{x:Static loc:Strings.Help_Crop_Header}" Style="{StaticResource TxtCardHeader}"/>
                                         <TextBlock Style="{StaticResource TxtHelp}" Margin="0"
                                             Text="{x:Static loc:Strings.Help_Crop_1}"/>
+                                        <TextBlock Style="{StaticResource TxtHelp}" Margin="0,10,0,0"
+                                            Text="{x:Static loc:Strings.Help_Crop_Sizes}"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource Card}">
@@ -941,6 +1423,15 @@
                                         <TextBlock Text="{x:Static loc:Strings.Help_Progress_Header}" Style="{StaticResource TxtCardHeader}"/>
                                         <TextBlock Style="{StaticResource TxtHelp}" Margin="0"
                                             Text="{x:Static loc:Strings.Help_Progress_1}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="{x:Static loc:Strings.Help_Finished_Header}" Style="{StaticResource TxtCardHeader}"/>
+                                        <TextBlock Style="{StaticResource TxtHelp}" Margin="0"
+                                            Text="{x:Static loc:Strings.Help_Finished_1}"/>
+                                        <TextBlock Style="{StaticResource TxtHelp}" Margin="0,8,0,0"
+                                            Text="{x:Static loc:Strings.Help_Finished_2}"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource Card}">

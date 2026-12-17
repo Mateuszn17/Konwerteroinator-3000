@@ -31,7 +31,8 @@ public enum FileResult
 ///  [7] wstrzyknięcie HDR10+
 ///  [8] FINAL.hevc
 ///  [9] mux mkvmerge: nowe wideo + audio, napisy, rozdziały i załączniki
-///      ze źródła - bez zmian albo według planu kontenera (container.json)
+///      ze źródła - bez zmian albo według planu kontenera (container.json);
+///      kontrola synchronizacji i opis pliku (komentarz, tagi, rok)
 /// [10] sprzątanie plików pośrednich
 /// </code>
 /// Każdy krok zostawia plik wynikowy w folderze roboczym; jeśli plik już
@@ -39,10 +40,8 @@ public enum FileResult
 /// się od miejsca przerwania. Po błędzie usuwane są półprodukty kroku,
 /// w którym wystąpił - ukończone kroki zostają.
 /// </summary>
-internal sealed class FileConverter
+internal sealed partial class FileConverter
 {
-    private static readonly Regex CropPattern = new(@"^(\d+):(\d+)$");
-
     private readonly ToolSet _tools;
     private readonly string _rootDir;
     private readonly IProgress<ConversionEvent> _events;
@@ -88,6 +87,7 @@ internal sealed class FileConverter
     {
         _step = 0;
         _stage = null;
+        _variableFrameSize = false;
         bool usesGpu = false;
 
         Log(LogKind.Head, Separator);
@@ -97,8 +97,9 @@ internal sealed class FileConverter
         try
         {
             ConversionSettings settings = SettingsFile.Load(file.SettingsPath);
-            usesGpu = settings.UseGpu;
-            await ConvertAsync(file, settings).ConfigureAwait(false);
+            usesGpu = settings.EncodesOnGpu;
+            if (settings.Mode == ConversionMode.Copy) await CopyAsync(file, settings).ConfigureAwait(false);
+            else await ConvertAsync(file, settings).ConfigureAwait(false);
             return FileResult.Succeeded;
         }
         catch (OperationCanceledException) when (_ct.IsCancellationRequested)
@@ -176,13 +177,8 @@ internal sealed class FileConverter
         }
 
         // ----- Przeplot -----
-        bool deinterlace = s.Deinterlace switch
-        {
-            DeinterlaceMode.Always => true,
-            DeinterlaceMode.Never => false,
-            _ => media.IsInterlaced,
-        };
-        if (deinterlace)
+        EncodePlan plan = EncodePlan.Create(s, media);
+        if (plan.Deinterlace)
         {
             string reason = s.Deinterlace == DeinterlaceMode.Always ? Strings.Log_DeintForced : Strings.Log_DeintDetected;
             Log(LogKind.Info, string.Format(Strings.Log_Deint, reason));
@@ -204,6 +200,7 @@ internal sealed class FileConverter
             Log(LogKind.Info, Strings.Log_ExternalRpu);
             hasDv = true;
             isHdr = true;
+            plan = plan with { IsHdr = true };
         }
 
         // Rodzaj HDR jest już znany - okno dostaje listę etapów tego filmu
@@ -211,18 +208,20 @@ internal sealed class FileConverter
         _events.Report(new StagesEvent(PlanStages(hasDv, hasHdr10Plus),
                                        new StageDetails(s.UseGpu, s.DenoiseIndex > 0, dvConversion)));
 
-        // ----- Skalowanie: decyduje szerokość PO CROPIE, tylko w dół -----
-        int cropWidth = media.Width;
-        Match crop = CropPattern.Match(s.Crop);
-        if (crop.Success) cropWidth = int.Parse(crop.Groups[1].Value);
+        // Przed kodowaniem, a nie po godzinach pracy: czy kadr mieści się w każdym rozmiarze obrazu.
+        // Przy wznowieniu z gotowym obrazem nie ma już czego sprawdzać
+        if (!File.Exists(W(WorkFiles.TranscodedMkv)) && !File.Exists(W(WorkFiles.FinalHevc)))
+        {
+            await CheckFrameSizesAsync(file, media, s.Crop, inputFlags, duration).ConfigureAwait(false);
+        }
 
-        int scaleWidth = VideoFilter.GetScaleWidth(s.ResolutionIndex, cropWidth);
-        Log(LogKind.Info, scaleWidth > 0
-            ? string.Format(Strings.Log_Scaling, cropWidth, scaleWidth)
+        // ----- Skalowanie: decyduje szerokość PO CROPIE, tylko w dół -----
+        Log(LogKind.Info, plan.ScaleWidth > 0
+            ? string.Format(Strings.Log_Scaling, plan.CropWidth, plan.ScaleWidth)
             : Strings.Log_NoScaling);
 
         // ----- Sterowanie bitrate -----
-        RateControlPlan rate = RateControl.Plan(s.Mode, s.SizeLimitGiBPerHour, s.VbvProtectionIndex);
+        RateControlPlan rate = plan.Rate;
         if (isQuality)
         {
             Log(LogKind.Info, string.Format(Strings.Log_RateCrf, s.Crf));
@@ -233,15 +232,8 @@ internal sealed class FileConverter
             Log(LogKind.Info, string.Format(Strings.Log_Vbv, rate.VbvMaxKbps / 1000.0, rate.VbvBufKbps / 1000.0));
         }
 
-        int cq = s.Crf;
-        if (s.UseGpu && isQuality)
-        {
-            cq = EncoderParameters.MapCrfToCq(s.Crf);
-            Log(LogKind.Info, string.Format(Strings.Log_GpuMapping, s.Crf, cq));
-        }
-
-        string videoFilter = VideoFilter.Build(s.Crop, scaleWidth, s.DenoiseIndex, deinterlace);
-        Log(LogKind.Info, string.Format(Strings.Log_VideoFilter, videoFilter));
+        if (s.UseGpu && isQuality) Log(LogKind.Info, string.Format(Strings.Log_GpuMapping, s.Crf, plan.Cq));
+        Log(LogKind.Info, string.Format(Strings.Log_VideoFilter, plan.VideoFilter));
 
         // ----- Zawartość kontenera: plan sprawdzany przed kodowaniem -----
         // Brakujący dodany plik albo zmieniony układ ścieżek wychodzi teraz,
@@ -279,19 +271,20 @@ internal sealed class FileConverter
 
         // FINAL.hevc nie ma znaczników czasu - klatki dostają czasy klatek źródła
         // i start obrazu w tym samym miejscu względem dźwięku co w źródle
-        VideoTiming timing = await PrepareVideoTimingAsync(file, inputFlags, duration, s.Container).ConfigureAwait(false);
+        VideoTiming timing = await PrepareVideoTimingAsync(file, W(WorkFiles.FinalHevc), inputFlags, duration, s.Container)
+            .ConfigureAwait(false);
         videoOptions.AddRange(timing.MuxOptions);
 
         // FINAL_*.mkv (= plik ukończony) dostaje swoją nazwę dopiero po muxie i kontroli
         // synchronizacji - przerwany albo wadliwy wynik nigdy nie wygląda na ukończony
         await ProduceAsync(file.FinalOutputPath, async output =>
         {
-            List<string> muxArgs = MuxArguments.Build(file.Path, W(WorkFiles.FinalHevc), output, videoOptions, s.Container);
-            await RunToolAsync(Tool.MkvMerge, ConversionStage.Mux, Strings.Step_Mux, muxArgs,
-                okExitCodes: [0, 1]).ConfigureAwait(false);   // mkvmerge zwraca 1 przy ostrzeżeniach
+            await MuxAsync(MuxArguments.Build(file.Path, W(WorkFiles.FinalHevc), output, videoOptions, s.Container, timing.SourceMuxOptions))
+                .ConfigureAwait(false);
 
             // ----- Kontrola synchronizacji: każda klatka wyniku w czasie klatki źródła -----
             await CheckSynchronizationAsync(file, output, timing, duration).ConfigureAwait(false);
+            await WriteTagsAsync(file, output, s).ConfigureAwait(false);
         }).ConfigureAwait(false);
 
         // ----- Kontrola rozmiaru (tylko tryb Rozmiar) -----
@@ -303,20 +296,7 @@ internal sealed class FileConverter
         // Ostatni etap pliku też dostaje swoją przerwę, zanim zacznie się następny plik
         await WaitAfterStageAsync().ConfigureAwait(false);
 
-        // =========================================================
-        // [10] Sprzątanie
-        // =========================================================
-        _step = 10;
-        Step(Strings.Step_Cleanup);
-        foreach (string name in WorkFiles.Temporary)
-        {
-            DeleteQuietly(W(name));
-            DeleteQuietly(WorkFiles.Partial(W(name)));   // pozostałości po nagłym przerwaniu
-        }
-
-        _step = 11;
-        Log(LogKind.Ok, string.Format(Strings.Log_Done, file.Name));
-        Log(LogKind.Ok, Separator);
+        FinishFile(file);
 
         // ---------------------------------------------------------------------
         //  Kroki 1-8 jako funkcja lokalna - widzi zmienne z analizy powyżej
@@ -433,11 +413,14 @@ internal sealed class FileConverter
                 injected = W(WorkFiles.DoviHevc);
                 if (!File.Exists(injected))
                 {
+                    string rpu = await AdjustDolbyVisionAreaAsync(wd, W(WorkFiles.DoviRpu),
+                        DolbyVisionArea.ForEncoding(media, s.Crop, plan.ScaleWidth)).ConfigureAwait(false);
+
                     // Wstrzykiwanie czyta HEVC dwa razy: kolejność klatek, potem przepisanie z RPU
                     await ProduceAsync(injected, output => RunToolAsync(Tool.DoviTool,
                         ConversionStage.InjectDolbyVision, Strings.Step_InjectDv,
-                        ["inject-rpu", "-i", W(WorkFiles.TranscodedHevc), "--rpu-in", W(WorkFiles.DoviRpu), "-o", output],
-                        expectedReadBytes: 2 * SizeOf(W(WorkFiles.TranscodedHevc)) + SizeOf(W(WorkFiles.DoviRpu))))
+                        ["inject-rpu", "-i", W(WorkFiles.TranscodedHevc), "--rpu-in", rpu, "-o", output],
+                        expectedReadBytes: 2 * SizeOf(W(WorkFiles.TranscodedHevc)) + SizeOf(rpu)))
                         .ConfigureAwait(false);
                 }
                 else
@@ -491,56 +474,27 @@ internal sealed class FileConverter
         // więc format Matroska jest podany jawnie (-f matroska)
         async Task TranscodeAsync(string output)
         {
-            string[] input = [.. inputFlags, "-i", file.Path, "-vf", videoFilter, "-v", "error"];
+            string[] input = [.. inputFlags, "-i", file.Path, "-vf", plan.VideoFilter, "-v", "error"];
             string[] mkvOutput = ["-an", "-sn", "-f", "matroska", output];
 
-            if (s.UseGpu)
+            if (s.UseGpu || isQuality)
             {
-                IReadOnlyList<string> nvenc = EncoderParameters.BuildNvencArgs(s.Mode, isHdr, cq, rate.TargetKbps,
-                                                                               rate.VbvMaxKbps, rate.VbvBufKbps, presetName);
-                await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_TranscodeNvenc, presetName),
-                    [.. input, .. nvenc, .. mkvOutput], duration, encoding: true).ConfigureAwait(false);
-                return;
-            }
-
-            // Wspólna część x265 dla wszystkich przebiegów.
-            // -vsync 0 przenosi czasy klatek ze źródła bez dokładania i gubienia klatek;
-            // -enc_time_base:v filter zostawia je w dokładnej jednostce źródła (np. 1 ms).
-            // Domyślna jednostka enkodera to 1/kl/s - czasy MKV (41, 42, 41... ms) wpadały
-            // wtedy po dwa do jednej klatki siatki i wynik miał zdublowane znaczniki czasu.
-            // Tempo w nagłówku strumienia (i budżet bitów enkodera) się nie zmienia.
-            string[] x265 =
-            [
-                "-c:v", "libx265", "-pix_fmt", "yuv420p10le", "-profile:v", "main10",
-                "-preset", presetName, "-level", "5.1",
-                "-max_muxing_queue_size", "4096", "-vsync", "0", "-enc_time_base:v", "filter",
-            ];
-
-            if (isQuality)
-            {
-                string p = EncoderParameters.BuildX265Params(s.Mode, isHdr, hdr, s.Crf,
-                                                             rate.VbvMaxKbps, rate.VbvBufKbps, X265Pass.Single);
-                await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_TranscodeCrf, s.Crf, presetName),
-                    [.. input, .. x265, "-x265-params", p, .. mkvOutput],
-                    duration, encoding: true).ConfigureAwait(false);
+                string step = s.UseGpu ? string.Format(Strings.Step_TranscodeNvenc, presetName)
+                                       : string.Format(Strings.Step_TranscodeCrf, s.Crf, presetName);
+                await RunFfmpegAsync(ConversionStage.Encode, step, [.. input, .. plan.EncoderArgs(), .. mkvOutput],
+                                     duration, encoding: true).ConfigureAwait(false);
                 return;
             }
 
             // Tryb Rozmiar: 2-pass ABR. Plik statystyk podany nazwą WZGLĘDNĄ
             // i ffmpeg uruchamiany w folderze roboczym - ścieżka absolutna
             // zawiera ':' po literze dysku, a dwukropek rozdziela parametry x265.
-            string bitrate = $"{rate.TargetKbps}k";
-
-            string pass1 = EncoderParameters.BuildX265Params(s.Mode, isHdr, hdr, s.Crf, rate.VbvMaxKbps, rate.VbvBufKbps,
-                                                             X265Pass.First, WorkFiles.X265Stats);
             await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_Pass1, presetName),
-                [.. input, .. x265, "-b:v", bitrate, "-x265-params", pass1, "-an", "-sn", "-f", "null", "-"],
+                [.. input, .. plan.EncoderArgs(X265Pass.First, WorkFiles.X265Stats), "-an", "-sn", "-f", "null", "-"],
                 duration, workingDirectory: wd, encoding: true, share: (0, 50)).ConfigureAwait(false);
 
-            string pass2 = EncoderParameters.BuildX265Params(s.Mode, isHdr, hdr, s.Crf, rate.VbvMaxKbps, rate.VbvBufKbps,
-                                                             X265Pass.Second, WorkFiles.X265Stats);
             await RunFfmpegAsync(ConversionStage.Encode, string.Format(Strings.Step_Pass2, presetName),
-                [.. input, .. x265, "-b:v", bitrate, "-x265-params", pass2, .. mkvOutput],
+                [.. input, .. plan.EncoderArgs(X265Pass.Second, WorkFiles.X265Stats), .. mkvOutput],
                 duration, workingDirectory: wd, encoding: true, share: (50, 100)).ConfigureAwait(false);
 
             DeleteQuietly(W(WorkFiles.X265Stats));
@@ -548,9 +502,131 @@ internal sealed class FileConverter
         }
     }
 
+    /// <summary>
+    /// Dopasowuje opis obszaru obrazu w metadanych Dolby Vision do nowego kadru i rozmiaru
+    /// (<see cref="DolbyVisionArea"/>). DoVi.bin zostaje bez zmian - wznowienie liczy od nowa ze źródła.
+    /// </summary>
+    /// <returns>Plik metadanych do wstrzyknięcia: przeliczony albo oryginalny, gdy nie ma czego zmieniać.</returns>
+    private async Task<string> AdjustDolbyVisionAreaAsync(string directory, string rpu, DolbyVisionArea area)
+    {
+        if (area.IsUnchanged) return rpu;
+        await StepWithoutProgressAsync(Strings.Step_DvArea, ConversionStage.InjectDolbyVision, at: 0).ConfigureAwait(false);
+
+        // Przecinek w "klucz=plik" zaczyna u dovi_tool następny eksport, a folder filmu może go mieć
+        // w nazwie - dlatego sama nazwa pliku i folder roboczy zamiast pełnej ścieżki
+        await RunDoviToolQuietlyAsync(["export", "-i", rpu, "-d", $"level5={WorkFiles.DoviArea}"], directory).ConfigureAwait(false);
+        string exported = await File.ReadAllTextAsync(Path.Combine(directory, WorkFiles.DoviArea), _ct).ConfigureAwait(false);
+
+        if (area.Convert(exported) is not DolbyVisionArea.Result result)
+        {
+            Log(LogKind.Info, Strings.Log_DvAreaUnchanged);
+            return rpu;
+        }
+        foreach ((StreamCrop before, StreamCrop after) in result.Changes)
+        {
+            Log(LogKind.Info, string.Format(Strings.Log_DvArea, Describe(before), Describe(after)));
+        }
+
+        string edit = Path.Combine(directory, WorkFiles.DoviAreaEdit), adjusted = Path.Combine(directory, WorkFiles.DoviRpuAdjusted);
+        await File.WriteAllTextAsync(edit, result.EditorJson, _ct).ConfigureAwait(false);
+        await ProduceAsync(adjusted, output => RunDoviToolQuietlyAsync(["editor", "-i", rpu, "-j", edit, "-o", output])).ConfigureAwait(false);
+        return adjusted;
+
+        static string Describe(StreamCrop edges) => $"{edges.Left} / {edges.Right} / {edges.Top} / {edges.Bottom}";
+    }
+
+    /// <summary>Krótkie polecenie dovi_tool na samych metadanych (sekundy) - bez postępu i bez wyjścia w dzienniku.</summary>
+    private async Task RunDoviToolQuietlyAsync(IReadOnlyList<string> arguments, string? workingDirectory = null)
+    {
+        ProcessResult result = await ProcessRunner.CaptureAsync(_tools.PathOf(Tool.DoviTool), arguments, _ct, workingDirectory).ConfigureAwait(false);
+        if (result.ExitCode != 0)
+        {
+            string tail = string.Join(" | ", ProcessRunner.LastLines(result.StdOut + "\n" + result.StdErr, 4));
+            throw new ToolFailedException(string.Format(Strings.Error_DvArea, tail), result.ExitCode, result.StdErr);
+        }
+    }
+
+    /// <summary>[10] Sprzątanie plików pośrednich i wpis o ukończeniu - wspólne dla wszystkich trybów.</summary>
+    private void FinishFile(VideoFile file)
+    {
+        _step = 10;
+        Step(Strings.Step_Cleanup);
+        foreach (string name in WorkFiles.Temporary)
+        {
+            string path = Path.Combine(file.Directory, name);
+            DeleteQuietly(path);
+            DeleteQuietly(WorkFiles.Partial(path));   // pozostałości po nagłym przerwaniu
+        }
+
+        _step = 11;
+        Log(LogKind.Ok, string.Format(Strings.Log_Done, file.Name));
+        Log(LogKind.Ok, Separator);
+    }
+
     // ---------------------------------------------------------------------
     //  Kontrole
     // ---------------------------------------------------------------------
+
+    /// <summary>
+    /// Czyta nagłówki obrazu całego filmu i sprawdza, czy rozmiar nie zmienia się w trakcie.
+    /// Ten sam odczyt tworzy listę klatek źródła dla kroku [9], więc konwersja się nie wydłuża.
+    /// </summary>
+    /// <exception cref="InvalidDataException">Kadr nie mieści się w którymś z rozmiarów.</exception>
+    private async Task CheckFrameSizesAsync(VideoFile file, MediaAnalysis media, string crop, IReadOnlyList<string> inputFlags, double duration)
+    {
+        if (!FrameSizes.CanScan(media)) return;
+
+        string headerList = Path.Combine(file.Directory, WorkFiles.SourceHeaders);
+        FrameSizes sizes;
+        try
+        {
+            await ProduceAsync(Path.Combine(file.Directory, WorkFiles.SourceFrames), output =>
+                RunFfmpegAsync(ConversionStage.Analysis, Strings.Step_CheckFrameSizes,
+                    [.. VideoTimestamps.FrameListArguments(file.Path, output, inputFlags),
+                     .. FrameSizes.HeaderListArguments(media, VideoLibrary.IsAnnexB(file), headerList)], duration)).ConfigureAwait(false);
+            sizes = await FrameSizes.FromHeaderListAsync(_tools.PathOf(Tool.Ffmpeg), file.Path, media, duration,
+                                                         await File.ReadAllLinesAsync(headerList, _ct).ConfigureAwait(false), _ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is ToolFailedException or InvalidDataException)
+        {
+            // Sama kontrola nie może zatrzymać filmu, który dałoby się skonwertować
+            Log(LogKind.Warning, string.Format(Strings.Log_FrameSizesUnknown, ex.Message));
+            return;
+        }
+        finally
+        {
+            DeleteQuietly(headerList);
+        }
+        _variableFrameSize = sizes.Varies;
+        if (!sizes.Varies) return;
+
+        _events.Report(new FrameSizesEvent(file, sizes));
+        Log(LogKind.Warning, Strings.Log_FrameSizesVary);
+        foreach (FrameSizeRange range in sizes.Ranges.Take(MaxListedRanges)) Log(LogKind.Warning, $"    {range.TimeText}   {range.Dimensions}");
+        if (sizes.Ranges.Count > MaxListedRanges) Log(LogKind.Warning, $"    ... ({sizes.Ranges.Count})");
+
+        if (sizes.FindCropProblem(crop) is string problem) throw new InvalidDataException(problem);
+        Log(LogKind.Warning, string.Format(Strings.Log_FrameSizesCrop, crop));
+    }
+
+    /// <summary>Rozmiar obrazu bieżącego filmu zmienia się w trakcie.</summary>
+    private bool _variableFrameSize;
+
+    /// <summary>Tyle fragmentów o różnych rozmiarach trafia do dziennika.</summary>
+    private const int MaxListedRanges = 20;
+
+    /// <summary>
+    /// Błędy dekodera z kodowania: ffmpeg kończy się wtedy powodzeniem, ale w uszkodzonych
+    /// miejscach źródła obraz może mieć zakłócenia - bez wpisu nikt by się o tym nie dowiedział.
+    /// </summary>
+    private void ReportDecoderErrors(string ffmpegLog)
+    {
+        (int count, IReadOnlyList<string> texts) = FfmpegMessages.DecoderErrors(ffmpegLog);
+        if (count == 0) return;
+
+        Log(LogKind.Warning, string.Format(Strings.Log_DecoderErrors, count));
+        foreach (string text in texts.Take(3)) Log(LogKind.Warning, $"    {text}");
+    }
 
     /// <summary>
     /// Sprawdza plan kontenera z bieżącą zawartością pliku i opisuje w dzienniku,
@@ -567,6 +643,7 @@ internal sealed class FileConverter
 
         ContainerInfo source = await ContainerInfo.IdentifyAsync(_tools.PathOf(Tool.MkvMerge), file.Path, _ct)
                                                   .ConfigureAwait(false);
+        source = source with { ReleaseDate = await FileTags.ReadReleaseDateAsync(_tools.PathOf(Tool.Ffmpeg), file.Path, _ct).ConfigureAwait(false) };
         if (plan.FindProblem(source) is string problem)
         {
             throw new InvalidDataException(problem);
@@ -602,6 +679,10 @@ internal sealed class FileConverter
                 ? string.Format(Strings.Log_ContainerTitle, plan.Title)
                 : Strings.Log_ContainerTitleRemoved);
         }
+        if (plan.Year is string year && year != source.Year)
+        {
+            Log(LogKind.Info, year.Length > 0 ? string.Format(Strings.Log_ContainerYear, year) : Strings.Log_ContainerYearRemoved);
+        }
     }
 
     /// <summary>Opis ścieżki w dzienniku, np. "Audio [pol] E-AC-3 "Lektor" (domyślna)".</summary>
@@ -627,7 +708,18 @@ internal sealed class FileConverter
     /// <param name="StartMs">Gdzie ma stać pierwsza klatka (oś czasu wyniku mkvmerge).</param>
     /// <param name="Anchor">Przesunięcie ścieżek źródła w wyniku i dźwięk wzorcowy.</param>
     /// <param name="MuxOptions">Opcje ścieżki wideo dla mkvmerge (--timestamps albo --sync).</param>
-    private sealed record VideoTiming(VideoTimestamps? Source, double StartMs, MuxAnchor Anchor, IReadOnlyList<string> MuxOptions);
+    /// <param name="SourceDelayMs">Przesunięcie ścieżek źródła; ujemne ucina dźwięk sprzed początku filmu.</param>
+    private sealed record VideoTiming(VideoTimestamps? Source, double StartMs, MuxAnchor Anchor, IReadOnlyList<string> MuxOptions,
+                                      long SourceDelayMs = 0)
+    {
+        /// <summary>Opcje ścieżek źródła dla mkvmerge; -1 = wszystkie ścieżki pliku.</summary>
+        public IReadOnlyList<string> SourceMuxOptions => SourceDelayMs == 0 ? [] : MuxArguments.Delay(-1, SourceDelayMs);
+    }
+
+    /// <summary>Pierwsza ścieżka dźwięku ze źródła w kolejności wyniku (bez planu - pierwsza w pliku); null = brak.</summary>
+    private static int? AnchorTrack(ContainerInfo source, ContainerPlan? plan) => plan is null
+        ? source.Tracks.FirstOrDefault(t => t.Kind == TrackKind.Audio)?.Id
+        : plan.KeptTracks.FirstOrDefault(t => t.Kind == TrackKind.Audio && !t.IsExternal)?.Id;
 
     /// <summary>
     /// Czasy klatek obrazu do muxu. Wzorcem są czasy klatek źródła w jego pełnej
@@ -640,8 +732,15 @@ internal sealed class FileConverter
     /// plik znaczników nie jest potrzebny - wystarczy ewentualne przesunięcie startu.
     /// </para>
     /// </summary>
-    private async Task<VideoTiming> PrepareVideoTimingAsync(VideoFile file, IReadOnlyList<string> inputFlags, double duration,
-                                                            ContainerPlan? plan)
+    /// <param name="videoPath">Surowy strumień nowego obrazu (FINAL.hevc albo przycięty obraz źródła).</param>
+    /// <param name="everyPacket">
+    /// Obraz przepisany bez kodowania: zawiera też klatki sprzed początku listy edycji MP4,
+    /// więc zaczyna się od najwcześniejszego pakietu źródła.
+    /// </param>
+    /// <param name="videoTrackId">Numer mkvmerge ścieżki wideo w <paramref name="videoPath"/> (surowy strumień: 0).</param>
+    private async Task<VideoTiming> PrepareVideoTimingAsync(VideoFile file, string videoPath, IReadOnlyList<string> inputFlags,
+                                                            double duration, ContainerPlan? plan, bool everyPacket = false,
+                                                            int videoTrackId = 0)
     {
         string wd = file.Directory;
 
@@ -656,22 +755,32 @@ internal sealed class FileConverter
             await ProduceAsync(sourceList, output => RunFfmpegAsync(ConversionStage.FrameTiming, Strings.Step_ReadSourceFrames,
                 VideoTimestamps.FrameListArguments(file.Path, output, inputFlags), duration, share: (0, 95))).ConfigureAwait(false);
         }
-        VideoTimestamps source = VideoTimestamps.FromFrameCrc(File.ReadLines(sourceList));
+        VideoTimestamps source = VideoTimestamps.FromFrameCrc(File.ReadLines(sourceList), everyPacket);
 
         // ----- Start obrazu: przesunięty tak jak dźwięk źródła, który trafi do wyniku -----
-        // (pierwsza ścieżka dźwięku ze źródła w kolejności wyniku; bez planu - pierwsza w pliku)
         await StepWithoutProgressAsync(Strings.Step_VideoStart, ConversionStage.FrameTiming, at: 95).ConfigureAwait(false);
-        int? audioTrackId = plan is null
-            ? (await ContainerInfo.IdentifyAsync(_tools.PathOf(Tool.MkvMerge), file.Path, _ct).ConfigureAwait(false))
-                  .Tracks.FirstOrDefault(t => t.Kind == TrackKind.Audio)?.Id
-            : plan.KeptTracks.FirstOrDefault(t => t.Kind == TrackKind.Audio && !t.IsExternal)?.Id;
+        int? audioTrackId = AnchorTrack(
+            await ContainerInfo.IdentifyAsync(_tools.PathOf(Tool.MkvMerge), file.Path, _ct).ConfigureAwait(false), plan);
 
         MuxAnchor anchor = await MuxAnchor.MeasureAsync(_tools.PathOf(Tool.MkvMerge), _tools.PathOf(Tool.Ffmpeg), file.Path,
                                                         audioTrackId, source.FirstPacketMs, inputFlags,
-                                                        Path.Combine(wd, WorkFiles.VideoStartProbe), _ct)
+                                                        Path.Combine(wd, WorkFiles.VideoStartProbe),
+                                                        source.HasTrimmedStart ? source.FilmStartMs : null, _ct)
                                           .ConfigureAwait(false);
         double startMs = source.FirstMs + anchor.ShiftMs;
 
+        // Film przycięty bez kodowania: mkvmerge zostawiłby dźwięk sprzed początku filmu. Ścieżki są więc
+        // przesuwane tak, żeby film zaczynał się od zera (za klatkami, których nie da się usunąć) - mkvmerge
+        // odrzuca to, co wypada przed zerem. W każdym innym pliku obraz i dźwięk zostają tam, gdzie stanęły;
+        // przesunięcie jest potrzebne tylko, gdy klatki sprzed początku wypadłyby przed zerem.
+        long sourceDelayMs = source.HasTrimmedStart || startMs < 0 ? (long)Math.Ceiling(-startMs) : 0;
+        startMs += sourceDelayMs;
+
+        if (source.HasTrimmedStart) Log(LogKind.Info, Strings.Log_TrimmedStart);
+        if (source.HiddenFrames > 0)
+        {
+            Log(LogKind.Info, string.Format(Strings.Log_HiddenFrames, source.HiddenFrames));
+        }
         if (anchor.AudioNotMatched) Log(LogKind.Info, Strings.Log_AudioAnchorNotMatched);
         Log(LogKind.Info, anchor.AudioTrackId is int track
             ? string.Format(Strings.Log_VideoStartAudio, startMs, track)
@@ -681,21 +790,23 @@ internal sealed class FileConverter
         {
             // Dwie klatki źródła w tym samym czasie - nie ma czego przenieść ani z czym porównać
             Log(LogKind.Warning, Strings.Log_SourceTimestampsDuplicated);
-            return new VideoTiming(null, startMs, anchor, SyncOptions(startMs));
+            return new VideoTiming(null, startMs, anchor, SyncOptions(startMs), sourceDelayMs);
         }
 
-        // ----- Stałe tempo z nagłówka FINAL.hevc czy czasy klatek źródła -----
-        ContainerInfo final = await ContainerInfo.IdentifyAsync(_tools.PathOf(Tool.MkvMerge), Path.Combine(wd, WorkFiles.FinalHevc), _ct)
+        // ----- Stałe tempo z nagłówka strumienia czy czasy klatek źródła -----
+        ContainerInfo final = await ContainerInfo.IdentifyAsync(_tools.PathOf(Tool.MkvMerge), videoPath, _ct)
                                                  .ConfigureAwait(false);
         long? frameNs = final.Tracks.FirstOrDefault(t => t.Kind == TrackKind.Video)?.DefaultDurationNs;
 
         if (frameNs is long ns && ns > 0)
         {
+            // Dla surowego H.264 mkvmerge podaje czas półobrazu, choć przy muxie liczy poprawnie całe klatki
+            if (Path.GetExtension(videoPath) == Path.GetExtension(WorkFiles.CroppedH264)) ns *= 2;
             double frameMs = ns / 1e6;
             if (source.MatchesConstantRate(frameMs))
             {
                 Log(LogKind.Info, string.Format(Strings.Log_TimestampsConstant, 1e9 / ns, source.UnitMs));
-                return new VideoTiming(source, startMs, anchor, SyncOptions(startMs));
+                return new VideoTiming(source, startMs, anchor, SyncOptions(startMs), sourceDelayMs);
             }
             Log(LogKind.Info, string.Format(Strings.Log_TimestampsVariable,
                 source.AverageFrameRate, 1e9 / ns, source.MaxDeviationFromConstantRate(frameMs) / 1000));
@@ -707,13 +818,13 @@ internal sealed class FileConverter
 
         string timestampsPath = Path.Combine(wd, WorkFiles.VideoTimestamps);
         source.SaveV2(timestampsPath, startMs);
-        return new VideoTiming(source, startMs, anchor, ["--timestamps", $"0:{timestampsPath}"]);
+        return new VideoTiming(source, startMs, anchor, ["--timestamps", $"{videoTrackId}:{timestampsPath}"], sourceDelayMs);
 
         // Przesunięcie startu przy stałym tempie; mkvmerge zapisuje czas co do 1 ms
-        static IReadOnlyList<string> SyncOptions(double startMs)
+        IReadOnlyList<string> SyncOptions(double startMs)
         {
             long ms = (long)Math.Round(startMs, MidpointRounding.ToEven);
-            return ms == 0 ? [] : ["--sync", $"0:{ms.ToString(CultureInfo.InvariantCulture)}"];
+            return ms == 0 ? [] : MuxArguments.Delay(videoTrackId, ms);
         }
     }
 
@@ -727,7 +838,9 @@ internal sealed class FileConverter
     /// </summary>
     /// <exception cref="InvalidDataException">Inna liczba klatek, klatka albo dźwięk w innym czasie niż wyznaczony.</exception>
     /// <param name="outputPath">Plik wynikowy (jeszcze pod nazwą tymczasową).</param>
-    private async Task CheckSynchronizationAsync(VideoFile file, string outputPath, VideoTiming timing, double duration)
+    /// <param name="allowLongerResult">Wynik może mieć dodatkowe klatki za końcem filmu.</param>
+    private async Task CheckSynchronizationAsync(VideoFile file, string outputPath, VideoTiming timing, double duration,
+                                                 bool allowLongerResult = false)
     {
         if (timing.Source is not VideoTimestamps source)
         {
@@ -742,12 +855,13 @@ internal sealed class FileConverter
         DeleteQuietly(listPath);
 
         FrameTimingComparison check = VideoTimestamps.Compare(source, timing.StartMs, result);
-        if (!check.FrameCountMatches)
+        bool countIsRight = check.FrameCountMatches || (allowLongerResult && result.FrameCount > source.FrameCount);
+        if (!countIsRight)
         {
             throw new InvalidDataException(string.Format(Strings.Error_SyncFrameCount,
                 result.FrameCount, Frames(result.FrameCount), source.FrameCount));
         }
-        if (!check.IsInSync)
+        if (Math.Abs(check.MaxDeviationMs) > check.AllowedDeviationMs)
         {
             TimeSpan at = TimeSpan.FromMilliseconds(source.Milliseconds[check.WorstFrame]);
             throw new InvalidDataException(string.Format(Strings.Error_SyncDeviation,
@@ -758,26 +872,32 @@ internal sealed class FileConverter
                                       Math.Abs(check.MaxDeviationMs), check.AllowedDeviationMs));
 
         // ----- Dźwięk wzorcowy: w wyniku tam, gdzie w próbnym muxie, względem którego stoi obraz -----
-        if (timing.Anchor.AudioTrackId is int track)
+        await StepWithoutProgressAsync(Strings.Step_SyncAudio, ConversionStage.SyncCheck, at: 95).ConfigureAwait(false);
+        double allowed = result.UnitMs + 1e-6;   // obie wartości z MKV - ta sama dokładność
+        await CheckAudioAnchorAsync(timing.Anchor, outputPath, timing.SourceDelayMs, allowed).ConfigureAwait(false);
+    }
+
+    /// <summary>1 klatka / 2 klatki / 5 klatek</summary>
+    private static string Frames(int n) => Plurals.Choose(n, Strings.Plural_Frame_One, Strings.Plural_Frame_Few, Strings.Plural_Frame_Many);
+
+    /// <summary>
+    /// Dźwięk wzorcowy w wyniku musi stać tam, gdzie w próbnym muxie (plus celowe opóźnienie
+    /// <paramref name="delayMs"/>). Bez dźwięku ze źródła nie ma czego sprawdzać.
+    /// </summary>
+    /// <exception cref="InvalidDataException">Dźwięku nie ma albo stoi w innym miejscu.</exception>
+    private async Task CheckAudioAnchorAsync(MuxAnchor anchor, string outputPath, long delayMs, double allowedMs)
+    {
+        if (anchor.AudioTrackId is not int track) return;
+
+        double? measured = await anchor.MeasureOutputDifferenceAsync(_tools.PathOf(Tool.Ffmpeg), outputPath, _ct).ConfigureAwait(false);
+        if (measured is null) throw new InvalidDataException(string.Format(Strings.Error_SyncAudioMissing, track));
+
+        double difference = measured.Value - delayMs;
+        if (Math.Abs(difference) > allowedMs)
         {
-            await StepWithoutProgressAsync(Strings.Step_SyncAudio, ConversionStage.SyncCheck, at: 95).ConfigureAwait(false);
-            double? measured = await timing.Anchor.MeasureOutputDifferenceAsync(_tools.PathOf(Tool.Ffmpeg), outputPath, _ct)
-                                                  .ConfigureAwait(false);
-            if (measured is not double difference)
-            {
-                throw new InvalidDataException(string.Format(Strings.Error_SyncAudioMissing, track));
-            }
-
-            double allowed = result.UnitMs + 1e-6;   // obie wartości z MKV - ta sama dokładność
-            if (Math.Abs(difference) > allowed)
-            {
-                throw new InvalidDataException(string.Format(Strings.Error_SyncAudio, track, difference, allowed));
-            }
-            Log(LogKind.Ok, string.Format(Strings.Log_SyncCheckAudioOk, track, Math.Abs(difference)));
+            throw new InvalidDataException(string.Format(Strings.Error_SyncAudio, track, difference, allowedMs));
         }
-
-        // 1 klatka / 2 klatki / 5 klatek
-        static string Frames(int n) => Plurals.Choose(n, Strings.Plural_Frame_One, Strings.Plural_Frame_Few, Strings.Plural_Frame_Many);
+        Log(LogKind.Ok, string.Format(Strings.Log_SyncCheckAudioOk, track, Math.Abs(difference)));
     }
 
     private static void ValidateTranscoded(string path)
@@ -825,12 +945,13 @@ internal sealed class FileConverter
     {
         string[] partial = _step switch
         {
-            1 => [WorkFiles.OriginalHevc],
+            1 => [WorkFiles.OriginalHevc, WorkFiles.CroppedHevc, WorkFiles.CroppedH264],
             2 => [WorkFiles.DoviRpu],
             3 => [WorkFiles.Hdr10PlusJson],
             4 => [WorkFiles.TranscodedMkv, WorkFiles.X265Stats, WorkFiles.X265StatsCutree],
             5 => [WorkFiles.TranscodedHevc],
-            6 => [WorkFiles.DoviHevc],
+            6 => [WorkFiles.DoviHevc, WorkFiles.CroppedHevc, WorkFiles.CroppedDoviHevc,
+                  WorkFiles.DoviArea, WorkFiles.DoviAreaEdit, WorkFiles.DoviRpuAdjusted],
             7 => [WorkFiles.DoviHdr10PlusHevc, WorkFiles.Hdr10PlusHevc],
             8 => [WorkFiles.FinalHevc],
             _ => [],
@@ -840,6 +961,7 @@ internal sealed class FileConverter
             DeleteQuietly(Path.Combine(file.Directory, name));
             DeleteQuietly(WorkFiles.Partial(Path.Combine(file.Directory, name)));
         }
+        if (_step == 0) DeleteQuietly(WorkFiles.Partial(Path.Combine(file.Directory, WorkFiles.SourceFrames)));
         if (_step == 9)
         {
             DeleteQuietly(file.FinalOutputPath);
@@ -896,8 +1018,9 @@ internal sealed class FileConverter
         BeginOperation(share ?? (0, 100), encoding);
         Step(label, stage);
         Log(LogKind.Step, label);
-        await FfmpegRunner.RunAsync(_tools.PathOf(Tool.Ffmpeg), args, duration, _processProgress, _ct, workingDirectory)
-                          .ConfigureAwait(false);
+        string log = await FfmpegRunner.RunAsync(_tools.PathOf(Tool.Ffmpeg), args, duration, _processProgress, _ct, workingDirectory)
+                                       .ConfigureAwait(false);
+        if (encoding) ReportDecoderErrors(log);
     }
 
     /// <param name="expectedReadBytes">Postęp z liczby przeczytanych bajtów (<see cref="ExternalToolRunner.RunAsync"/>).</param>

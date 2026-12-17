@@ -66,7 +66,12 @@ public partial class MainWindow
         BtnStart.IsEnabled = false;   // na czas sprawdzeń - drugie kliknięcie nie uruchomi kolejki dwa razy
         try
         {
-            ready = await PrepareQueueAsync(root);
+            ready = await ConfirmStopSizeTestAsync();
+            if (ready)
+            {
+                await StopFrameScanAsync();
+                ready = await PrepareQueueAsync(root);
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException)
         {
@@ -79,7 +84,11 @@ public partial class MainWindow
             TxtStatus.Text = Strings.Status_Ready;
         }
 
-        if (ready && !_closing) await RunQueueAsync(root);
+        if (ready && !_closing)
+        {
+            await StopSizeTestAsync();   // test uruchomiony w trakcie sprawdzeń
+            await RunQueueAsync(root);
+        }
     }
 
     /// <summary>
@@ -128,7 +137,7 @@ public partial class MainWindow
     {
         try
         {
-            return SettingsFile.Load(file.SettingsPath).UseGpu;
+            return SettingsFile.Load(file.SettingsPath).EncodesOnGpu;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException)
         {
@@ -227,6 +236,11 @@ public partial class MainWindow
             case StagesEvent stages:
                 SetPlannedStages(stages.Stages);
                 _stageDetails = stages.Details;
+                break;
+
+            case FrameSizesEvent found:
+                if (_files.FirstOrDefault(f => f.File == found.File) is FileItem varying) varying.FrameSizes = found.Sizes;
+                UpdateFrameSizesUi();
                 break;
 
             case StepEvent step:
@@ -794,6 +808,8 @@ public partial class MainWindow
         BtnPause.IsEnabled = running;
         BtnStop.IsEnabled = running;
         if (!running) BtnPause.Content = Strings.Convert_Pause;
+        UpdateSizeTestUi();        // w trakcie konwersji test jest niedostępny
+        UpdateFinishedActions();   // tak samo przenoszenie ukończonych plików
     }
 
     // ---------------------------------------------------------------------

@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Konwerteroinator.Core;
 using Konwerteroinator.Core.Container;
+using Konwerteroinator.Core.Media;
 using Konwerteroinator.Core.Settings;
 using Konwerteroinator.Core.Tools;
 using Konwerteroinator.Localization;
@@ -29,7 +30,7 @@ public partial class MainWindow
     /// <summary>Edytor pokazany w panelu - edytor wybranego pliku; null = brak danych.</summary>
     private ContainerEditor? _shownEditor;
 
-    /// <summary>Tytuł wpisywany przez kod (zmiana pliku) - wtedy TextChanged nie zmienia edytora.</summary>
+    /// <summary>Tytuł i rok wpisywane przez kod (zmiana pliku albo trybu) - wtedy TextChanged nie zmienia edytora.</summary>
     private bool _settingContainerTitle;
 
     /// <summary>Zapisany plan pokazanego pliku nie pasuje do pliku (opis problemu); null = pasuje albo brak planu.</summary>
@@ -151,6 +152,9 @@ public partial class MainWindow
         if (_closing) return;
         UpdateContainerStatus();
         UpdateAnalysisButtons();
+        UpdateSelectedSizes();
+        if (_sizeTest?.IsMeasuring == true) UpdateSizeTestUi();   // test czeka na rozmiar wideo w źródle
+        if (PanelFinished.Visibility == Visibility.Visible) UpdateFinished();   // postęp pomiaru źródeł
     }
 
     /// <summary>Zapisane ustawienia pliku (w kolejce) - jak przy wyborze pliku; null = brak albo nieczytelne.</summary>
@@ -179,7 +183,12 @@ public partial class MainWindow
 
         try
         {
-            item.Container = await ContainerInfo.IdentifyAsync(_tools.PathOf(Tool.MkvMerge), item.File.Path, ct);
+            ContainerInfo info = await ContainerInfo.IdentifyAsync(_tools.PathOf(Tool.MkvMerge), item.File.Path, ct);
+            if (_tools.IsAvailable(Tool.Ffmpeg))
+            {
+                info = info with { ReleaseDate = await FileTags.ReadReleaseDateAsync(_tools.PathOf(Tool.Ffmpeg), item.File.Path, ct) };
+            }
+            item.Container = info;
         }
         catch (Exception ex) when (ex is ToolFailedException or InvalidDataException or IOException or JsonException)
         {
@@ -352,10 +361,7 @@ public partial class MainWindow
         if (editor is not null) editor.Changed += ContainerEditor_Changed;
 
         LstContainer.ItemsSource = editor?.Rows;
-        _settingContainerTitle = true;
-        TxtContainerTitle.Text = editor?.Title ?? "";
-        _settingContainerTitle = false;
-
+        LstContainerSources.ItemsSource = editor?.Sources;
         UpdateContainerModeUi();
         UpdateContainerSummary();
         if (editor is not null) Anim.FadeSlideIn(LstContainer, fromY: 8, ms: 260);
@@ -379,13 +385,24 @@ public partial class MainWindow
         bool hasEditor = _shownEditor is not null;
         bool editing = _shownEditor?.IsEnabled == true;
 
+        // Bez edycji pola pokazują to, co odczytano z pliku - właśnie to trafi do wyniku
+        _settingContainerTitle = true;
+        TxtContainerTitle.Text = (editing ? _shownEditor?.Title : _shownEditor?.Source.Title) ?? "";
+        TxtContainerYear.Text = (editing ? _shownEditor?.Year : _shownEditor?.Source.Year) ?? "";
+        _settingContainerTitle = false;
+        TxtContainerTitleHint.Text = editing ? Strings.Container_TitleHintEdit : Strings.Container_NotInFile;
+        TxtContainerYearHint.Text = editing ? Strings.Container_YearHintEdit : Strings.Container_NotInFile;
+        TxtContainerTitle.IsReadOnly = TxtContainerYear.IsReadOnly = !editing;   // nie "wyłączone" - wyszarzony tekst słabo widać
+        TxtContainerTitle.IsEnabled = TxtContainerYear.IsEnabled = hasEditor;
+        UpdateContainerTitleHints();
+
         BtnContainerKeep.Background = editing ? ModeInactiveBack : ModeActiveBack;
         BtnContainerKeep.BorderBrush = editing ? ModeInactiveBorder : ModeActiveBorder;
         BtnContainerEdit.Background = editing ? ModeActiveBack : ModeInactiveBack;
         BtnContainerEdit.BorderBrush = editing ? ModeActiveBorder : ModeInactiveBorder;
 
         BtnContainerKeep.IsEnabled = BtnContainerEdit.IsEnabled = hasEditor;
-        BtnContainerAdd.IsEnabled = BtnContainerReset.IsEnabled = TxtContainerTitle.IsEnabled = editing;
+        BtnContainerAdd.IsEnabled = BtnContainerReset.IsEnabled = editing;
         UpdateAnalysisButtons();
     }
 
@@ -412,41 +429,56 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Kafelki rozmiarów. Wynik: w trybie ROZMIAR wideo szacowane z budżetu
-    /// (GB/h x długość), w trybie JAKOŚĆ rozmiar wideo zależy od materiału,
-    /// więc kafelek pokazuje tylko to, co dojdzie do wideo.
+    /// Ile danych ubędzie i przybędzie względem filmu (nad listą ścieżek) oraz wszystko, co zależy
+    /// od zawartości kontenera i rozmiarów jego ścieżek.
     /// </summary>
     private void UpdateContainerSummary()
     {
-        if (_shownEditor is not ContainerEditor editor)
+        UpdateSelectedSizes();
+        UpdateCopyInfo();
+        UpdateContainerVideo();
+        UpdateSizeTestEstimates();   // rozmiar wideo w źródle mógł się właśnie zmierzyć
+
+        ContainerSummary? sizes = _shownEditor?.Summarize();
+        TxtSumRemoved.Text = DisplayFormat.Size(sizes?.RemovedBytes);
+        TxtSumAdded.Text = DisplayFormat.Size(sizes?.AddedBytes);
+    }
+
+    /// <summary>
+    /// Wiersz wideo filmu: czy obraz będzie kodowany, czy przepisany, i co z niego
+    /// powstanie - rozmiar po przycięciu i skalowaniu oraz enkoder.
+    /// </summary>
+    private void UpdateContainerVideo()
+    {
+        if (_shownEditor is not ContainerEditor editor) return;
+        MediaAnalysis? media = SelectedItem?.Analysis;
+
+        if (_mode is null)
         {
-            TxtSumSource.Text = TxtSumVideo.Text = TxtSumKept.Text = TxtSumRemoved.Text =
-                TxtSumAdded.Text = TxtSumResult.Text = DisplayFormat.Unknown;
+            editor.SetVideoOutcome(ContainerOutcome.Undecided, "");
+            return;
+        }
+        if (_mode == ConversionMode.Copy)
+        {
+            StreamCrop? crop = media is { Width: > 0 } && CropSize.TryParse(TxtCrop.Text, out CropSize wanted)
+                ? StreamCrop.For(media, wanted)
+                : null;
+            string result = "";
+            if (crop is { IsEmpty: false })
+            {
+                CropSize size = crop.ApplyTo(media!);
+                result = string.Format(Strings.Container_VideoNewCrop, $"{size.Width}x{size.Height}");
+            }
+            editor.SetVideoOutcome(ContainerOutcome.Copied, result);
             return;
         }
 
-        ContainerSummary s = editor.Summarize();
-        TxtSumSource.Text = DisplayFormat.Size(s.SourceBytes);
-        TxtSumVideo.Text = DisplayFormat.Size(s.SourceVideoBytes);
-        TxtSumKept.Text = DisplayFormat.Size(s.KeptBytes);
-        TxtSumRemoved.Text = DisplayFormat.Size(s.RemovedBytes);
-        TxtSumAdded.Text = DisplayFormat.Size(s.AddedBytes);
-
-        long? besideVideo = s.KeptBytes + s.AddedBytes;   // null, gdy któryś nieznany
-        double duration = SelectedItem?.Analysis?.DurationSeconds ?? editor.Source.DurationSeconds ?? 0;
-        if (_mode == ConversionMode.Size && duration > 0 && besideVideo is long other)
-        {
-            const double GiB = 1073741824;
-            double budget = InvariantNumber.ParseOrDefault(TxtSizeLimit.Text, Defaults.SizeLimitGiBPerHour);
-            long video = (long)(budget * GiB * duration / 3600);
-            TxtSumResult.Text = "~" + DisplayFormat.Size(video + other);
-        }
-        else
-        {
-            TxtSumResult.Text = besideVideo is long o
-                ? string.Format(Strings.Container_ResultVideoPlus, DisplayFormat.Size(o))
-                : DisplayFormat.Unknown;
-        }
+        bool gpu = ChkGpu.IsChecked == true;
+        CropSize? frame = CropSize.TryParse(TxtCrop.Text, out CropSize c) ? c : null;
+        BudgetEstimate output = BudgetEstimate.Calculate(Defaults.SizeLimitGiBPerHour, media?.Width ?? 0, media?.Height ?? 0, frame,
+                                                         CmbResolution.SelectedIndex, 0, 0);
+        string dimensions = output.OutputWidth > 0 ? $" {output.OutputWidth}x{output.OutputHeight}" : "";
+        editor.SetVideoOutcome(ContainerOutcome.Encoded, $"HEVC{dimensions} ({(gpu ? "NVENC" : "x265")})");
     }
 
     // ---------------------------------------------------------------------
@@ -466,6 +498,25 @@ public partial class MainWindow
     private void TxtContainerTitle_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {
         if (!_settingContainerTitle && _shownEditor is not null) _shownEditor.Title = TxtContainerTitle.Text;
+        UpdateContainerTitleHints();
+    }
+
+    private void TxtContainerYear_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        if (!_settingContainerTitle && _shownEditor is not null) _shownEditor.Year = TxtContainerYear.Text;
+        UpdateContainerTitleHints();
+    }
+
+    /// <summary>W polu roku dają się wpisać tylko cyfry.</summary>
+    private void TxtContainerYear_PreviewTextInput(object sender, System.Windows.Input.TextCompositionEventArgs e) =>
+        e.Handled = !e.Text.All(char.IsAsciiDigit);
+
+    /// <summary>Szary napis w pustym polu: czego nie ma w pliku albo co oznacza puste pole.</summary>
+    private void UpdateContainerTitleHints()
+    {
+        bool hasEditor = _shownEditor is not null;
+        TxtContainerTitleHint.Visibility = hasEditor && TxtContainerTitle.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        TxtContainerYearHint.Visibility = hasEditor && TxtContainerYear.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Dodanie ścieżek audio i napisów z innych plików (np. lektor .ac3, napisy .srt).</summary>
@@ -494,8 +545,9 @@ public partial class MainWindow
                     ContainerInfo info = await ContainerInfo.IdentifyAsync(_tools.PathOf(Tool.MkvMerge), path);
                     info = await MeasureExternalAsync(path, info);
                     int added = editor.AddExternal(path, info);
-                    messages.Add(added > 0 ? string.Format(Strings.Container_Added, added, name)
-                                           : string.Format(Strings.Container_AddedNothing, name));
+                    messages.Add(string.Format(added > 0 ? Strings.Container_Added
+                                               : info.AudioAndSubtitles.Any() ? Strings.Container_AlreadyAdded
+                                               : Strings.Container_AddedNothing, name, added));
                 }
                 catch (Exception ex) when (ex is ToolFailedException or InvalidDataException or IOException or JsonException)
                 {
@@ -559,6 +611,12 @@ public partial class MainWindow
 
     private void BtnRowRemove_Click(object sender, RoutedEventArgs e) => WithRow(sender, row => _shownEditor?.Remove(row));
 
+    /// <summary>✕ na liście plików źródłowych: znika dodany plik ze wszystkimi swoimi ścieżkami.</summary>
+    private void BtnSourceRemove_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ContainerSource source }) _shownEditor?.RemoveSource(source);
+    }
+
     private static void WithRow(object sender, Action<ContainerRow> action)
     {
         if (sender is FrameworkElement { DataContext: ContainerRow row }) action(row);
@@ -593,9 +651,10 @@ public partial class MainWindow
     /// samym układzie ścieżek (np. odcinki serialu); null = inny układ albo
     /// kontener, którego nie da się odczytać (opis w target.ContainerError).
     /// </summary>
-    private async Task<ContainerPlan?> AdaptContainerPlanAsync(ContainerPlan plan, ContainerInfo planSource, FileItem target)
+    private async Task<ContainerPlan?> AdaptContainerPlanAsync(ContainerPlan plan, ContainerInfo planSource, FileItem target,
+                                                              bool includeTitle, bool includeYear)
     {
         if (target.Container is null && target.ContainerError is null) await IdentifyAsync(target, CancellationToken.None);
-        return target.Container is ContainerInfo info ? plan.AdaptTo(planSource, info) : null;
+        return target.Container is ContainerInfo info ? plan.AdaptTo(planSource, info, includeTitle, includeYear) : null;
     }
 }

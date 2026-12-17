@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using Konwerteroinator.Core;
 using Konwerteroinator.Core.Conversion;
 using Konwerteroinator.Core.Media;
 using Konwerteroinator.Core.Settings;
@@ -80,11 +81,14 @@ public partial class MainWindow
                 _files.Add(item);
             }
             _sizeQueue.RemoveMissing(_files);   // pliki spoza listy (inny folder, usunięte) nie są już mierzone
+            CancelSizeTestOfMissing();
 
             _scannedRoot = root;
             UserPreferences.SaveLastFolder(root);
             UpdateQueueSummary();
             AnimateListItems();
+            TxtFinishedInfo.Text = "";   // wynik przenoszenia dotyczył poprzedniego stanu folderu
+            await RefreshFinishedAsync();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -172,6 +176,9 @@ public partial class MainWindow
         // przerwana analiza nie uzna się za bieżącą i nie schowa wczytywania nowego pliku
         _previewCts?.Cancel();
         _previewCts = null;
+        _scanCts?.Cancel();
+        _sizeFrames = null;
+        _requestedPreview = null;
         Anim.StopPulse(TxtPreviewStatus);
         _containerCts?.Cancel();   // to samo dla odczytu kontenera (pomiar rozmiarów trwa dalej w kolejce)
         _containerCts = null;
@@ -243,6 +250,10 @@ public partial class MainWindow
         }
         LoadPreview.Show(item.Analysis is null && !item.AnalysisFailed ? Strings.Loading_Analyzing : Strings.Loading_Frame);
         TxtPreviewStatus.Text = "";   // to samo mówi nakładka; stan poprzedniego pliku już nie pasuje
+        UpdateFrameSizesUi();
+
+        UpdateSelectedSizes();
+        UpdateSizeTestUi();   // próby nowego pliku zamiast poprzedniego
 
         TxtContainerFile.Text = item.Name;
         TxtContainerFileInfo.Text = "";
@@ -273,8 +284,31 @@ public partial class MainWindow
         SelSpinner.Visibility = Visibility.Collapsed;
         TxtPreviewStatus.Text = Strings.Crop_StatusHint;
         UpdateCropInfo();
+        UpdateFrameSizesUi();
         UpdateBudgetInfo();
         ShowContainerNoSelection();
+        UpdateSelectedSizes();
+        UpdateSizeTestUi();
+    }
+
+    /// <summary>
+    /// Rozmiar wybranego pliku i samego wideo w pierwszym kafelku USTAWIEŃ -
+    /// punkt odniesienia dla testu rozmiaru. Rozmiar wideo bywa znany dopiero
+    /// po pomiarze w tle; do tego czasu w jego miejscu jest postęp.
+    /// </summary>
+    private void UpdateSelectedSizes()
+    {
+        FileItem? item = SelectedItem;
+        PnlSelSizes.Visibility = item is null ? Visibility.Collapsed : Visibility.Visible;
+        if (item is null) return;
+
+        var file = new FileInfo(item.File.Path);
+        TxtSelFileSize.Text = DisplayFormat.Size(file.Exists ? file.Length : null);
+
+        long? video = item.Container?.VideoBytes;
+        TxtSelVideoSize.Text = video is null && _sizeQueue.Contains(item)
+            ? string.Format(Strings.Settings_MeasuringVideo, _sizeQueue.PercentOf(item))
+            : DisplayFormat.Size(video);
     }
 
     /// <summary>MediaInfo dla pliku - wynik zostaje zapamiętany w pozycji listy.</summary>
@@ -364,14 +398,11 @@ public partial class MainWindow
         UpdateCropInfo();
         UpdateModeUi();
 
-        // Analiza kadru w tle. Dla pliku z zapisanymi ustawieniami crop z
-        // settings.txt jest wiążący, a dla już analizowanego - ostatni
-        // ustalony; wtedy pobieramy tylko klatkę. Wykrywanie letterboxa
-        // uruchamia się dla plików, których kadr nie jest jeszcze znany.
-        bool hasSettings = saved is not null;
-        bool cropKnown = (hasSettings || item.CropDetected) && CropSize.TryParse(TxtCrop.Text, out _);
-        StartPreviewAnalysis(item, detectCrop: !cropKnown,
-                             cropNote: hasSettings ? Strings.Crop_NoteSettings : Strings.Crop_NoteRemembered);
+        // Kadr jest analizowany dopiero po wejściu w zakładkę KADR - bez tego zostaje pełna klatka
+        UpdateFrameSizesUi();
+        _requestedPreview = item;
+        LoadPreview.Hide();
+        StartRequestedPreview();
 
         // Zawartość kontenera w tle; zapisany plan (albo jego brak) jest wiążący jak crop
         StartContainerAnalysis(item, saved);
@@ -404,6 +435,7 @@ public partial class MainWindow
         target.Status = _pauseActive ? FileItemStatus.Paused : FileItemStatus.Converting;
         _convertingItem = target;
         UpdateQueueSummary();   // poprzedni plik mógł właśnie przejść do ukończonych
+        _ = RefreshFinishedAsync();
 
         if (LstFiles.SelectedItem != target) LstFiles.SelectedItem = target;
         LstFiles.ScrollIntoView(target);

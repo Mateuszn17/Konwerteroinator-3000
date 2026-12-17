@@ -74,9 +74,9 @@
     <Style x:Key="StageChip" TargetType="Border">
         <Setter Property="BorderBrush" Value="#2A2A2A"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="10"/>
-        <Setter Property="Padding" Value="10,3"/>
-        <Setter Property="Margin" Value="0,0,8,6"/>
+        <Setter Property="CornerRadius" Value="13"/>
+        <Setter Property="Padding" Value="13,5"/>
+        <Setter Property="Margin" Value="0,0,8,8"/>
     </Style>
 
     <!-- Przycisk przełącznika z dwóch pozycji (ANIMACJA / DZIENNIK); stan aktywny ustawia kod -->
@@ -108,7 +108,7 @@
 
     <Style x:Key="StageText" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Consolas"/>
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="Foreground" Value="#8A8A8A"/>
     </Style>
 
@@ -118,6 +118,24 @@
         <Setter Property="Background" Value="#0A0A0A"/>
         <Setter Property="CornerRadius" Value="3"/>
         <Setter Property="Margin" Value="0,4,14,0"/>
+    </Style>
+
+    <!-- Kafelek z wartością wewnątrz karty -->
+    <Style x:Key="Tile" TargetType="Border">
+        <Setter Property="Background" Value="#000000"/>
+        <Setter Property="BorderBrush" Value="#2A2A2A"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="14,12"/>
+    </Style>
+
+    <!-- Ramka ostrzeżenia -->
+    <Style x:Key="WarnBox" TargetType="Border">
+        <Setter Property="Background" Value="#1C0F10"/>
+        <Setter Property="BorderBrush" Value="#7F2A2C"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="12,9"/>
     </Style>
 
     <!-- Karta wyboru trybu - stan aktywny/nieaktywny ustawia kod
@@ -137,8 +155,9 @@
                         <ContentPresenter/>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <!-- Ramka, nie przezroczystość - pod kartami trybów prześwitywałyby kropki tła -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.82"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#F87171"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.4"/>
@@ -388,16 +407,16 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Bd" Background="#0E0E0E" BorderBrush="#1E1E1E"
+                    <!-- Tło zawsze czarne (kontrast); kursor i zaznaczenie pokazuje sama ramka -->
+                    <Border x:Name="Bd" Background="#000000" BorderBrush="#2A2A2A"
                             BorderThickness="1" CornerRadius="8" Margin="0,3" Padding="10,8">
                         <ContentPresenter/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#161616"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#555555"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#1C0F10"/>
                             <Setter TargetName="Bd" Property="BorderBrush" Value="#EF4444"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -408,6 +427,13 @@
 
     <!-- Wiersz listy w zakładce KONTENER: bez zaznaczania (kontrolki w wierszu
          same przyjmują kliknięcia), tylko podświetlenie pod kursorem -->
+    <!-- Nagłówek kolumny tabeli -->
+    <Style x:Key="TxtColumn" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="#7A7A7A"/>
+        <Setter Property="FontFamily" Value="Consolas"/>
+        <Setter Property="FontSize" Value="10"/>
+    </Style>
+
     <Style x:Key="ContainerRowItem" TargetType="ListBoxItem">
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="Foreground" Value="{StaticResource BrText}"/>
@@ -415,14 +441,17 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Bd" Background="#0A0A0A" BorderBrush="#1E1E1E"
-                            BorderThickness="1" CornerRadius="8" Margin="0,2" Padding="10,6">
-                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                    <!-- Pasek z lewej, tło i ramka w kolorze pliku, z którego pochodzi element (ContainerSource) -->
+                    <Border x:Name="Bd" Background="{Binding Source.RowBack}" BorderBrush="{Binding Source.RowLine}"
+                            BorderThickness="1" CornerRadius="8" Margin="0,2">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="6" CornerRadius="7,0,0,7" Background="{Binding Source.Color}"/>
+                            <ContentPresenter Margin="12,6,10,6" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#121212"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="#2A2A2A"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{Binding Source.Color}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

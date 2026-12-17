@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Media;
 using Konwerteroinator.Core.Container;
@@ -56,6 +57,9 @@ public sealed class FileItem(VideoFile file, FileItemStatus status) : INotifyPro
     /// </summary>
     public bool CropDetected { get; set; }
 
+    /// <summary>Rozmiary obrazu w filmie (z próbek, z całego filmu albo z konwersji); null = jeszcze niesprawdzone.</summary>
+    public FrameSizes? FrameSizes { get; set; }
+
     /// <summary>Zawartość kontenera (mkvmerge -J); null, dopóki nie została odczytana.</summary>
     public ContainerInfo? Container { get; set; }
 
@@ -81,6 +85,12 @@ public sealed class FileItem(VideoFile file, FileItemStatus status) : INotifyPro
     /// <summary>Opis błędu pomiaru rozmiarów - pomiar nie rusza sam ponownie; null = brak błędu.</summary>
     public string? ContainerMeasureError { get; set; }
 
+    /// <summary>Próby testu rozmiaru tego pliku z bieżącej sesji - zostają do zamknięcia programu.</summary>
+    public ObservableCollection<SizeTestEntry> SizeTests { get; } = [];
+
+    /// <summary>Numer ostatniej próby - numery nie wracają po usunięciu próby z listy.</summary>
+    public int SizeTestCounter { get; set; }
+
     public FileItemStatus Status
     {
         get => _status;
@@ -99,7 +109,7 @@ public sealed class FileItem(VideoFile file, FileItemStatus status) : INotifyPro
     {
         FileItemStatus.New => Strings.FileStatus_New,
         FileItemStatus.Ready => Strings.FileStatus_Ready,
-        FileItemStatus.Done => Strings.FileStatus_Done,
+        FileItemStatus.Done => VideoLibrary.WasMovedOut(File) ? Strings.FileStatus_MovedOut : Strings.FileStatus_Done,
         FileItemStatus.Converting => Strings.FileStatus_Converting,
         _ => Strings.FileStatus_Paused,
     };
@@ -117,7 +127,11 @@ public sealed class FileItem(VideoFile file, FileItemStatus status) : INotifyPro
     public bool IsPulsing => Status == FileItemStatus.Converting;
 
     /// <summary>Ustawia stan odczytany z dysku (nowy / gotowy / ukończony).</summary>
-    public void RefreshStatusFromDisk() => Status = StatusOnDisk(File);
+    public void RefreshStatusFromDisk()
+    {
+        Status = StatusOnDisk(File);
+        OnPropertyChanged(nameof(StatusText));   // ukończony plik mógł zostać przeniesiony - opis jest inny, stan ten sam
+    }
 
     public static FileItemStatus StatusOnDisk(VideoFile file) => VideoLibrary.GetStatus(file) switch
     {

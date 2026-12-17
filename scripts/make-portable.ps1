@@ -8,14 +8,14 @@
       Wydania\Konwerteroinator 3000\
           Konwerteroinator 3000.exe   program startowy (src\Konwerteroinator.Launcher, .NET Framework 4.8)
           Application data\           program: .NET 10 self-contained (win-x64, bez instalowania .NET),
-                                      tools\ (ffmpeg, mkvmerge, MediaInfo, dovi_tool, hdr10plus_tool),
+                                      tools\ (ffmpeg, mkvmerge, mkvpropedit, MediaInfo, dovi_tool, hdr10plus_tool),
                                       pl\ (polskie teksty), portable.txt (znacznik trybu portable)
 
     Filmy do konwersji wrzuca się do folderu "Konwerteroinator 3000" - program po uruchomieniu
     pracuje w folderze, z którego go uruchomiono (Ui\PortableMode.cs).
 
-    Folder "Application data" jest budowany od zera; pozostałe pliki folderu głównego (np. filmy)
-    zostają. Przy pierwszym budowaniu dotnet pobiera z nuget.org pakiety środowiska .NET dla win-x64.
+    Folder "Application data" jest budowany od zera (zostają w nim ustawienia programu); pozostałe pliki
+    folderu głównego (np. filmy) zostają. Przy pierwszym budowaniu dotnet pobiera z nuget.org pakiety środowiska .NET dla win-x64.
 
 .PARAMETER Dotnet
     Ścieżka do dotnet.exe (domyślnie "dotnet" z PATH).
@@ -23,15 +23,20 @@
 .PARAMETER NuGetPackages
     Folder na pakiety NuGet (zmienna NUGET_PACKAGES); pusty = domyślny w profilu użytkownika.
 
+.PARAMETER Zip
+    Pakuje też wydanie do Wydania\Konwerteroinator 3000.zip (nadpisuje poprzedni). Do paczki trafia tylko
+    program - bez filmów i zapisanych ustawień z folderu wydania.
+
 .EXAMPLE
-    .\scripts\make-portable.ps1
+    .\scripts\make-portable.ps1 -Zip
 
 .EXAMPLE
     .\scripts\make-portable.ps1 -Dotnet D:\Tools\dotnet\dotnet.exe -NuGetPackages D:\Tools\nuget
 #>
 param(
     [string]$Dotnet = "dotnet",
-    [string]$NuGetPackages = ""
+    [string]$NuGetPackages = "",
+    [switch]$Zip
 )
 
 $ErrorActionPreference = "Stop"
@@ -49,6 +54,10 @@ $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
 $env:DOTNET_NOLOGO = "1"
 
 # --- 1. Program: .NET 10 self-contained -----------------------------------------
+
+# Ustawienia programu (język, widok) leżą w budowanym od zera folderze - przeżywają budowanie
+$preferencesPath = Join-Path $ProgramDir "preferences.txt"
+$preferences = if (Test-Path -LiteralPath $preferencesPath) { [IO.File]::ReadAllBytes($preferencesPath) } else { $null }
 
 if (Test-Path -LiteralPath $ProgramDir) { Remove-Item -LiteralPath $ProgramDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $ProgramDir | Out-Null
@@ -70,6 +79,8 @@ $marker = "Wydanie portable programu $AppName.`r`n" +
           "Ustawienia programu (język) są zapisywane w tym folderze.`r`n"
 [IO.File]::WriteAllText((Join-Path $ProgramDir "portable.txt"), $marker, (New-Object Text.UTF8Encoding($true)))
 
+if ($preferences) { [IO.File]::WriteAllBytes($preferencesPath, $preferences) }
+
 # --- 3. Program startowy w folderze głównym ------------------------------------
 
 $launcher = Join-Path $Release "$AppName.exe"
@@ -82,3 +93,25 @@ if ($LASTEXITCODE -ne 0) { throw "csc zakończył się kodem $LASTEXITCODE" }
 
 $sizeMb = (Get-ChildItem -LiteralPath $Release -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
 Write-Host ("Gotowe: {0} ({1:N0} MB)" -f $Release, $sizeMb)
+
+# --- 4. Paczka zip ---------------------------------------------------------------
+
+if ($Zip) {
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $zipPath = Join-Path $Root "Wydania\$AppName.zip"
+    $partial = "$zipPath.part"     # stara paczka znika dopiero, gdy nowa jest gotowa
+    if (Test-Path -LiteralPath $partial) { Remove-Item -LiteralPath $partial -Force }
+
+    $archive = [IO.Compression.ZipFile]::Open($partial, "Create")
+    try {
+        $files = @(Get-Item -LiteralPath $launcher) +
+                 @(Get-ChildItem -LiteralPath $ProgramDir -Recurse -File | Where-Object { $_.Name -ne "preferences.txt" })
+        foreach ($file in $files) {
+            $entry = "$AppName/" + $file.FullName.Substring($Release.Length + 1).Replace("\", "/")
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $entry, "Optimal")
+        }
+    }
+    finally { $archive.Dispose() }
+    Move-Item -LiteralPath $partial -Destination $zipPath -Force
+    Write-Host ("Paczka: {0} ({1:N0} MB)" -f $zipPath, ((Get-Item -LiteralPath $zipPath).Length / 1MB))
+}

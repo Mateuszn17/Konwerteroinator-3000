@@ -58,6 +58,9 @@ public sealed record ContainerPlan
     /// <summary>Tytuł pliku wynikowego; pusty = bez tytułu.</summary>
     public string Title { get; init; } = "";
 
+    /// <summary>Rok wydania; pusty = bez roku, null = jak w źródle.</summary>
+    public string? Year { get; init; }
+
     public bool KeepChapters { get; init; } = true;
 
     /// <summary>Język nowej ścieżki wideo.</summary>
@@ -85,6 +88,7 @@ public sealed record ContainerPlan
         return new ContainerPlan
         {
             Title = info.Title,
+            Year = info.Year,
             KeepChapters = true,
             VideoLanguage = video?.Language ?? TrackLanguages.Undetermined,
             VideoName = video?.Name ?? "",
@@ -112,7 +116,10 @@ public sealed record ContainerPlan
     /// (<see cref="FindSourceProblem"/>), a dodane pliki są na dysku. Zwraca
     /// opis problemu albo null, gdy wszystko się zgadza.
     /// </summary>
-    public string? FindProblem(ContainerInfo source) => FindSourceProblem(source) ?? FindMissingFile();
+    public string? FindProblem(ContainerInfo source) => FindSourceProblem(source) ?? FindMissingFile() ?? FindYearProblem();
+
+    private string? FindYearProblem() =>
+        Year is null || FileTags.IsValidYear(Year) ? null : string.Format(Strings.Error_ContainerYear, Year);
 
     /// <summary>
     /// Czy plan pasuje do pliku źródłowego: każda ścieżka filmu z planu
@@ -162,24 +169,26 @@ public sealed record ContainerPlan
 
     /// <summary>
     /// Plan dla innego pliku o tym samym układzie ścieżek ("Zastosuj dla
-    /// wszystkich"). Decyzje o ścieżkach filmu przechodzą 1:1. Nie przechodzą:
-    /// dodane pliki (należą do konkretnego filmu) i tytuł (każdy odcinek ma
-    /// swój) - chyba że tytuł usunięto, wtedy znika też w drugim pliku.
+    /// wszystkich"). Decyzje o ścieżkach filmu przechodzą 1:1. Nie przechodzą
+    /// dodane pliki (należą do konkretnego filmu). O tytule i roku decyduje
+    /// użytkownik: przeniesione (także puste - wtedy znikają) albo własne drugiego pliku.
     /// Załączniki są dopasowywane po nazwie: usunięte zostają te o nazwach
     /// usuniętych w pierwszym pliku. Zwraca null, gdy układ jest inny.
     /// </summary>
     /// <param name="planSource">Plik, dla którego powstał ten plan.</param>
-    public ContainerPlan? AdaptTo(ContainerInfo planSource, ContainerInfo target)
+    /// <param name="includeTitle">Tytuł z tego planu zamiast własnego tytułu drugiego pliku.</param>
+    /// <param name="includeYear">Rok z tego planu zamiast własnego roku drugiego pliku.</param>
+    public ContainerPlan? AdaptTo(ContainerInfo planSource, ContainerInfo target, bool includeTitle, bool includeYear)
     {
         if (!SameLayout(planSource, target)) return null;
 
         var removedNames = new HashSet<string>(Attachments.Where(a => !a.Keep).Select(a => a.FileName),
                                                StringComparer.OrdinalIgnoreCase);
-        bool titleRemoved = Title.Length == 0 && planSource.Title.Length > 0;
 
         return this with
         {
-            Title = titleRemoved ? "" : target.Title,
+            Title = includeTitle ? Title : target.Title,
+            Year = includeYear ? Year ?? planSource.Year : target.Year,
             Tracks = [.. Tracks.Where(t => !t.IsExternal)],
             Attachments = [.. target.Attachments.Select(a => new PlannedAttachment
             {

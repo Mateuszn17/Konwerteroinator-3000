@@ -73,6 +73,9 @@
             </StackPanel>
         </ScrollViewer>
 
+        <!-- Porównanie rozmiarów: klatki obok siebie w tej samej skali; kolumny tworzy kod (ShowSizes) -->
+        <UniformGrid x:Name="Sizes" Margin="10,8,10,14" Visibility="Collapsed"/>
+
         <TextBlock x:Name="TxtWaiting" Style="{StaticResource TxtMuted}" FontSize="14"
                    HorizontalAlignment="Center" VerticalAlignment="Center" Text="{x:Static loc:Strings.Zoom_Loading}"/>
     </Grid>

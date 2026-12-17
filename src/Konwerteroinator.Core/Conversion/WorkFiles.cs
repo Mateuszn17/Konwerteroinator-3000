@@ -21,6 +21,13 @@ public static class WorkFiles
     /// <summary>[5] Strumień HEVC wyjęty z wyniku transkodowania.</summary>
     public const string TranscodedHevc = "transcoded_output.hevc";
 
+    /// <summary>[6] Aktywny obszar obrazu z metadanych Dolby Vision: odczytany i przeliczony na nowy kadr.</summary>
+    public const string DoviArea = "DoVi_area.json";
+    public const string DoviAreaEdit = "DoVi_area_edit.json";
+
+    /// <summary>[6] Metadane Dolby Vision z przeliczonym obszarem obrazu.</summary>
+    public const string DoviRpuAdjusted = "DoVi_adjusted.bin";
+
     /// <summary>[6] Strumień z wstrzykniętym Dolby Vision.</summary>
     public const string DoviHevc = "transcoded_output_DoVi.hevc";
 
@@ -33,14 +40,27 @@ public static class WorkFiles
     /// <summary>[8] Gotowy strumień wideo do muxowania.</summary>
     public const string FinalHevc = "FINAL.hevc";
 
+    /// <summary>[1] Tryb bez kodowania: obraz źródła z nowym przycięciem w nagłówku.</summary>
+    public const string CroppedHevc = "cropped_video.hevc";
+    public const string CroppedH264 = "cropped_video.h264";
+
+    /// <summary>[6] Tryb bez kodowania: to samo z metadanymi Dolby Vision dopasowanymi do kadru.</summary>
+    public const string CroppedDoviHevc = "cropped_video_DoVi.hevc";
+
     /// <summary>
     /// [9] Lista klatek obrazu źródła (ffmpeg framecrc) - czasy klatek, które ma mieć wynik.
     /// Zachowana do sprzątania, żeby wznowienie od [9] nie czytało źródła drugi raz.
     /// </summary>
     public const string SourceFrames = "source_frames.txt";
 
+    /// <summary>[0] Lista nagłówków obrazu źródła - z niej wynika, czy rozmiar obrazu zmienia się w trakcie.</summary>
+    public const string SourceHeaders = "source_headers.txt";
+
     /// <summary>[9] Lista klatek pliku wynikowego - do kontroli synchronizacji po muxie.</summary>
     public const string OutputFrames = "output_frames.txt";
+
+    /// <summary>[9] Opis pliku wynikowego (tagi globalne) dla mkvpropedit.</summary>
+    public const string OutputTags = "output_tags.xml";
 
     /// <summary>[9] Próbny mux pierwszych klatek źródła - miejsce startu obrazu w mkvmerge.</summary>
     public const string VideoStartProbe = "video_start_probe.mkv";
@@ -54,6 +74,13 @@ public static class WorkFiles
     /// <summary>[4] Statystyki 2-pass x265.</summary>
     public const string X265Stats = "x265_2pass.log";
     public const string X265StatsCutree = "x265_2pass.log.cutree";
+
+    /// <summary>
+    /// Znacznik w folderze filmu: ukończony plik został przeniesiony do wspólnego
+    /// folderu (<see cref="FinishedFolder"/>), więc film dalej jest ukończony, choć
+    /// FINAL_*.mkv już przy nim nie ma. Usunięcie znacznika pozwala skonwertować film od nowa.
+    /// </summary>
+    public const string MovedOutMarker = "converted.txt";
 
     /// <summary>
     /// Najmniejszy sensowny wynik transkodowania. Gdy enkoder padnie,
@@ -77,6 +104,7 @@ public static class WorkFiles
     [
         OriginalHevc, TranscodedMkv, TranscodedHevc, DoviHevc, DoviHdr10PlusHevc, Hdr10PlusHevc,
         DoviRpu, Hdr10PlusJson, Settings.SettingsFile.FileName, Container.ContainerPlanFile.FileName,
-        FinalHevc, SourceFrames, OutputFrames, VideoStartProbe, VideoTimestamps, X265Stats, X265StatsCutree,
+        CroppedHevc, CroppedH264, CroppedDoviHevc, DoviArea, DoviAreaEdit, DoviRpuAdjusted,
+        FinalHevc, SourceFrames, OutputFrames, VideoStartProbe, VideoTimestamps, OutputTags, SourceHeaders, X265Stats, X265StatsCutree,
     ];
 }

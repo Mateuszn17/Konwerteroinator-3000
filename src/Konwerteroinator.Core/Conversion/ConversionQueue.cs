@@ -89,7 +89,7 @@ public static class ConversionQueue
         foreach (VideoFile file in files)
         {
             ConversionSettings settings = SettingsFile.Load(file.SettingsPath);
-            if (!settings.UseGpu) continue;
+            if (!settings.EncodesOnGpu) continue;
 
             SettingsFile.Save(file.SettingsPath,
                               settings with { UseGpu = false, PresetIndex = new ConversionSettings().PresetIndex });

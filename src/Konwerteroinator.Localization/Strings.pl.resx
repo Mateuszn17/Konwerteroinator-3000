@@ -303,23 +303,8 @@ Szczegóły techniczne:
   <data name="Settings_BudgetDesc" xml:space="preserve">
     <value>Jeden budżet niezależnie od rozdzielczości - to Ty decydujesz, ile miejsca dostaje materiał. Można wpisać np. 4 lub 4,5. Program użyje 2-pass ABR, więc trafi w zadany rozmiar +/-5%. Orientacyjnie: 1080p film fabularny 3-5 GB/h, serial WEB-DL 1.5-2.5 GB/h, 720p 0.8-1.5 GB/h, 4K HDR 8-14 GB/h.</value>
   </data>
-  <data name="Settings_BudgetLine" xml:space="preserve">
-    <value>Budżet {0:N2} GB/h  -&gt;  target {1:N2} Mb/s (samo wideo)</value>
-  </data>
-  <data name="Settings_OutputLine" xml:space="preserve">
-    <value>Wyjście {0} x {1} ({2:N2} Mpx)  -&gt;  {3:N2} Mb/s na Mpx</value>
-  </data>
-  <data name="Settings_SourceWholeFile" xml:space="preserve">
-    <value>~{0:N2} Mb/s (cały plik, z audio)</value>
-  </data>
-  <data name="Settings_SourceVideo" xml:space="preserve">
-    <value>{0:N2} Mb/s wideo</value>
-  </data>
-  <data name="Settings_SourceLine" xml:space="preserve">
-    <value>Źródło: {0}  -&gt;  {1:N0}% oryginału</value>
-  </data>
   <data name="Settings_BudgetWarn" xml:space="preserve">
-    <value>UWAGA: budżet jest większy niż bitrate źródła. 2-pass ABR wydaje cały przydział, więc plik może UROSNĄĆ. Zmniejsz budżet albo użyj trybu JAKOŚĆ (CRF).</value>
+    <value>Budżet jest większy niż bitrate źródła, więc plik może UROSNĄĆ: 2-pass ABR wydaje cały przydział. Zmniejsz budżet albo użyj trybu JAKOŚĆ.</value>
   </data>
   <data name="Settings_VbvLabel" xml:space="preserve">
     <value>Ochrona scen akcji (mnożnik VBV peaków):</value>
@@ -876,7 +861,7 @@ Ukończone kroki zostają - konwersję można później wznowić.</value>
     <value>KADR (CROP) I PODGLĄD</value>
   </data>
   <data name="Help_Crop_1" xml:space="preserve">
-    <value>Po wybraniu nowego pliku program sam analizuje 5 sekund materiału od czasu klatki (domyślnie środek filmu) filtrem cropdetect i proponuje przycięcie czarnych pasów; &apos;Wykryj letterbox&apos; powtarza tę analizę - po zmianie czasu klatki od nowego momentu, np. gdy w środku filmu trafiła się ciemna scena. Podgląd po lewej zaznacza na różowo obszar, który zostanie obcięty, a po prawej widać obraz po przycięciu. Zaznaczenie odświeża się na bieżąco przy edycji pola Crop, a &apos;Generuj podgląd&apos; pobiera klatkę z innego momentu filmu. Różowy obszar wchodzący w obraz oznacza za mocne przycięcie; czarne pasy poza nim - niedokładne wykrycie. Crop można zawsze poprawić ręcznie (format W:H). &apos;Duży podgląd&apos; otwiera klatki w osobnym oknie na całą wysokość ekranu: najpierw oryginał, a po przewinięciu w prawo (kółko myszy, strzałki, Home / End) obraz po przycięciu z białymi pasami w miejscu odcięcia. Okno odświeża się przy każdej zmianie cropa, więc ułatwia dokładne ustawienie cropa ręcznego; Esc je zamyka.</value>
+    <value>Po pierwszym wejściu w zakładkę KADR dla danego pliku program analizuje 5 sekund materiału od czasu klatki (domyślnie środek filmu) filtrem cropdetect i proponuje przycięcie czarnych pasów; &apos;Wykryj letterbox&apos; powtarza tę analizę - po zmianie czasu klatki od nowego momentu, np. gdy w środku filmu trafiła się ciemna scena. Podgląd po lewej zaznacza na różowo obszar, który zostanie obcięty, a po prawej widać obraz po przycięciu. Zaznaczenie odświeża się na bieżąco przy edycji pola Crop, a &apos;Generuj podgląd&apos; pobiera klatkę z innego momentu filmu. Różowy obszar wchodzący w obraz oznacza za mocne przycięcie; czarne pasy poza nim - niedokładne wykrycie. Crop można zawsze poprawić ręcznie (format W:H). &apos;Duży podgląd&apos; otwiera klatki w osobnym oknie na całą wysokość ekranu: najpierw oryginał, a po przewinięciu w prawo (kółko myszy, strzałki, Home / End) obraz po przycięciu z białymi pasami w miejscu odcięcia. Okno odświeża się przy każdej zmianie cropa, więc ułatwia dokładne ustawienie cropa ręcznego; Esc je zamyka.</value>
   </data>
   <data name="Help_Resume_Header" xml:space="preserve">
     <value>KONWERSJA, WZNAWIANIE I PLIKI ROBOCZE</value>
@@ -1302,9 +1287,6 @@ Nie działają: GTX 10xx (Pascal), GTX 9xx oraz GTX 1650 w wersji podstawowej (u
   <data name="Container_Measuring" xml:space="preserve">
     <value>pomiar...</value>
   </data>
-  <data name="Container_VideoReplaced" xml:space="preserve">
-    <value>{0} · zastępowane nowym HEVC</value>
-  </data>
   <data name="Container_ChaptersTitle" xml:space="preserve">
     <value>Rozdziały: {0}</value>
   </data>
@@ -1319,9 +1301,6 @@ Nie działają: GTX 10xx (Pascal), GTX 9xx oraz GTX 1650 w wersji podstawowej (u
   </data>
   <data name="Container_SubsImage" xml:space="preserve">
     <value>obrazkowe</value>
-  </data>
-  <data name="Container_FromFile" xml:space="preserve">
-    <value>plik: {0}</value>
   </data>
   <data name="Container_ReadFailed" xml:space="preserve">
     <value>Nie udało się odczytać kontenera: {0}</value>
@@ -1353,9 +1332,6 @@ Nie działają: GTX 10xx (Pascal), GTX 9xx oraz GTX 1650 w wersji podstawowej (u
   <data name="Container_NoMkvmerge" xml:space="preserve">
     <value>brak mkvmerge.exe</value>
   </data>
-  <data name="Container_ResultVideoPlus" xml:space="preserve">
-    <value>wideo + {0}</value>
-  </data>
   <data name="Container_AddDialogTitle" xml:space="preserve">
     <value>Dodaj ścieżki audio lub napisy</value>
   </data>
@@ -1363,7 +1339,7 @@ Nie działają: GTX 10xx (Pascal), GTX 9xx oraz GTX 1650 w wersji podstawowej (u
     <value>Audio i napisy|*.ac3;*.eac3;*.ec3;*.dts;*.dtshd;*.thd;*.truehd;*.mlp;*.flac;*.aac;*.m4a;*.mp3;*.mp2;*.opus;*.ogg;*.wav;*.w64;*.mka;*.srt;*.ass;*.ssa;*.sup;*.idx;*.vtt;*.mks;*.mkv;*.mp4|Wszystkie pliki|*.*</value>
   </data>
   <data name="Container_Added" xml:space="preserve">
-    <value>{1}: dodano ścieżek: {0}.</value>
+    <value>{0}: dodano ścieżek: {1}.</value>
   </data>
   <data name="Container_AddedNothing" xml:space="preserve">
     <value>{0}: brak ścieżek audio i napisów.</value>
@@ -1378,10 +1354,10 @@ Nie działają: GTX 10xx (Pascal), GTX 9xx oraz GTX 1650 w wersji podstawowej (u
     <value>PRZEPISZ BEZ ZMIAN</value>
   </data>
   <data name="Container_ModeKeepDesc" xml:space="preserve">
-    <value>Audio, napisy, rozdziały i załączniki trafiają do wyniku tak jak w źródle.</value>
+    <value>Audio, napisy, rozdziały, załączniki, tytuł i rok trafiają do wyniku tak jak w źródle.</value>
   </data>
   <data name="Container_ModeKeepTooltip" xml:space="preserve">
-    <value>Lista poniżej jest pomijana - wynik dostaje ze źródła wszystko poza starym wideo</value>
+    <value>Wynik dostaje z filmu całe audio, napisy, rozdziały i załączniki; o obrazie decyduje tryb konwersji</value>
   </data>
   <data name="Container_ModeEdit" xml:space="preserve">
     <value>EDYTUJ ZAWARTOŚĆ</value>
@@ -1393,7 +1369,7 @@ Nie działają: GTX 10xx (Pascal), GTX 9xx oraz GTX 1650 w wersji podstawowej (u
     <value>Wynik zostanie złożony według listy poniżej (krok [9])</value>
   </data>
   <data name="Container_Header" xml:space="preserve">
-    <value>ZAWARTOŚĆ KONTENERA</value>
+    <value>ŚCIEŻKI, ROZDZIAŁY I ZAŁĄCZNIKI</value>
   </data>
   <data name="Container_Add" xml:space="preserve">
     <value>DODAJ PLIK...</value>
@@ -1449,24 +1425,6 @@ Nie działają: GTX 10xx (Pascal), GTX 9xx oraz GTX 1650 w wersji podstawowej (u
   <data name="Container_RemoveTooltip" xml:space="preserve">
     <value>Usuń dodaną ścieżkę z listy</value>
   </data>
-  <data name="Container_SumSource" xml:space="preserve">
-    <value>ŹRÓDŁO</value>
-  </data>
-  <data name="Container_SumSourceTooltip" xml:space="preserve">
-    <value>Rozmiar pliku źródłowego</value>
-  </data>
-  <data name="Container_SumVideo" xml:space="preserve">
-    <value>WIDEO ŹRÓDŁA</value>
-  </data>
-  <data name="Container_SumVideoTooltip" xml:space="preserve">
-    <value>Rozmiar ścieżki wideo w źródle - zastąpi ją nowe HEVC</value>
-  </data>
-  <data name="Container_SumKept" xml:space="preserve">
-    <value>ZOSTAJE</value>
-  </data>
-  <data name="Container_SumKeptTooltip" xml:space="preserve">
-    <value>Audio, napisy i załączniki ze źródła, które trafią do wyniku</value>
-  </data>
   <data name="Container_SumRemoved" xml:space="preserve">
     <value>USUNIĘTE</value>
   </data>
@@ -1478,12 +1436,6 @@ Nie działają: GTX 10xx (Pascal), GTX 9xx oraz GTX 1650 w wersji podstawowej (u
   </data>
   <data name="Container_SumAddedTooltip" xml:space="preserve">
     <value>Ścieżki z dodanych plików</value>
-  </data>
-  <data name="Container_SumResult" xml:space="preserve">
-    <value>WYNIK (SZAC.)</value>
-  </data>
-  <data name="Container_SumResultTooltip" xml:space="preserve">
-    <value>Tryb ROZMIAR: wideo z budżetu (GB/h × długość) plus reszta. Tryb JAKOŚĆ: rozmiar wideo zależy od materiału, więc widać tylko resztę</value>
   </data>
   <data name="Settings_ContainerProblem" xml:space="preserve">
     <value>Nie zapisano - plan kontenera: {0}</value>
@@ -1540,10 +1492,10 @@ Nie działają: GTX 10xx (Pascal), GTX 9xx oraz GTX 1650 w wersji podstawowej (u
     <value>Zakładka KONTENER pokazuje każdy element pliku z jego rozmiarem: wideo, audio, napisy, załączniki (np. czcionki do napisów ASS) i rozdziały. Rozmiary pochodzą ze statystyk zapisywanych przez mkvmerge i MakeMKV; pliki bez nich (z ffmpeg, nagrania TS) są mierzone automatycznie przez odczyt całego pliku - sekundy na SSD, do kilku minut dla dużego pliku na dysku talerzowym. Pomiar działa w tle, po jednym pliku w kolejności wybierania, więc w tym czasie można pracować na innych plikach; w czasie konwersji ustępuje jej w dostępie do dysku. NADAJ PRIORYTET mierzy wybrany plik od razu - wstrzymany plik wraca potem do pracy od miejsca, w którym stanął. PRZERWIJ ANALIZĘ ją kończy - rozmiary zostają nieznane, ale edycja działa normalnie; ANALIZUJ PONOWNIE mierzy od nowa. Na koniec pomiaru nie trzeba czekać - zapis ustawień zapisuje to, co jest wybrane w zakładce KONTENER, a pomiar trwa dalej w tle. Kafelki pod przełącznikiem pokazują, co zostaje, co zostanie usunięte i szacowany rozmiar wyniku.</value>
   </data>
   <data name="Help_Container_2" xml:space="preserve">
-    <value>Domyślnie wybrane jest PRZEPISZ BEZ ZMIAN: wynik dostaje ze źródła wszystko poza starym wideo. EDYTUJ ZAWARTOŚĆ działa jak MKVToolNix: odznacz elementy, które mają zniknąć, zmień język, nazwę, flagi domyślna i wymuszona, kolejność (strzałki) i tytuł pliku, a przyciskiem DODAJ PLIK... dołóż ścieżki z innych plików (lektor, napisy .srt, inny .mkv). Kod języka w nazwie dodanego pliku (Film.pl.srt, Film.eng.ac3) jest rozpoznawany automatycznie. Plan zapisuje się razem z pozostałymi ustawieniami (container.json obok settings.txt) i działa przy muxowaniu w kroku [9]. Jest sprawdzany przed kodowaniem, więc brakujący dodany plik wychodzi od razu, a nie po godzinach pracy.</value>
+    <value>Domyślnie wybrane jest PRZEPISZ BEZ ZMIAN: wynik dostaje z filmu całe audio, napisy, rozdziały i załączniki, a o obrazie decyduje tryb konwersji. Kolumna W WYNIKU mówi, co stanie się z każdą ścieżką: KODOWANE, KOPIOWANE albo POMIJANE. EDYTUJ ZAWARTOŚĆ działa jak MKVToolNix: odznacz elementy, które mają zniknąć, zmień język, nazwę, flagi domyślna i wymuszona, kolejność (strzałki), tytuł i rok, a przyciskiem DODAJ PLIK... dołóż ścieżki z innych plików (lektor, napisy .srt, inny .mkv). Każdy dodany plik dostaje kolor, którym oznaczone są też jego ścieżki; ścieżki filmu są szare. Obraz pochodzi zawsze z filmu, więc wideo z dodanego pliku jest pomijane. Wynik dostaje też opis widoczny w Windows (właściwości pliku, zakładka Szczegóły): w Komentarzach i Tagach rozdzielczość, rodzaj HDR, audio i napisy. Tytuł i rok są brane tylko z metadanych filmu, nigdy z nazwy pliku: pola nad listą pokazują odczytane wartości, PRZEPISZ BEZ ZMIAN przenosi je takie, jakie są, a w EDYTUJ ZAWARTOŚĆ można je poprawić albo wpisać od zera. Kod języka w nazwie dodanego pliku (Film.pl.srt, Film.eng.ac3) jest rozpoznawany automatycznie. Plan zapisuje się razem z pozostałymi ustawieniami (container.json obok settings.txt) i działa przy muxowaniu w kroku [9]. Jest sprawdzany przed kodowaniem, więc brakujący dodany plik wychodzi od razu, a nie po godzinach pracy.</value>
   </data>
   <data name="Help_Container_3" xml:space="preserve">
-    <value>Plan zapisuje się przyciskiem w zakładce USTAWIENIA, razem z pozostałymi ustawieniami. „Zastosuj dla wszystkich” kopiuje domyślnie ustawienia konwersji i kadr; zaznaczenie „planu kontenera” kopiuje też plan - tylko do plików o tym samym układzie ścieżek audio i napisów (numery, kodeki, języki - np. odcinki jednego wydania). Jeśli któryś plik ma inny układ, zapis jest przerywany z komunikatem błędu i nic się nie zmienia. Dodane pliki i tytuł nie są kopiowane, bo należą do jednego filmu - jedynie usunięty tytuł znika wszędzie.</value>
+    <value>Plan zapisuje się przyciskiem w zakładce USTAWIENIA, razem z pozostałymi ustawieniami. „Zastosuj dla wszystkich” kopiuje domyślnie ustawienia konwersji i kadr; zaznaczenie „planu kontenera” kopiuje też plan - tylko do plików o tym samym układzie ścieżek audio i napisów (numery, kodeki, języki - np. odcinki jednego wydania). Jeśli któryś plik ma inny układ, zapis jest przerywany z komunikatem błędu i nic się nie zmienia. Dodane pliki nie są kopiowane, bo należą do jednego filmu. Tytuł i rok każdy plik zachowuje własne, chyba że zaznaczysz „uwzględnij pole tytuł” albo „uwzględnij pole rok” - wtedy wszystkie dostają wartość z tego pliku (pusta usuwa je wszędzie).</value>
   </data>
   <data name="Container_MeasuringFile" xml:space="preserve">
     <value>{0}: mierzę rozmiary ścieżek...</value>
@@ -1673,7 +1625,7 @@ To potrwa chwilę.</value>
     <value>[9] Odczyt czasów klatek obrazu źródła</value>
   </data>
   <data name="Log_SkipSourceFrames" xml:space="preserve">
-    <value>[9] Wykryto source_frames.txt - czasy klatek źródła już odczytane</value>
+    <value>[9] Czasy klatek źródła są już odczytane</value>
   </data>
   <data name="Log_VideoStartAudio" xml:space="preserve">
     <value>Start obrazu w wyniku: {0:N3} ms - względem dźwięku (ścieżka {1}) tak samo jak w źródle</value>
@@ -1815,5 +1767,583 @@ To potrwa chwilę.</value>
   </data>
   <data name="Help_Shutdown_1" xml:space="preserve">
     <value>W trakcie konwersji komputer nie usypia się z bezczynności (ekran może się wygasić i zablokować, chyba że zaznaczono „Zachowaj ekran aktywny”), a ponowne uruchomienie - np. po aktualizacji Windows - jest wstrzymane: Windows pokazuje ekran „Te aplikacje uniemożliwiają ponowne uruchomienie” z powodem i czeka na decyzję użytkownika. Restartu wymuszonego (np. shutdown /f albo termin narzucony zasadami firmy) żaden program nie zatrzyma. Opcja „Wyłącz komputer po” przy przycisku START wyłącza komputer po zakończeniu całej kolejki (nie po STOP): okno na wierzchu odlicza wybrany czas i miga na pasku zadań, można je anulować albo wyłączyć od razu. Wyłączenie działa także na zablokowanym komputerze i zamyka inne programy bez pytania. Opcja „Zachowaj ekran aktywny” sprawia, że do końca konwersji ekran się nie wygasza i nie włącza się wygaszacz ekranu (ani blokada, która po nim następuje).</value>
+  </data>
+  <data name="SizeTest_Header" xml:space="preserve">
+    <value>TEST ROZMIARU</value>
+  </data>
+  <data name="SizeTest_Title" xml:space="preserve">
+    <value>Test rozmiaru</value>
+  </data>
+  <data name="SizeTest_Desc" xml:space="preserve">
+    <value>Szybko koduje kilka fragmentów filmu ustawieniami wybranymi powyżej i szacuje rozmiar całego wideo po konwersji. Nie zostawia nic na dysku.</value>
+  </data>
+  <data name="SizeTest_PointsLabel" xml:space="preserve">
+    <value>Punkty pomiarowe</value>
+  </data>
+  <data name="SizeTest_PointsTooltip" xml:space="preserve">
+    <value>Z ilu miejsc filmu pobrać fragment. Są rozłożone równo wewnątrz filmu, z dala od napisów początkowych i końcowych. Więcej punktów = pewniejszy szacunek i dłuższy test.</value>
+  </data>
+  <data name="SizeTest_LengthLabel" xml:space="preserve">
+    <value>Długość fragmentu</value>
+  </data>
+  <data name="SizeTest_LengthTooltip" xml:space="preserve">
+    <value>Długość fragmentu z każdego punktu - połowa przed punktem, połowa po nim.</value>
+  </data>
+  <data name="SizeTest_Run" xml:space="preserve">
+    <value>TESTUJ ROZMIAR</value>
+  </data>
+  <data name="SizeTest_Cancel" xml:space="preserve">
+    <value>PRZERWIJ TEST</value>
+  </data>
+  <data name="SizeTest_RunTooltip" xml:space="preserve">
+    <value>Używa ustawień z okna, także niezapisanych. Wyniki zostają na liście poniżej do zamknięcia programu; ten sam test drugi raz zastępuje poprzedni wynik. Jeśli rozmiar wideo w źródle nie jest jeszcze znany, test najpierw go odczyta</value>
+  </data>
+  <data name="SizeTest_NoFile" xml:space="preserve">
+    <value>Wybierz plik z listy, żeby przetestować jego rozmiar.</value>
+  </data>
+  <data name="SizeTest_NotAnalyzed" xml:space="preserve">
+    <value>Nie udało się odczytać długości filmu - test nie jest możliwy.</value>
+  </data>
+  <data name="SizeTest_Scope" xml:space="preserve">
+    <value>Do zakodowania: {0:N0} s z {1}</value>
+  </data>
+  <data name="SizeTest_ShortFilm" xml:space="preserve">
+    <value>Film jest krótki - test zakoduje go w całości.</value>
+  </data>
+  <data name="SizeTest_BudgetInfo" xml:space="preserve">
+    <value>W trybie ROZMIAR wideo zajmie ok. {0} - tyle wynika z budżetu {1:0.##} GB/h i długości filmu. Koder wydaje cały budżet, więc kodowanie próbne nic by nie wniosło. Test działa w trybie JAKOŚĆ.</value>
+  </data>
+  <data name="SizeTest_Progress" xml:space="preserve">
+    <value>Fragment {0} z {1}  ·  {2:N0} %  ·  pozostało {3}</value>
+  </data>
+  <data name="SizeTest_WaitingForCrop" xml:space="preserve">
+    <value>Czekam na koniec analizy pliku - test ruszy sam za chwilę...</value>
+  </data>
+  <data name="SizeTest_Converting" xml:space="preserve">
+    <value>Konwersja w toku - test jest niedostępny.</value>
+  </data>
+  <data name="SizeTest_Cancelled" xml:space="preserve">
+    <value>Test przerwany.</value>
+  </data>
+  <data name="SizeTest_Failed" xml:space="preserve">
+    <value>Test się nie udał: {0}</value>
+  </data>
+  <data name="SizeTest_NoFrames" xml:space="preserve">
+    <value>w miejscu {0} nie udało się zakodować ani jednej klatki</value>
+  </data>
+  <data name="SizeTest_Restored" xml:space="preserve">
+    <value>Przywrócono ustawienia próby {0}. Zapisz je, żeby trafiły do konwersji.</value>
+  </data>
+  <data name="SizeTest_ColSettings" xml:space="preserve">
+    <value>USTAWIENIA</value>
+  </data>
+  <data name="SizeTest_ColVideo" xml:space="preserve">
+    <value>WIDEO PO</value>
+  </data>
+  <data name="SizeTest_ColDelta" xml:space="preserve">
+    <value>ZMIANA</value>
+  </data>
+  <data name="SizeTest_Smallest" xml:space="preserve">
+    <value>NAJMNIEJSZY</value>
+  </data>
+  <data name="SizeTest_WholeFilm" xml:space="preserve">
+    <value>cały film</value>
+  </data>
+  <data name="SizeTest_Denoise" xml:space="preserve">
+    <value>odszumianie: {0}</value>
+  </data>
+  <data name="SizeTest_DeinterlaceAlways" xml:space="preserve">
+    <value>wymuszone usuwanie przeplotu</value>
+  </data>
+  <data name="SizeTest_DeinterlaceNever" xml:space="preserve">
+    <value>bez usuwania przeplotu</value>
+  </data>
+  <data name="SizeTest_RestoreTooltip" xml:space="preserve">
+    <value>Przywróć ustawienia tej próby</value>
+  </data>
+  <data name="SizeTest_RemoveTooltip" xml:space="preserve">
+    <value>Usuń próbę z listy</value>
+  </data>
+  <data name="SizeTest_Footer" xml:space="preserve">
+    <value>To szacunki - gotowe wideo może się różnić o kilkanaście procent. Audio i napisy nie są wliczone, bo kodowanie ich nie zmienia.</value>
+  </data>
+  <data name="SizeTest_BasisSource" xml:space="preserve">
+    <value>Szacunek z tego, ile zajmują fragmenty po kodowaniu w porównaniu ze źródłem.</value>
+  </data>
+  <data name="SizeTest_BasisTime" xml:space="preserve">
+    <value>Szacunek według długości fragmentów - rozmiar wideo w źródle nie jest (jeszcze) znany.</value>
+  </data>
+  <data name="SizeTest_BasisWhole" xml:space="preserve">
+    <value>Zmierzone: zakodowany został cały film.</value>
+  </data>
+  <data name="SizeTest_StartQuestion" xml:space="preserve">
+    <value>Trwa test rozmiaru pliku „{0}”. Przerwać go i zacząć konwersję?</value>
+  </data>
+  <data name="SizeTest_StartAnyway" xml:space="preserve">
+    <value>Przerwij test i zacznij</value>
+  </data>
+  <data name="SizeTest_SaveBlocked" xml:space="preserve">
+    <value>Trwa test rozmiaru pliku „{0}” - poczekaj na wynik albo przerwij test, żeby zapisać ustawienia.</value>
+  </data>
+  <data name="Help_SizeTest_Header" xml:space="preserve">
+    <value>TEST ROZMIARU - CZY PLIK NIE UROŚNIE?</value>
+  </data>
+  <data name="Help_SizeTest_1" xml:space="preserve">
+    <value>W trybie JAKOŚĆ rozmiar zależy od materiału, a dobrze skompresowane źródło może nawet urosnąć. Karta TEST ROZMIARU w USTAWIENIACH sprawdza to przed konwersją: koduje kilka krótkich fragmentów (2-6 punktów po 20-60 s) ustawieniami z okna i na ich podstawie szacuje rozmiar całego wideo. Punkty są rozłożone równo wewnątrz filmu, więc łatwe do zakodowania napisy początkowe i końcowe nie psują wyniku. Na dysku nic nie zostaje. Każda próba zostaje na liście do zamknięcia programu, więc ustawienia można porównać; czerwony procent oznacza, że wideo by urosło. Wynik dotyczy samego wideo i jest porównywany z wideo w źródle. Jeśli jego rozmiar nie jest jeszcze znany, test najpierw go odczytuje (etap 1 z 2) - plik dostaje wtedy pierwszeństwo w kolejce analiz.</value>
+  </data>
+  <data name="Help_SizeTest_2" xml:space="preserve">
+    <value>Wynik jest szacunkiem: więcej punktów i dłuższe fragmenty dają pewniejszy. Test używa tego samego presetu co konwersja, więc przy wolnych presetach i 4K trwa kilka minut. Metadane Dolby Vision i HDR10+ nie są wliczone. W trybie ROZMIAR koder wydaje cały budżet GB/h, więc rozmiar wynika wprost z budżetu i nie ma czego testować - karta podaje tylko tę liczbę.</value>
+  </data>
+  <data name="Nav_Finished" xml:space="preserve">
+    <value>PRZEKONWERTOWANE</value>
+  </data>
+  <data name="Settings_FileSize" xml:space="preserve">
+    <value>CAŁY PLIK</value>
+  </data>
+  <data name="Settings_VideoSize" xml:space="preserve">
+    <value>WIDEO</value>
+  </data>
+  <data name="Settings_MeasuringVideo" xml:space="preserve">
+    <value>mierzę... {0:N0} %</value>
+  </data>
+  <data name="Finished_Empty" xml:space="preserve">
+    <value>Nie ma tu ukończonych plików do pokazania. Pojawiają się pliki z gotowym FINAL_*.mkv, poza przeniesionymi do folderu „Przekonwertowane”.</value>
+  </data>
+  <data name="Finished_SumCount" xml:space="preserve">
+    <value>UKOŃCZONE PLIKI</value>
+  </data>
+  <data name="Finished_SumBefore" xml:space="preserve">
+    <value>RAZEM PRZED</value>
+  </data>
+  <data name="Finished_SumAfter" xml:space="preserve">
+    <value>RAZEM PO</value>
+  </data>
+  <data name="Finished_SumDelta" xml:space="preserve">
+    <value>ZMIANA</value>
+  </data>
+  <data name="Finished_WithoutSource" xml:space="preserve">
+    <value>Sumy nie obejmują plików bez źródła: {0}.</value>
+  </data>
+  <data name="Finished_ColFile" xml:space="preserve">
+    <value>PLIK</value>
+  </data>
+  <data name="Finished_ColBefore" xml:space="preserve">
+    <value>PRZED</value>
+  </data>
+  <data name="Finished_ColAfter" xml:space="preserve">
+    <value>PO</value>
+  </data>
+  <data name="Finished_ColDelta" xml:space="preserve">
+    <value>ZMIANA</value>
+  </data>
+  <data name="Finished_RowFile" xml:space="preserve">
+    <value>Cały plik</value>
+  </data>
+  <data name="Finished_RowVideo" xml:space="preserve">
+    <value>Wideo</value>
+  </data>
+  <data name="Finished_NoSource" xml:space="preserve">
+    <value>brak źródła do porównania</value>
+  </data>
+  <data name="Help_Finished_Header" xml:space="preserve">
+    <value>PRZEKONWERTOWANE PLIKI</value>
+  </data>
+  <data name="Help_Finished_1" xml:space="preserve">
+    <value>Zakładka PRZEKONWERTOWANE pokazuje ukończone pliki (FINAL_*.mkv) znalezione w folderze roboczym i to, o ile zmienił się cały plik oraz samo wideo w porównaniu ze źródłem. Dane są czytane z dysku, więc są tam też pliki z wcześniejszych sesji. Do porównania potrzebny jest plik źródłowy obok ukończonego - po usunięciu źródła zostaje tylko rozmiar wyniku. Gdy źródło nie ma statystyk ścieżek, rozmiar jego wideo jest mierzony w tle.</value>
+  </data>
+  <data name="Finished_FolderName" xml:space="preserve">
+    <value>Przekonwertowane</value>
+  </data>
+  <data name="FileStatus_MovedOut" xml:space="preserve">
+    <value>UKOŃCZONY (przeniesiony)</value>
+  </data>
+  <data name="Finished_MoveAll" xml:space="preserve">
+    <value>PRZENIEŚ WSZYSTKIE</value>
+  </data>
+  <data name="Finished_MoveSelected" xml:space="preserve">
+    <value>PRZENIEŚ ZAZNACZONE ({0})</value>
+  </data>
+  <data name="Finished_MoveTooltip" xml:space="preserve">
+    <value>Wyciąga ukończone pliki z folderów filmów do jednego wspólnego folderu. Źródła zostają na swoim miejscu.</value>
+  </data>
+  <data name="Finished_SelectAll" xml:space="preserve">
+    <value>Zaznacz wszystkie</value>
+  </data>
+  <data name="Finished_Target" xml:space="preserve">
+    <value>Folder docelowy: {0}</value>
+  </data>
+  <data name="Finished_MoveBlocked" xml:space="preserve">
+    <value>Konwersja w toku - pliki będzie można przenieść po jej zakończeniu.</value>
+  </data>
+  <data name="Finished_Moved" xml:space="preserve">
+    <value>Przeniesiono ({0}) do: {1}</value>
+  </data>
+  <data name="Finished_MoveTitle" xml:space="preserve">
+    <value>Przenoszenie plików</value>
+  </data>
+  <data name="Finished_MoveFailed" xml:space="preserve">
+    <value>Tych plików nie udało się przenieść, zostały na swoim miejscu:
+
+{0}</value>
+  </data>
+  <data name="Help_Finished_2" xml:space="preserve">
+    <value>PRZENIEŚ WSZYSTKIE i PRZENIEŚ ZAZNACZONE wyciągają ukończone pliki z folderów filmów do jednego folderu „Przekonwertowane” w folderze roboczym. Program pomija każdy folder o tej nazwie (także angielski „Converted”), więc przeniesione pliki nie pojawiają się już na listach - nie trzymaj tam filmów do konwersji. Źródła zostają w swoich folderach ze stanem UKOŃCZONY. Żeby przekonwertować taki film ponownie, usuń z jego folderu plik converted.txt.</value>
+  </data>
+  <data name="Settings_ModeCopy" xml:space="preserve">
+    <value>BEZ KODOWANIA</value>
+  </data>
+  <data name="Settings_ModeCopyDesc" xml:space="preserve">
+    <value>Zmienia się tylko kadr i kontener. Obraz jest przepisywany bit w bit.</value>
+  </data>
+  <data name="Settings_ModeHint" xml:space="preserve">
+    <value>Wybierz tryb, żeby zobaczyć jego ustawienia</value>
+  </data>
+  <data name="Settings_ChooseMode" xml:space="preserve">
+    <value>Najpierw wybierz tryb konwersji.</value>
+  </data>
+  <data name="Copy_Header" xml:space="preserve">
+    <value>2. CO SIĘ ZMIENI</value>
+  </data>
+  <data name="Copy_Desc" xml:space="preserve">
+    <value>Bez utraty jakości: obraz nie jest dekodowany ani kodowany, więc trwa to mniej więcej tyle, co skopiowanie pliku. Film po przycięciu ma wymiary nowego kadru i tak otworzy go odtwarzacz. Odcięte brzegi zostają jednak w danych wideo, więc plik się od tego nie zmniejsza.</value>
+  </data>
+  <data name="Copy_CropLabel" xml:space="preserve">
+    <value>KADR</value>
+  </data>
+  <data name="Copy_CropNone" xml:space="preserve">
+    <value>Pełny kadr, nic nie jest odcinane</value>
+  </data>
+  <data name="Copy_CropInfo" xml:space="preserve">
+    <value>Z {0} x {1}; odcięte: góra {2}, dół {3}, lewa {4}, prawa {5}</value>
+  </data>
+  <data name="Copy_CropUnsupported" xml:space="preserve">
+    <value>Ten plik ma wideo {0} - bez kodowania kadr można zmienić tylko w HEVC i H.264. Ustaw pełną klatkę w zakładce KADR albo wybierz tryb z kodowaniem.</value>
+  </data>
+  <data name="Copy_NoFile" xml:space="preserve">
+    <value>Wybierz plik z listy</value>
+  </data>
+  <data name="Copy_ContainerLabel" xml:space="preserve">
+    <value>KONTENER</value>
+  </data>
+  <data name="Copy_ContainerUnchanged" xml:space="preserve">
+    <value>Bez zmian</value>
+  </data>
+  <data name="Copy_ContainerEdited" xml:space="preserve">
+    <value>Edytowany</value>
+  </data>
+  <data name="Copy_ResultSize" xml:space="preserve">
+    <value>Wynik: ok. {0}</value>
+  </data>
+  <data name="Copy_GoToCrop" xml:space="preserve">
+    <value>PRZEJDŹ DO KADRU</value>
+  </data>
+  <data name="Copy_GoToContainer" xml:space="preserve">
+    <value>PRZEJDŹ DO KONTENERA</value>
+  </data>
+  <data name="Budget_OfSource" xml:space="preserve">
+    <value>oryginału</value>
+  </data>
+  <data name="Budget_PercentTooltip" xml:space="preserve">
+    <value>Budżet wideo jako procent bitrate źródła. Powyżej 100% plik by urósł.</value>
+  </data>
+  <data name="Budget_Target" xml:space="preserve">
+    <value>TARGET WIDEO</value>
+  </data>
+  <data name="Budget_TargetUnit" xml:space="preserve">
+    <value>Mb/s</value>
+  </data>
+  <data name="Budget_Size" xml:space="preserve">
+    <value>WIDEO PO</value>
+  </data>
+  <data name="Budget_SizeInfo" xml:space="preserve">
+    <value>przy {0} filmu</value>
+  </data>
+  <data name="Budget_NoFile" xml:space="preserve">
+    <value>wybierz plik</value>
+  </data>
+  <data name="Budget_Output" xml:space="preserve">
+    <value>WYJŚCIE</value>
+  </data>
+  <data name="Budget_Density" xml:space="preserve">
+    <value>{0:N2} Mpx, {1:N2} Mb/s na Mpx</value>
+  </data>
+  <data name="Budget_Source" xml:space="preserve">
+    <value>Źródło</value>
+  </data>
+  <data name="Budget_SourceWholeFile" xml:space="preserve">
+    <value>Źródło (cały plik)</value>
+  </data>
+  <data name="Budget_Budget" xml:space="preserve">
+    <value>Budżet</value>
+  </data>
+  <data name="Help_Modes_Copy" xml:space="preserve">
+    <value>BEZ KODOWANIA - zmienia się tylko kadr i zawartość kontenera: ścieżki, języki, napisy, załączniki. Obraz jest przepisywany bit w bit, więc nie traci jakości, a praca trwa minuty zamiast godzin. Kadr jest zapisywany w nagłówku strumienia wideo (HEVC i H.264): film ma odtąd wymiary nowego kadru i tak widzi go każdy odtwarzacz, ale odcięte brzegi zostają w danych, więc plik się nie zmniejsza. W ten sam sposób działa zwykłe wideo 1080p, zapisane w pliku jako 1088 linii. Rozdzielczości nie da się tak zmienić - to zawsze wymaga kodowania. Brzegi są zaokrąglane do 2 pikseli (do 4 przy przeplocie).</value>
+  </data>
+  <data name="Anim_CopyCrop" xml:space="preserve">
+    <value>Obraz jest przepisywany bit w bit - zmienia się tylko kadr w nagłówku strumienia</value>
+  </data>
+  <data name="Anim_CopyDolbyVision" xml:space="preserve">
+    <value>Metadane Dolby Vision są dopasowywane do nowego kadru</value>
+  </data>
+  <data name="Log_ModeCopy" xml:space="preserve">
+    <value>Tryb: Bez kodowania (zmienia się tylko kadr i kontener)</value>
+  </data>
+  <data name="Log_CopyNoCrop" xml:space="preserve">
+    <value>Kadr: pełny - ścieżka wideo trafia do wyniku prosto ze źródła</value>
+  </data>
+  <data name="Log_CopyCrop" xml:space="preserve">
+    <value>Kadr w nagłówku strumienia: {0} (odcięte: lewa {1}, prawa {2}, góra {3}, dół {4})</value>
+  </data>
+  <data name="Log_CopySync" xml:space="preserve">
+    <value>Obraz i dźwięk wyrównane tak jak w źródle: {0} ms</value>
+  </data>
+  <data name="Step_CopyCrop" xml:space="preserve">
+    <value>[1] Przepisywanie obrazu z nowym kadrem</value>
+  </data>
+  <data name="Step_CopyDolbyVision" xml:space="preserve">
+    <value>[6] Dopasowanie metadanych Dolby Vision do kadru</value>
+  </data>
+  <data name="Error_CopyCropUnsupported" xml:space="preserve">
+    <value>Bez kodowania nie da się zmienić kadru w wideo {0} (tylko HEVC i H.264). Ustaw pełną klatkę albo wybierz tryb z kodowaniem.</value>
+  </data>
+  <data name="Error_CopyVideoStart" xml:space="preserve">
+    <value>Obraz w wyniku zaczyna się {0:N3} ms od wyznaczonego miejsca - plik odrzucony.</value>
+  </data>
+  <data name="Step_DvArea" xml:space="preserve">
+    <value>[6] Dopasowanie obszaru obrazu Dolby Vision do nowego kadru</value>
+  </data>
+  <data name="Log_DvArea" xml:space="preserve">
+    <value>Obszar obrazu w metadanych Dolby Vision (odcięte z lewej / prawej / góry / dołu): {0} -&gt; {1}</value>
+  </data>
+  <data name="Log_DvAreaUnchanged" xml:space="preserve">
+    <value>Obszar obrazu w metadanych Dolby Vision pasuje do nowego kadru - bez zmian</value>
+  </data>
+  <data name="Error_DvArea" xml:space="preserve">
+    <value>dovi_tool nie dopasował obszaru obrazu Dolby Vision: {0}</value>
+  </data>
+  <data name="Log_HiddenFrames" xml:space="preserve">
+    <value>Klatki sprzed początku filmu (w liczbie {0}) zostają w pliku, bo zależy od nich dalszy obraz, ale mijają w {0} ms</value>
+  </data>
+  <data name="Container_SourcesHeader" xml:space="preserve">
+    <value>PLIKI ŹRÓDŁOWE</value>
+  </data>
+  <data name="Container_SourcesHint" xml:space="preserve">
+    <value>Kolor pliku oznacza jego ścieżki na liście poniżej</value>
+  </data>
+  <data name="Container_SourceFilm" xml:space="preserve">
+    <value>FILM</value>
+  </data>
+  <data name="Container_SourceAdded" xml:space="preserve">
+    <value>DODANY</value>
+  </data>
+  <data name="Container_SourceInfo" xml:space="preserve">
+    <value>{0} · ścieżki: {1}</value>
+  </data>
+  <data name="Container_SourceMissing" xml:space="preserve">
+    <value>nie można odczytać pliku</value>
+  </data>
+  <data name="Container_SourceUsed" xml:space="preserve">
+    <value>w wyniku: {0} z {1}</value>
+  </data>
+  <data name="Container_RemoveSourceTooltip" xml:space="preserve">
+    <value>Usuń dodany plik z listy razem z jego ścieżkami</value>
+  </data>
+  <data name="Container_ColKind" xml:space="preserve">
+    <value>RODZAJ</value>
+  </data>
+  <data name="Container_ColDetails" xml:space="preserve">
+    <value>KODEK I SZCZEGÓŁY</value>
+  </data>
+  <data name="Container_ColOutcome" xml:space="preserve">
+    <value>W WYNIKU</value>
+  </data>
+  <data name="Container_ColSize" xml:space="preserve">
+    <value>ROZMIAR</value>
+  </data>
+  <data name="Container_ColOrder" xml:space="preserve">
+    <value>KOLEJNOŚĆ</value>
+  </data>
+  <data name="Container_OutcomeEncoded" xml:space="preserve">
+    <value>KODOWANE</value>
+  </data>
+  <data name="Container_OutcomeCopied" xml:space="preserve">
+    <value>KOPIOWANE</value>
+  </data>
+  <data name="Container_OutcomeSkipped" xml:space="preserve">
+    <value>POMIJANE</value>
+  </data>
+  <data name="Container_OutcomeUndecided" xml:space="preserve">
+    <value>WYBIERZ TRYB</value>
+  </data>
+  <data name="Container_OutcomeEncodedTooltip" xml:space="preserve">
+    <value>Obraz filmu zostanie zakodowany od nowa - według trybu i ustawień z zakładki USTAWIENIA</value>
+  </data>
+  <data name="Container_OutcomeCopiedTooltip" xml:space="preserve">
+    <value>Trafi do wyniku bez zmiany jakości</value>
+  </data>
+  <data name="Container_OutcomeSkippedTooltip" xml:space="preserve">
+    <value>Nie trafi do wyniku</value>
+  </data>
+  <data name="Container_OutcomeOtherVideoTooltip" xml:space="preserve">
+    <value>Obraz w wyniku pochodzi zawsze z filmu - z dodanego pliku brane są tylko audio i napisy</value>
+  </data>
+  <data name="Container_OutcomeUndecidedTooltip" xml:space="preserve">
+    <value>O tym, czy obraz będzie kodowany, decyduje tryb - wybierz go w zakładce USTAWIENIA</value>
+  </data>
+  <data name="Container_VideoNewCrop" xml:space="preserve">
+    <value>nowy kadr {0}, bez kodowania</value>
+  </data>
+  <data name="Container_AlreadyAdded" xml:space="preserve">
+    <value>{0}: ścieżki tego pliku są już na liście.</value>
+  </data>
+  <data name="Log_TrimmedStart" xml:space="preserve">
+    <value>Film był wcześniej przycięty bez kodowania: dźwięk i napisy sprzed jego początku są pomijane</value>
+  </data>
+  <data name="Step_Tags" xml:space="preserve">
+    <value>[9] Opis pliku: komentarz, tagi i rok dla Szczegółów w Windows</value>
+  </data>
+  <data name="Log_TagsDone" xml:space="preserve">
+    <value>Opis pliku zapisany (właściwości pliku w Windows, zakładka Szczegóły)</value>
+  </data>
+  <data name="Log_TagsFailed" xml:space="preserve">
+    <value>Film jest gotowy, ale nie udało się zapisać jego opisu: {0}</value>
+  </data>
+  <data name="Tags_Video" xml:space="preserve">
+    <value>Wideo</value>
+  </data>
+  <data name="Tags_Encoding" xml:space="preserve">
+    <value>Kodowanie</value>
+  </data>
+  <data name="Tags_FrameRate" xml:space="preserve">
+    <value>{0:0.###} kl/s</value>
+  </data>
+  <data name="Tags_NoEncoding" xml:space="preserve">
+    <value>bez kodowania</value>
+  </data>
+  <data name="Container_YearLabel" xml:space="preserve">
+    <value>Rok</value>
+  </data>
+  <data name="Container_YearTooltip" xml:space="preserve">
+    <value>Rok wydania zapisany w pliku (Windows: właściwości, Szczegóły, Data wydania); puste = bez roku</value>
+  </data>
+  <data name="Container_NotInFile" xml:space="preserve">
+    <value>brak w pliku</value>
+  </data>
+  <data name="Container_TitleHintEdit" xml:space="preserve">
+    <value>bez tytułu</value>
+  </data>
+  <data name="Container_YearHintEdit" xml:space="preserve">
+    <value>bez roku</value>
+  </data>
+  <data name="Error_ContainerYear" xml:space="preserve">
+    <value>Rok „{0}” jest niepoprawny - wpisz cztery cyfry albo zostaw pole puste.</value>
+  </data>
+  <data name="Log_ContainerYear" xml:space="preserve">
+    <value>Rok wydania: {0}</value>
+  </data>
+  <data name="Log_ContainerYearRemoved" xml:space="preserve">
+    <value>Rok wydania usunięty</value>
+  </data>
+  <data name="Log_TagsStructured" xml:space="preserve">
+    <value>Plik ma tagi o własnej strukturze - zostały bez zmian, opis pliku i rok nie zostały dopisane</value>
+  </data>
+  <data name="Step_CheckFrameSizes" xml:space="preserve">
+    <value>Odczyt klatek źródła i sprawdzenie, czy rozmiar obrazu się nie zmienia</value>
+  </data>
+  <data name="Log_FrameSizesUnknown" xml:space="preserve">
+    <value>Nie udało się sprawdzić, czy rozmiar obrazu zmienia się w trakcie filmu: {0}</value>
+  </data>
+  <data name="Log_FrameSizesVary" xml:space="preserve">
+    <value>Rozmiar obrazu zmienia się w trakcie filmu:</value>
+  </data>
+  <data name="Log_FrameSizesCrop" xml:space="preserve">
+    <value>Kadr {0} mieści się w każdym z tych rozmiarów i zostanie wycięty ze środka obrazu. Porównanie klatek: zakładka KADR, „Porównaj rozmiary”</value>
+  </data>
+  <data name="Error_FrameSizeCrop" xml:space="preserve">
+    <value>Rozmiar obrazu zmienia się w trakcie filmu ({0}), a kadr {1} nie mieści się w najmniejszym z nich. Ustaw w zakładce KADR kadr nie większy niż {2}; „Porównaj rozmiary” pokaże te klatki obok siebie.</value>
+  </data>
+  <data name="Error_FrameSizeChanged" xml:space="preserve">
+    <value>Rozmiar obrazu zmienia się w trakcie filmu i wybrany kadr nie mieści się w mniejszym obrazie. Sprawdź film w zakładce KADR („Sprawdź cały film”) i ustaw kadr, który mieści się w każdym rozmiarze.</value>
+  </data>
+  <data name="Error_CopyCropVariable" xml:space="preserve">
+    <value>Rozmiar obrazu zmienia się w trakcie filmu, więc bez kodowania nie da się go przyciąć. Ustaw pełną klatkę w zakładce KADR albo wybierz tryb z kodowaniem.</value>
+  </data>
+  <data name="Log_DecoderErrors" xml:space="preserve">
+    <value>Źródło ma uszkodzone miejsca - ffmpeg zgłosił błędy odczytu obrazu (w liczbie {0}). Film został zakodowany do końca, ale w tych miejscach mogą być widoczne zakłócenia. Komunikaty ffmpeg:</value>
+  </data>
+  <data name="Crop_Scan" xml:space="preserve">
+    <value>Sprawdź cały film</value>
+  </data>
+  <data name="Crop_ScanCancel" xml:space="preserve">
+    <value>Przerwij sprawdzanie</value>
+  </data>
+  <data name="Crop_ScanTooltip" xml:space="preserve">
+    <value>Czyta cały plik i sprawdza, czy rozmiar obrazu nie zmienia się w trakcie filmu. Trwa ok. pół minuty na 14 GB z szybkiego dysku. Konwersja i tak robi to sama przed kodowaniem</value>
+  </data>
+  <data name="Crop_Scanning" xml:space="preserve">
+    <value>Sprawdzam rozmiar obrazu w całym filmie: {0:N0} %</value>
+  </data>
+  <data name="Crop_SizeConstant" xml:space="preserve">
+    <value>Rozmiar obrazu jest stały - sprawdzony cały film</value>
+  </data>
+  <data name="Crop_SizeConstantSampled" xml:space="preserve">
+    <value>Rozmiar obrazu jest stały w 10 sprawdzonych miejscach filmu</value>
+  </data>
+  <data name="Crop_SizesVary" xml:space="preserve">
+    <value>Liczba różnych rozmiarów obrazu w filmie: {0}</value>
+  </data>
+  <data name="Crop_SizesWarning" xml:space="preserve">
+    <value>Rozmiar obrazu zmienia się w trakcie filmu: {0}. Kadr jest wycinany ze środka każdego z nich. Największy, który mieści się wszędzie: {1}.</value>
+  </data>
+  <data name="Crop_CompareSizes" xml:space="preserve">
+    <value>Porównaj rozmiary</value>
+  </data>
+  <data name="Crop_CompareSizesTooltip" xml:space="preserve">
+    <value>Pokazuje w dużym podglądzie po jednej klatce na każdy rozmiar obrazu, obok siebie i w jednej skali</value>
+  </data>
+  <data name="Crop_CommonCrop" xml:space="preserve">
+    <value>Wspólny kadr</value>
+  </data>
+  <data name="Crop_CommonCropTooltip" xml:space="preserve">
+    <value>Ustawia największy kadr, który mieści się w każdym rozmiarze obrazu tego filmu</value>
+  </data>
+  <data name="Zoom_LoadingSizes" xml:space="preserve">
+    <value>Pobieram klatki do porównania...</value>
+  </data>
+  <data name="Zoom_SizeCrop" xml:space="preserve">
+    <value>kadr {0} x {1} - różowy obszar zostanie obcięty</value>
+  </data>
+  <data name="Zoom_SizeCropTooBig" xml:space="preserve">
+    <value>kadr {0} x {1} się tu nie mieści</value>
+  </data>
+  <data name="SizeTest_Measuring" xml:space="preserve">
+    <value>Etap 1 z 2: odczyt rozmiaru wideo w źródle  ·  {0:N0} %</value>
+  </data>
+  <data name="SizeTest_SecondStage" xml:space="preserve">
+    <value>Etap 2 z 2: </value>
+  </data>
+  <data name="SizeTest_DeltaUnknown" xml:space="preserve">
+    <value>Rozmiar wideo w źródle nie jest znany, więc nie ma z czym porównać.</value>
+  </data>
+  <data name="Settings_ApplyTitle" xml:space="preserve">
+    <value>uwzględnij pole tytuł</value>
+  </data>
+  <data name="Settings_ApplyTitleTooltip" xml:space="preserve">
+    <value>Tytuł tego pliku trafi do wszystkich (pusty - zniknie z nich). Bez zaznaczenia każdy plik zachowuje własny tytuł</value>
+  </data>
+  <data name="Settings_ApplyYear" xml:space="preserve">
+    <value>uwzględnij pole rok</value>
+  </data>
+  <data name="Settings_ApplyYearTooltip" xml:space="preserve">
+    <value>Rok tego pliku trafi do wszystkich (pusty - zniknie z nich). Bez zaznaczenia każdy plik zachowuje własny rok</value>
+  </data>
+  <data name="Settings_ApplyContainerNote" xml:space="preserve">
+    <value>Działa tylko dla plików o identycznym układzie ścieżek, np. odcinków jednego serialu. Jeśli któryś plik ma inny układ, nic nie zostanie zapisane, a program powie który.</value>
+  </data>
+  <data name="Zoom_SizeCropWhole" xml:space="preserve">
+    <value>kadr obejmuje cały obraz</value>
+  </data>
+  <data name="Help_Crop_Sizes" xml:space="preserve">
+    <value>Część filmów (np. pliki sklejone z kilku nagrań) zmienia rozmiar obrazu w trakcie. Kadr jest wtedy wycinany ze środka każdego rozmiaru, więc musi się zmieścić w najmniejszym. KADR sprawdza 10 miejsc filmu, &apos;Sprawdź cały film&apos; - wszystkie, a konwersja robi to zawsze przed kodowaniem i przerywa plik z wyjaśnieniem, jeśli kadr się nie mieści. &apos;Porównaj rozmiary&apos; pokazuje po jednej klatce na każdy rozmiar obok siebie, a &apos;Wspólny kadr&apos; ustawia największy, który pasuje wszędzie. Komunikaty ffmpeg o błędach odczytu obrazu (np. &quot;PPS changed between slices&quot;) oznaczają co innego: uszkodzone miejsce w źródle. Konwersja dochodzi wtedy do końca, a dziennik podaje, ile takich błędów było.</value>
   </data>
 </root>

@@ -10,6 +10,9 @@ public enum ConversionMode
 
     /// <summary>Budżet GB/h, 2-pass ABR.</summary>
     Size = 1,
+
+    /// <summary>Bez kodowania: obraz przepisywany bit w bit, zmienia się tylko kadr i zawartość kontenera.</summary>
+    Copy = 2,
 }
 
 /// <summary>Usuwanie przeplotu. Wartość liczbowa trafia do settings.txt (klucz "deinterlace").</summary>
@@ -69,6 +72,9 @@ public sealed record ConversionSettings
     /// null = audio, napisy, rozdziały i załączniki przepisywane ze źródła bez zmian.
     /// </summary>
     public ContainerPlan? Container { get; init; }
+
+    /// <summary>Plik jest kodowany na karcie graficznej (w trybie bez kodowania wybór GPU nie ma znaczenia).</summary>
+    public bool EncodesOnGpu => UseGpu && Mode != ConversionMode.Copy;
 
     /// <summary>Nazwa presetu dla ffmpeg, zależna od wybranego enkodera.</summary>
     public string PresetName => Presets.PresetName(UseGpu, PresetIndex);

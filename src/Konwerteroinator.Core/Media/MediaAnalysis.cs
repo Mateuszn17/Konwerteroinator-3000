@@ -13,6 +13,9 @@ public sealed record MediaAnalysis
     public int Width { get; init; }
     public int Height { get; init; }
 
+    /// <summary>Format wideo według MediaInfo, np. "HEVC", "AVC" (H.264), "MPEG Video"; pusty = nieznany.</summary>
+    public string VideoFormat { get; init; } = "";
+
     /// <summary>Długość w sekundach; null, gdy MediaInfo jej nie podał.</summary>
     public double? DurationSeconds { get; init; }
 
@@ -45,7 +48,12 @@ public sealed record MediaAnalysis
     /// <exception cref="ToolFailedException">MediaInfo nie zadziałało.</exception>
     /// <exception cref="InvalidDataException">MediaInfo nie rozpoznało pliku.</exception>
     public static async Task<MediaAnalysis> AnalyzeAsync(string mediaInfoPath, string videoPath,
-                                                        CancellationToken ct = default)
+                                                        CancellationToken ct = default) =>
+        FromJson(await ReportAsync(mediaInfoPath, videoPath, ct).ConfigureAwait(false));
+
+    /// <summary>Raport MediaInfo w formacie JSON.</summary>
+    /// <exception cref="ToolFailedException">MediaInfo nie zadziałało.</exception>
+    public static async Task<string> ReportAsync(string mediaInfoPath, string videoPath, CancellationToken ct = default)
     {
         // --Language=raw: nazwy pól i wartości bez tłumaczeń i jednostek
         // (np. Width = "3840" zamiast "3 840 pikseli").
@@ -58,7 +66,7 @@ public sealed record MediaAnalysis
             throw new ToolFailedException(string.Format(Strings.Error_MediaInfoNoOutput, Path.GetFileName(videoPath)),
                                           result.ExitCode, result.StdErr);
         }
-        return FromJson(result.StdOut);
+        return result.StdOut;
     }
 
     /// <summary>Analiza raportu MediaInfo w formacie JSON.</summary>
@@ -72,6 +80,7 @@ public sealed record MediaAnalysis
         {
             Width = ParseInt(video?.Get("Width")),
             Height = ParseInt(video?.Get("Height")),
+            VideoFormat = video?.Get("Format")?.Trim() ?? "",
             // Długość ścieżki wideo, a gdy jej brak - całego pliku
             DurationSeconds = ParseSeconds(video?.Get("Duration")) ?? ParseSeconds(general?.Get("Duration")),
             IsVariableFrameRate = string.Equals(video?.Get("FrameRate_Mode")?.Trim(), "VFR", StringComparison.OrdinalIgnoreCase),

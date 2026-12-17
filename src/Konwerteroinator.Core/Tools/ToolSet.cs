@@ -6,6 +6,7 @@ public enum Tool
     Ffmpeg,
     MediaInfo,
     MkvMerge,
+    MkvPropEdit,
     DoviTool,
     Hdr10PlusTool,
 }
@@ -20,10 +21,11 @@ public sealed class ToolSet
     public static readonly IReadOnlyList<Tool> Required = [Tool.Ffmpeg, Tool.MediaInfo, Tool.MkvMerge];
 
     /// <summary>
-    /// Narzędzia potrzebne tylko dla HDR z metadanymi dynamicznymi
-    /// (Dolby Vision, HDR10+). Bez nich takie pliki skończą się błędem.
+    /// dovi_tool i hdr10plus_tool są potrzebne tylko dla HDR z metadanymi dynamicznymi
+    /// (Dolby Vision, HDR10+) - bez nich takie pliki skończą się błędem. Bez mkvpropedit
+    /// wynik nie dostanie opisu (<see cref="Container.FileTags"/>), reszta działa.
     /// </summary>
-    public static readonly IReadOnlyList<Tool> Optional = [Tool.DoviTool, Tool.Hdr10PlusTool];
+    public static readonly IReadOnlyList<Tool> Optional = [Tool.DoviTool, Tool.Hdr10PlusTool, Tool.MkvPropEdit];
 
     /// <summary>Folder z narzędziami.</summary>
     public string Directory { get; }
@@ -41,6 +43,7 @@ public sealed class ToolSet
         Tool.Ffmpeg => "ffmpeg.exe",
         Tool.MediaInfo => "MediaInfo.exe",
         Tool.MkvMerge => "mkvmerge.exe",
+        Tool.MkvPropEdit => "mkvpropedit.exe",
         Tool.DoviTool => "dovi_tool.exe",
         Tool.Hdr10PlusTool => "hdr10plus_tool.exe",
         // Nieznana wartość enuma - błąd programisty, a nie użytkownika

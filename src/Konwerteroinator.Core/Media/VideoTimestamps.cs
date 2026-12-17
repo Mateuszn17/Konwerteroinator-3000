@@ -49,6 +49,18 @@ public sealed class VideoTimestamps
 
     public int FrameCount => Milliseconds.Count;
 
+    /// <summary>Klatki sprzed początku filmu, które muszą zostać w pliku (patrz <see cref="FromFrameCrc"/>).</summary>
+    public int HiddenFrames { get; private init; }
+
+    /// <summary>Czas pierwszej klatki filmu w osi czasu pliku - bez klatek sprzed początku.</summary>
+    public double FilmStartMs => FirstMs + HiddenFrames * HiddenFrameMs;
+
+    /// <summary>
+    /// Plik przycięty bez kodowania (lista edycji MP4): przed początkiem filmu ma dane, które
+    /// odtwarzacz pomija - obraz od ostatniej klatki kluczowej i dźwięk z tego samego czasu.
+    /// </summary>
+    public bool HasTrimmedStart => FirstPacketMs < FilmStartMs - Epsilon;
+
     /// <summary>Średnia liczba klatek na sekundę; 0, gdy klatek jest za mało.</summary>
     public double AverageFrameRate =>
         FrameCount > 1 && Milliseconds[^1] > 0 ? (FrameCount - 1) * 1000.0 / Milliseconds[^1] : 0;
@@ -95,24 +107,36 @@ public sealed class VideoTimestamps
     /// Pakiety do odrzucenia (przed początkiem listy edycji MP4) nie są klatkami filmu -
     /// dekoder ich nie oddaje, więc nie ma ich też w wyniku kodowania.
     /// </summary>
+    /// <param name="everyPacket">
+    /// Licz też pakiety do odrzucenia - przy przepisywaniu bez kodowania trafiają do wyniku jak każde inne.
+    /// Film przycięty wcześniej bez kodowania zaczyna się między klatkami kluczowymi: klatek od ostatniej
+    /// kluczowej do początku filmu nie da się usunąć (następne są zapisane jako różnice względem nich),
+    /// a MKV nie ma listy edycji, która kazałaby je pominąć. Dostają więc czasy co 1 ms tuż przed
+    /// pierwszą klatką filmu - odtwarzacz je dekoduje, ale mijają, zanim zdążą się pokazać.
+    /// </param>
     /// <exception cref="InvalidDataException">Lista bez klatek albo klatka bez czasu wyświetlenia.</exception>
-    public static VideoTimestamps FromFrameCrc(IEnumerable<string> lines)
+    public static VideoTimestamps FromFrameCrc(IEnumerable<string> lines, bool everyPacket = false)
     {
         List<string> all = [.. lines];
         double unitMs = FrameCrc.TimeUnits(all).TryGetValue(0, out double u) ? u : 1.0;   // bez nagłówka: ms (Matroska)
         List<FrameCrcPacket> packets = [.. FrameCrc.Parse(all).Where(p => p.Stream == 0)];
 
         // Liczby całkowite w jednostce pliku - różnice są dokładne, dopiero potem ms
-        List<long> pts = [.. packets.Where(p => !p.IsDiscarded).Select(p => p.Pts)];
+        List<long> pts = [.. packets.Where(p => everyPacket || !p.IsDiscarded).Select(p => p.Pts)];
         if (pts.Count == 0)
         {
             throw new InvalidDataException(string.Format(Strings.Error_TimestampsUnreadable, "-"));
         }
         pts.Sort();
 
-        long first = pts[0];
         double firstPacketMs = packets.Min(p => p.TimeMs);
-        return new VideoTimestamps([.. pts.Select(p => (p - first) * unitMs)], first * unitMs, firstPacketMs, unitMs);
+        long filmStart = packets.Where(p => !p.IsDiscarded).Select(p => p.Pts).DefaultIfEmpty(pts[0]).Min();
+        int hidden = pts.TakeWhile(p => p < filmStart).Count();
+
+        // Czasy względem pierwszej klatki; pierwsza klatka filmu wypada po 'hidden' milisekundach
+        IEnumerable<double> times = Enumerable.Range(0, hidden).Select(i => i * HiddenFrameMs)
+            .Concat(pts.Skip(hidden).Select(p => hidden * HiddenFrameMs + (p - filmStart) * unitMs));
+        return new VideoTimestamps([.. times], filmStart * unitMs - hidden * HiddenFrameMs, firstPacketMs, unitMs) { HiddenFrames = hidden };
     }
 
     /// <summary>
@@ -179,6 +203,9 @@ public sealed class VideoTimestamps
         File.WriteAllLines(temporary, ["# timestamp format v2", .. lines]);
         File.Move(temporary, path, overwrite: true);
     }
+
+    /// <summary>Odstęp klatek sprzed początku filmu - najmniejszy, jaki zapisuje MKV.</summary>
+    private const double HiddenFrameMs = 1.0;
 
     /// <summary>Margines na błędy zaokrągleń liczb zmiennoprzecinkowych.</summary>
     private const double Epsilon = 1e-6;

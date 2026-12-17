@@ -303,23 +303,8 @@ Technical details:
   <data name="Settings_BudgetDesc" xml:space="preserve">
     <value>One budget regardless of resolution - you decide how much space the material gets. You can enter e.g. 4 or 4.5. The program uses 2-pass ABR, so it hits the target size within +/-5%. As a guide: 1080p feature film 3-5 GB/h, WEB-DL series 1.5-2.5 GB/h, 720p 0.8-1.5 GB/h, 4K HDR 8-14 GB/h.</value>
   </data>
-  <data name="Settings_BudgetLine" xml:space="preserve">
-    <value>Budget {0:N2} GB/h  -&gt;  target {1:N2} Mb/s (video only)</value>
-  </data>
-  <data name="Settings_OutputLine" xml:space="preserve">
-    <value>Output {0} x {1} ({2:N2} Mpx)  -&gt;  {3:N2} Mb/s per Mpx</value>
-  </data>
-  <data name="Settings_SourceWholeFile" xml:space="preserve">
-    <value>~{0:N2} Mb/s (whole file, with audio)</value>
-  </data>
-  <data name="Settings_SourceVideo" xml:space="preserve">
-    <value>{0:N2} Mb/s video</value>
-  </data>
-  <data name="Settings_SourceLine" xml:space="preserve">
-    <value>Source: {0}  -&gt;  {1:N0}% of the original</value>
-  </data>
   <data name="Settings_BudgetWarn" xml:space="preserve">
-    <value>WARNING: the budget is higher than the source bitrate. 2-pass ABR spends the whole allocation, so the file may GROW. Lower the budget or use QUALITY mode (CRF).</value>
+    <value>The budget is higher than the source bitrate, so the file may GROW: 2-pass ABR spends the whole allocation. Lower the budget or use QUALITY mode.</value>
   </data>
   <data name="Settings_VbvLabel" xml:space="preserve">
     <value>Action-scene protection (VBV peak multiplier):</value>
@@ -876,7 +861,7 @@ Finished steps remain - the conversion can be resumed later.</value>
     <value>CROP AND PREVIEW</value>
   </data>
   <data name="Help_Crop_1" xml:space="preserve">
-    <value>After a new file is selected, the program analyzes 5 seconds of material from the frame time (the middle of the film by default) with the cropdetect filter and proposes cropping the black bars; &apos;Detect letterbox&apos; repeats this analysis - after changing the frame time, from the new point, e.g. when a dark scene happened to be in the middle of the film. The preview on the left marks in pink the area that will be cut off, and the right shows the image after cropping. The overlay refreshes live while editing the Crop field, and &apos;Generate preview&apos; grabs a frame from another point in the film. A pink area reaching into the image means cropping too much; black bars outside it - inaccurate detection. The crop can always be corrected manually (W:H format). &apos;Large preview&apos; opens the frames in a separate window at full screen height: first the original, and after scrolling right (mouse wheel, arrows, Home / End) the cropped image with white bars where it is cut. The window refreshes on every crop change, so it makes precise manual cropping easier; Esc closes it.</value>
+    <value>When the CROP tab is opened for a file for the first time, the program analyzes 5 seconds of material from the frame time (the middle of the film by default) with the cropdetect filter and proposes cropping the black bars; &apos;Detect letterbox&apos; repeats this analysis - after changing the frame time, from the new point, e.g. when a dark scene happened to be in the middle of the film. The preview on the left marks in pink the area that will be cut off, and the right shows the image after cropping. The overlay refreshes live while editing the Crop field, and &apos;Generate preview&apos; grabs a frame from another point in the film. A pink area reaching into the image means cropping too much; black bars outside it - inaccurate detection. The crop can always be corrected manually (W:H format). &apos;Large preview&apos; opens the frames in a separate window at full screen height: first the original, and after scrolling right (mouse wheel, arrows, Home / End) the cropped image with white bars where it is cut. The window refreshes on every crop change, so it makes precise manual cropping easier; Esc closes it.</value>
   </data>
   <data name="Help_Resume_Header" xml:space="preserve">
     <value>CONVERSION, RESUMING AND WORKING FILES</value>
@@ -1302,9 +1287,6 @@ Not working: GTX 10xx (Pascal), GTX 9xx and the base GTX 1650 (the TU117 chip ha
   <data name="Container_Measuring" xml:space="preserve">
     <value>measuring...</value>
   </data>
-  <data name="Container_VideoReplaced" xml:space="preserve">
-    <value>{0} · replaced with the new HEVC</value>
-  </data>
   <data name="Container_ChaptersTitle" xml:space="preserve">
     <value>Chapters: {0}</value>
   </data>
@@ -1319,9 +1301,6 @@ Not working: GTX 10xx (Pascal), GTX 9xx and the base GTX 1650 (the TU117 chip ha
   </data>
   <data name="Container_SubsImage" xml:space="preserve">
     <value>image-based</value>
-  </data>
-  <data name="Container_FromFile" xml:space="preserve">
-    <value>file: {0}</value>
   </data>
   <data name="Container_ReadFailed" xml:space="preserve">
     <value>Cannot read the container: {0}</value>
@@ -1353,9 +1332,6 @@ Not working: GTX 10xx (Pascal), GTX 9xx and the base GTX 1650 (the TU117 chip ha
   <data name="Container_NoMkvmerge" xml:space="preserve">
     <value>mkvmerge.exe is missing</value>
   </data>
-  <data name="Container_ResultVideoPlus" xml:space="preserve">
-    <value>video + {0}</value>
-  </data>
   <data name="Container_AddDialogTitle" xml:space="preserve">
     <value>Add audio or subtitle tracks</value>
   </data>
@@ -1363,7 +1339,7 @@ Not working: GTX 10xx (Pascal), GTX 9xx and the base GTX 1650 (the TU117 chip ha
     <value>Audio and subtitles|*.ac3;*.eac3;*.ec3;*.dts;*.dtshd;*.thd;*.truehd;*.mlp;*.flac;*.aac;*.m4a;*.mp3;*.mp2;*.opus;*.ogg;*.wav;*.w64;*.mka;*.srt;*.ass;*.ssa;*.sup;*.idx;*.vtt;*.mks;*.mkv;*.mp4|All files|*.*</value>
   </data>
   <data name="Container_Added" xml:space="preserve">
-    <value>{1}: tracks added: {0}.</value>
+    <value>{0}: tracks added: {1}.</value>
   </data>
   <data name="Container_AddedNothing" xml:space="preserve">
     <value>{0}: no audio or subtitle tracks.</value>
@@ -1378,10 +1354,10 @@ Not working: GTX 10xx (Pascal), GTX 9xx and the base GTX 1650 (the TU117 chip ha
     <value>COPY UNCHANGED</value>
   </data>
   <data name="Container_ModeKeepDesc" xml:space="preserve">
-    <value>Audio, subtitles, chapters and attachments go to the result exactly as in the source.</value>
+    <value>Audio, subtitles, chapters, attachments, the title and the year go to the result exactly as in the source.</value>
   </data>
   <data name="Container_ModeKeepTooltip" xml:space="preserve">
-    <value>The list below is ignored - the result gets everything from the source except the old video</value>
+    <value>The output gets all audio, subtitles, chapters and attachments from the film; the conversion mode decides about the picture</value>
   </data>
   <data name="Container_ModeEdit" xml:space="preserve">
     <value>EDIT CONTENTS</value>
@@ -1393,7 +1369,7 @@ Not working: GTX 10xx (Pascal), GTX 9xx and the base GTX 1650 (the TU117 chip ha
     <value>The result is muxed according to the list below (step [9])</value>
   </data>
   <data name="Container_Header" xml:space="preserve">
-    <value>CONTAINER CONTENTS</value>
+    <value>TRACKS, CHAPTERS AND ATTACHMENTS</value>
   </data>
   <data name="Container_Add" xml:space="preserve">
     <value>ADD FILE...</value>
@@ -1449,24 +1425,6 @@ Not working: GTX 10xx (Pascal), GTX 9xx and the base GTX 1650 (the TU117 chip ha
   <data name="Container_RemoveTooltip" xml:space="preserve">
     <value>Remove the added track from the list</value>
   </data>
-  <data name="Container_SumSource" xml:space="preserve">
-    <value>SOURCE</value>
-  </data>
-  <data name="Container_SumSourceTooltip" xml:space="preserve">
-    <value>Size of the source file</value>
-  </data>
-  <data name="Container_SumVideo" xml:space="preserve">
-    <value>SOURCE VIDEO</value>
-  </data>
-  <data name="Container_SumVideoTooltip" xml:space="preserve">
-    <value>Size of the video track in the source - the new HEVC replaces it</value>
-  </data>
-  <data name="Container_SumKept" xml:space="preserve">
-    <value>KEPT</value>
-  </data>
-  <data name="Container_SumKeptTooltip" xml:space="preserve">
-    <value>Audio, subtitles and attachments from the source that go to the result</value>
-  </data>
   <data name="Container_SumRemoved" xml:space="preserve">
     <value>REMOVED</value>
   </data>
@@ -1478,12 +1436,6 @@ Not working: GTX 10xx (Pascal), GTX 9xx and the base GTX 1650 (the TU117 chip ha
   </data>
   <data name="Container_SumAddedTooltip" xml:space="preserve">
     <value>Tracks from added files</value>
-  </data>
-  <data name="Container_SumResult" xml:space="preserve">
-    <value>RESULT (EST.)</value>
-  </data>
-  <data name="Container_SumResultTooltip" xml:space="preserve">
-    <value>SIZE mode: video from the budget (GB/h × duration) plus the rest. QUALITY mode: the video size depends on the material, so only the rest is shown</value>
   </data>
   <data name="Settings_ContainerProblem" xml:space="preserve">
     <value>Not saved - container plan: {0}</value>
@@ -1540,10 +1492,10 @@ Not working: GTX 10xx (Pascal), GTX 9xx and the base GTX 1650 (the TU117 chip ha
     <value>The CONTAINER tab lists every element of the file with its size: video, audio, subtitles, attachments (e.g. fonts for ASS subtitles) and chapters. Sizes come from the statistics written by mkvmerge and MakeMKV; files without them (made by ffmpeg, TS recordings) are measured automatically by reading the whole file - seconds on an SSD, up to a few minutes for a large file on a hard disk. The measuring runs in the background, one file at a time in the order of selection, so you can work on other files meanwhile; during the conversion it gives way to it on the disk. PRIORITIZE measures the selected file right away - the paused file continues from where it stopped afterwards. STOP ANALYSIS ends it - the sizes stay unknown, but editing works normally; ANALYZE AGAIN measures again. You do not have to wait for the measuring - saving the settings stores what is selected in the CONTAINER tab, and the measuring continues in the background. The tiles below the switch show what the result keeps, what is removed and the estimated size of the result.</value>
   </data>
   <data name="Help_Container_2" xml:space="preserve">
-    <value>By default COPY UNCHANGED is selected: the result gets everything from the source except the old video. EDIT CONTENTS works like MKVToolNix: uncheck elements to remove them, change the language, name, default and forced flags, the order (arrows) and the file title, and add tracks from other files with ADD FILE... (dubs, .srt subtitles, another .mkv). A language code in the added file&apos;s name (Film.pl.srt, Film.eng.ac3) is picked up automatically. The plan is saved with the other settings (container.json next to settings.txt) and applied when muxing in step [9]. It is checked before encoding, so a missing added file is reported at once, not after hours of work.</value>
+    <value>By default COPY UNCHANGED is selected: the result gets all audio, subtitles, chapters and attachments from the film, and the conversion mode decides about the picture. The IN THE OUTPUT column says what happens to each track: ENCODED, COPIED or SKIPPED. EDIT CONTENTS works like MKVToolNix: uncheck elements to remove them, change the language, name, default and forced flags, the order (arrows), the title and the year, and add tracks from other files with ADD FILE... (dubs, .srt subtitles, another .mkv). Each added file gets a color that also marks its tracks; the tracks of the film are gray. The picture always comes from the film, so the video of an added file is skipped. The output also gets a description visible in Windows (file properties, Details tab): the resolution, HDR type, audio and subtitles in Comments and Tags. The title and the year are taken only from the metadata of the film, never from the file name: the fields above the list show the values that were read, COPY UNCHANGED carries them over as they are, and in EDIT CONTENTS they can be corrected or entered from scratch. A language code in the added file&apos;s name (Film.pl.srt, Film.eng.ac3) is picked up automatically. The plan is saved with the other settings (container.json next to settings.txt) and applied when muxing in step [9]. It is checked before encoding, so a missing added file is reported at once, not after hours of work.</value>
   </data>
   <data name="Help_Container_3" xml:space="preserve">
-    <value>The plan is saved with the button in the SETTINGS tab, together with the other settings. &apos;Apply to all&apos; copies the conversion settings and crop by default; checking &apos;container plan&apos; also copies the plan - only to files with the same layout of audio and subtitle tracks (numbers, codecs, languages - e.g. episodes of one release). If any file has a different layout, the save is stopped with an error and nothing changes. Added files and the file title are not copied, because they belong to one film - only a removed title is removed everywhere.</value>
+    <value>The plan is saved with the button in the SETTINGS tab, together with the other settings. &apos;Apply to all&apos; copies the conversion settings and crop by default; checking &apos;container plan&apos; also copies the plan - only to files with the same layout of audio and subtitle tracks (numbers, codecs, languages - e.g. episodes of one release). If any file has a different layout, the save is stopped with an error and nothing changes. Added files are not copied, because they belong to one film. Each file keeps its own title and year unless you check &quot;include the title field&quot; or &quot;include the year field&quot; - then all of them get the value of this file (an empty one removes it everywhere).</value>
   </data>
   <data name="Container_MeasuringFile" xml:space="preserve">
     <value>{0}: measuring track sizes...</value>
@@ -1673,7 +1625,7 @@ It takes a moment.</value>
     <value>[9] Reading the frame times of the source video</value>
   </data>
   <data name="Log_SkipSourceFrames" xml:space="preserve">
-    <value>[9] source_frames.txt found - source frame times already read</value>
+    <value>[9] The source frame times have already been read</value>
   </data>
   <data name="Log_VideoStartAudio" xml:space="preserve">
     <value>Video start in the output: {0:N3} ms - relative to the audio (track {1}) the same as in the source</value>
@@ -1815,5 +1767,583 @@ It takes a moment.</value>
   </data>
   <data name="Help_Shutdown_1" xml:space="preserve">
     <value>During conversion the computer does not go to sleep when idle (the screen may still turn off and lock, unless &quot;Keep the screen on&quot; is checked), and restarts - e.g. after a Windows update - are held back: Windows shows the &quot;These apps are preventing restart&quot; screen with the reason and waits for the user to decide. No program can stop a forced restart (e.g. shutdown /f or a deadline set by company policy). The &quot;Shut down after&quot; option next to the START button shuts the computer down when the whole queue is finished (not after STOP): a window on top counts down the selected time and flashes on the taskbar; it can be cancelled or used to shut down right away. Shutdown also works on a locked computer and closes other programs without asking. The &quot;Keep the screen on&quot; option keeps the display on until the conversion ends - no display timeout and no screen saver (nor the lock that follows it).</value>
+  </data>
+  <data name="SizeTest_Header" xml:space="preserve">
+    <value>SIZE TEST</value>
+  </data>
+  <data name="SizeTest_Title" xml:space="preserve">
+    <value>Size test</value>
+  </data>
+  <data name="SizeTest_Desc" xml:space="preserve">
+    <value>Quickly encodes a few fragments of the film with the settings chosen above and estimates the size of the whole video after conversion. Leaves nothing on the disk.</value>
+  </data>
+  <data name="SizeTest_PointsLabel" xml:space="preserve">
+    <value>Sample points</value>
+  </data>
+  <data name="SizeTest_PointsTooltip" xml:space="preserve">
+    <value>How many places of the film are encoded. They are spread evenly inside the film, away from the opening and closing credits. More points = a more reliable estimate and a longer test.</value>
+  </data>
+  <data name="SizeTest_LengthLabel" xml:space="preserve">
+    <value>Fragment length</value>
+  </data>
+  <data name="SizeTest_LengthTooltip" xml:space="preserve">
+    <value>Length of the fragment taken from each point - half before the point, half after it.</value>
+  </data>
+  <data name="SizeTest_Run" xml:space="preserve">
+    <value>TEST THE SIZE</value>
+  </data>
+  <data name="SizeTest_Cancel" xml:space="preserve">
+    <value>STOP THE TEST</value>
+  </data>
+  <data name="SizeTest_RunTooltip" xml:space="preserve">
+    <value>Uses the settings from the window, also unsaved ones. The results stay on the list below until the program is closed; the same test run again replaces its previous result. If the size of the source video is not known yet, the test reads it first</value>
+  </data>
+  <data name="SizeTest_NoFile" xml:space="preserve">
+    <value>Select a file on the list to test its size.</value>
+  </data>
+  <data name="SizeTest_NotAnalyzed" xml:space="preserve">
+    <value>The length of the film could not be read - the test is not possible.</value>
+  </data>
+  <data name="SizeTest_Scope" xml:space="preserve">
+    <value>To encode: {0:N0} s of {1}</value>
+  </data>
+  <data name="SizeTest_ShortFilm" xml:space="preserve">
+    <value>The film is short - the test encodes all of it.</value>
+  </data>
+  <data name="SizeTest_BudgetInfo" xml:space="preserve">
+    <value>In SIZE mode the video will take about {0} - this follows from the budget of {1:0.##} GB/h and the length of the film. The encoder spends the whole budget, so a trial encode would add nothing. The test works in QUALITY mode.</value>
+  </data>
+  <data name="SizeTest_Progress" xml:space="preserve">
+    <value>Fragment {0} of {1}  ·  {2:N0} %  ·  time left {3}</value>
+  </data>
+  <data name="SizeTest_WaitingForCrop" xml:space="preserve">
+    <value>Waiting for the file analysis to finish - the test starts by itself in a moment...</value>
+  </data>
+  <data name="SizeTest_Converting" xml:space="preserve">
+    <value>Conversion in progress - the test is not available.</value>
+  </data>
+  <data name="SizeTest_Cancelled" xml:space="preserve">
+    <value>Test stopped.</value>
+  </data>
+  <data name="SizeTest_Failed" xml:space="preserve">
+    <value>The test failed: {0}</value>
+  </data>
+  <data name="SizeTest_NoFrames" xml:space="preserve">
+    <value>no frame could be encoded at {0}</value>
+  </data>
+  <data name="SizeTest_Restored" xml:space="preserve">
+    <value>Settings of test {0} restored. Save them to use them in the conversion.</value>
+  </data>
+  <data name="SizeTest_ColSettings" xml:space="preserve">
+    <value>SETTINGS</value>
+  </data>
+  <data name="SizeTest_ColVideo" xml:space="preserve">
+    <value>VIDEO AFTER</value>
+  </data>
+  <data name="SizeTest_ColDelta" xml:space="preserve">
+    <value>CHANGE</value>
+  </data>
+  <data name="SizeTest_Smallest" xml:space="preserve">
+    <value>SMALLEST</value>
+  </data>
+  <data name="SizeTest_WholeFilm" xml:space="preserve">
+    <value>whole film</value>
+  </data>
+  <data name="SizeTest_Denoise" xml:space="preserve">
+    <value>denoising: {0}</value>
+  </data>
+  <data name="SizeTest_DeinterlaceAlways" xml:space="preserve">
+    <value>forced deinterlacing</value>
+  </data>
+  <data name="SizeTest_DeinterlaceNever" xml:space="preserve">
+    <value>no deinterlacing</value>
+  </data>
+  <data name="SizeTest_RestoreTooltip" xml:space="preserve">
+    <value>Restore the settings of this test</value>
+  </data>
+  <data name="SizeTest_RemoveTooltip" xml:space="preserve">
+    <value>Remove this test from the list</value>
+  </data>
+  <data name="SizeTest_Footer" xml:space="preserve">
+    <value>These are estimates - the finished video may differ by a dozen or so percent. Audio and subtitles are not included, because encoding does not change them.</value>
+  </data>
+  <data name="SizeTest_BasisSource" xml:space="preserve">
+    <value>Estimated from how much the fragments shrank compared with the source.</value>
+  </data>
+  <data name="SizeTest_BasisTime" xml:space="preserve">
+    <value>Estimated from the length of the fragments - the size of the source video is not known (yet).</value>
+  </data>
+  <data name="SizeTest_BasisWhole" xml:space="preserve">
+    <value>Measured: the whole film was encoded.</value>
+  </data>
+  <data name="SizeTest_StartQuestion" xml:space="preserve">
+    <value>A size test of "{0}" is in progress. Stop it and start the conversion?</value>
+  </data>
+  <data name="SizeTest_StartAnyway" xml:space="preserve">
+    <value>Stop the test and start</value>
+  </data>
+  <data name="SizeTest_SaveBlocked" xml:space="preserve">
+    <value>A size test of "{0}" is in progress - wait for the result or stop the test to save the settings.</value>
+  </data>
+  <data name="Help_SizeTest_Header" xml:space="preserve">
+    <value>SIZE TEST - WILL THE FILE GROW?</value>
+  </data>
+  <data name="Help_SizeTest_1" xml:space="preserve">
+    <value>In QUALITY mode the size depends on the material, and a well-compressed source can even grow. The SIZE TEST card in SETTINGS checks this before the conversion: it encodes a few short fragments (2-6 points, 20-60 s each) with the settings from the window and estimates the size of the whole video from them. The points are spread evenly inside the film, so the opening and closing credits, which are easy to encode, do not spoil the result. Nothing is saved on the disk. Every test stays on the list until the program is closed, so settings can be compared; a red percentage means the video would grow. The result covers the video only and is compared with the video in the source. If its size is not known yet, the test reads it first (stage 1 of 2) - the file then gets priority in the analysis queue.</value>
+  </data>
+  <data name="Help_SizeTest_2" xml:space="preserve">
+    <value>The result is an estimate: more points and longer fragments make it more reliable. The test uses the same preset as the conversion, so with slow presets and 4K it takes a few minutes. Dolby Vision and HDR10+ metadata are not included. In SIZE mode the encoder uses the whole GB/h budget, so the size follows directly from the budget and there is nothing to test - the card only gives that number.</value>
+  </data>
+  <data name="Nav_Finished" xml:space="preserve">
+    <value>CONVERTED</value>
+  </data>
+  <data name="Settings_FileSize" xml:space="preserve">
+    <value>WHOLE FILE</value>
+  </data>
+  <data name="Settings_VideoSize" xml:space="preserve">
+    <value>VIDEO</value>
+  </data>
+  <data name="Settings_MeasuringVideo" xml:space="preserve">
+    <value>measuring... {0:N0} %</value>
+  </data>
+  <data name="Finished_Empty" xml:space="preserve">
+    <value>There are no converted files to show. Files with a finished FINAL_*.mkv appear here, except those moved to the "Converted" folder.</value>
+  </data>
+  <data name="Finished_SumCount" xml:space="preserve">
+    <value>CONVERTED FILES</value>
+  </data>
+  <data name="Finished_SumBefore" xml:space="preserve">
+    <value>TOTAL BEFORE</value>
+  </data>
+  <data name="Finished_SumAfter" xml:space="preserve">
+    <value>TOTAL AFTER</value>
+  </data>
+  <data name="Finished_SumDelta" xml:space="preserve">
+    <value>CHANGE</value>
+  </data>
+  <data name="Finished_WithoutSource" xml:space="preserve">
+    <value>The totals leave out files without a source: {0}.</value>
+  </data>
+  <data name="Finished_ColFile" xml:space="preserve">
+    <value>FILE</value>
+  </data>
+  <data name="Finished_ColBefore" xml:space="preserve">
+    <value>BEFORE</value>
+  </data>
+  <data name="Finished_ColAfter" xml:space="preserve">
+    <value>AFTER</value>
+  </data>
+  <data name="Finished_ColDelta" xml:space="preserve">
+    <value>CHANGE</value>
+  </data>
+  <data name="Finished_RowFile" xml:space="preserve">
+    <value>Whole file</value>
+  </data>
+  <data name="Finished_RowVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Finished_NoSource" xml:space="preserve">
+    <value>no source to compare with</value>
+  </data>
+  <data name="Help_Finished_Header" xml:space="preserve">
+    <value>CONVERTED FILES</value>
+  </data>
+  <data name="Help_Finished_1" xml:space="preserve">
+    <value>The CONVERTED tab shows the finished files (FINAL_*.mkv) found in the working folder and how much the whole file and the video alone changed compared with the source. It is read from the disk, so files from earlier sessions are there too. The comparison needs the source file next to the finished one - after the source is deleted only the size of the result remains. When the source has no track statistics, the size of its video is measured in the background.</value>
+  </data>
+  <data name="Finished_FolderName" xml:space="preserve">
+    <value>Converted</value>
+  </data>
+  <data name="FileStatus_MovedOut" xml:space="preserve">
+    <value>DONE (moved to the common folder)</value>
+  </data>
+  <data name="Finished_MoveAll" xml:space="preserve">
+    <value>MOVE ALL</value>
+  </data>
+  <data name="Finished_MoveSelected" xml:space="preserve">
+    <value>MOVE SELECTED ({0})</value>
+  </data>
+  <data name="Finished_MoveTooltip" xml:space="preserve">
+    <value>Moves the finished files out of the film folders into one common folder. The sources stay where they are.</value>
+  </data>
+  <data name="Finished_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Finished_Target" xml:space="preserve">
+    <value>Target folder: {0}</value>
+  </data>
+  <data name="Finished_MoveBlocked" xml:space="preserve">
+    <value>Conversion in progress - files can be moved after it finishes.</value>
+  </data>
+  <data name="Finished_Moved" xml:space="preserve">
+    <value>Moved ({0}) to: {1}</value>
+  </data>
+  <data name="Finished_MoveTitle" xml:space="preserve">
+    <value>Moving files</value>
+  </data>
+  <data name="Finished_MoveFailed" xml:space="preserve">
+    <value>These files could not be moved and stay where they were:
+
+{0}</value>
+  </data>
+  <data name="Help_Finished_2" xml:space="preserve">
+    <value>MOVE ALL and MOVE SELECTED take the finished files out of the film folders into one folder named "Converted" in the working folder. The program skips every folder with this name (also the Polish "Przekonwertowane"), so the moved files no longer appear on the lists - do not keep films to be converted there. The sources stay in their folders with the DONE status. To convert such a film again, delete converted.txt from its folder.</value>
+  </data>
+  <data name="Settings_ModeCopy" xml:space="preserve">
+    <value>NO ENCODING</value>
+  </data>
+  <data name="Settings_ModeCopyDesc" xml:space="preserve">
+    <value>Only the crop and the container change. The picture is copied bit for bit.</value>
+  </data>
+  <data name="Settings_ModeHint" xml:space="preserve">
+    <value>Choose a mode to see its settings</value>
+  </data>
+  <data name="Settings_ChooseMode" xml:space="preserve">
+    <value>Choose a conversion mode first.</value>
+  </data>
+  <data name="Copy_Header" xml:space="preserve">
+    <value>2. WHAT WILL CHANGE</value>
+  </data>
+  <data name="Copy_Desc" xml:space="preserve">
+    <value>No quality loss: the picture is neither decoded nor encoded, so it takes about as long as copying the file. After cropping, the film has the dimensions of the new crop and players open it that way. The cut edges still stay in the video data, though, so the file does not get smaller.</value>
+  </data>
+  <data name="Copy_CropLabel" xml:space="preserve">
+    <value>CROP</value>
+  </data>
+  <data name="Copy_CropNone" xml:space="preserve">
+    <value>Full frame, nothing is cut off</value>
+  </data>
+  <data name="Copy_CropInfo" xml:space="preserve">
+    <value>From {0} x {1}; cut off: top {2}, bottom {3}, left {4}, right {5}</value>
+  </data>
+  <data name="Copy_CropUnsupported" xml:space="preserve">
+    <value>This file has {0} video - without encoding the crop can be changed only in HEVC and H.264. Set the full frame in the CROP tab or choose a mode with encoding.</value>
+  </data>
+  <data name="Copy_NoFile" xml:space="preserve">
+    <value>Select a file on the list</value>
+  </data>
+  <data name="Copy_ContainerLabel" xml:space="preserve">
+    <value>CONTAINER</value>
+  </data>
+  <data name="Copy_ContainerUnchanged" xml:space="preserve">
+    <value>Unchanged</value>
+  </data>
+  <data name="Copy_ContainerEdited" xml:space="preserve">
+    <value>Edited</value>
+  </data>
+  <data name="Copy_ResultSize" xml:space="preserve">
+    <value>Result: about {0}</value>
+  </data>
+  <data name="Copy_GoToCrop" xml:space="preserve">
+    <value>GO TO CROP</value>
+  </data>
+  <data name="Copy_GoToContainer" xml:space="preserve">
+    <value>GO TO CONTAINER</value>
+  </data>
+  <data name="Budget_OfSource" xml:space="preserve">
+    <value>of the source</value>
+  </data>
+  <data name="Budget_PercentTooltip" xml:space="preserve">
+    <value>The video budget as a percentage of the source bitrate. Above 100% the file would grow.</value>
+  </data>
+  <data name="Budget_Target" xml:space="preserve">
+    <value>VIDEO TARGET</value>
+  </data>
+  <data name="Budget_TargetUnit" xml:space="preserve">
+    <value>Mb/s</value>
+  </data>
+  <data name="Budget_Size" xml:space="preserve">
+    <value>VIDEO AFTER</value>
+  </data>
+  <data name="Budget_SizeInfo" xml:space="preserve">
+    <value>for {0} of film</value>
+  </data>
+  <data name="Budget_NoFile" xml:space="preserve">
+    <value>select a file</value>
+  </data>
+  <data name="Budget_Output" xml:space="preserve">
+    <value>OUTPUT</value>
+  </data>
+  <data name="Budget_Density" xml:space="preserve">
+    <value>{0:N2} Mpx, {1:N2} Mb/s per Mpx</value>
+  </data>
+  <data name="Budget_Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Budget_SourceWholeFile" xml:space="preserve">
+    <value>Source (whole file)</value>
+  </data>
+  <data name="Budget_Budget" xml:space="preserve">
+    <value>Budget</value>
+  </data>
+  <data name="Help_Modes_Copy" xml:space="preserve">
+    <value>NO ENCODING - only the crop and the container change: tracks, languages, subtitles, attachments. The picture is copied bit for bit, so there is no quality loss and it takes minutes instead of hours. The crop is written in the header of the video stream (HEVC and H.264): from then on the film has the dimensions of the new crop and every player sees it that way, but the cut edges stay in the data, so the file does not get smaller. Ordinary 1080p video works the same way - it is stored as 1088 lines. The resolution cannot be changed this way - that always needs encoding. The edges are rounded to 2 pixels (4 for interlaced video).</value>
+  </data>
+  <data name="Anim_CopyCrop" xml:space="preserve">
+    <value>The picture is copied bit for bit - only the crop in the stream header changes</value>
+  </data>
+  <data name="Anim_CopyDolbyVision" xml:space="preserve">
+    <value>Dolby Vision metadata is matched to the new crop</value>
+  </data>
+  <data name="Log_ModeCopy" xml:space="preserve">
+    <value>Mode: No encoding (only the crop and the container change)</value>
+  </data>
+  <data name="Log_CopyNoCrop" xml:space="preserve">
+    <value>Crop: full frame - the video track goes to the result straight from the source</value>
+  </data>
+  <data name="Log_CopyCrop" xml:space="preserve">
+    <value>Crop in the stream header: {0} (cut off: left {1}, right {2}, top {3}, bottom {4})</value>
+  </data>
+  <data name="Log_CopySync" xml:space="preserve">
+    <value>Audio and video aligned as in the source: {0} ms</value>
+  </data>
+  <data name="Step_CopyCrop" xml:space="preserve">
+    <value>[1] Copying the video with the new crop</value>
+  </data>
+  <data name="Step_CopyDolbyVision" xml:space="preserve">
+    <value>[6] Matching Dolby Vision metadata to the crop</value>
+  </data>
+  <data name="Error_CopyCropUnsupported" xml:space="preserve">
+    <value>The crop cannot be changed without encoding in {0} video (only HEVC and H.264). Set the full frame or choose a mode with encoding.</value>
+  </data>
+  <data name="Error_CopyVideoStart" xml:space="preserve">
+    <value>The video in the result starts {0:N3} ms away from the expected place - the file was rejected.</value>
+  </data>
+  <data name="Step_DvArea" xml:space="preserve">
+    <value>[6] Matching the Dolby Vision picture area to the new crop</value>
+  </data>
+  <data name="Log_DvArea" xml:space="preserve">
+    <value>Picture area in the Dolby Vision metadata (cut from left / right / top / bottom): {0} -&gt; {1}</value>
+  </data>
+  <data name="Log_DvAreaUnchanged" xml:space="preserve">
+    <value>The picture area in the Dolby Vision metadata fits the new crop - no changes</value>
+  </data>
+  <data name="Error_DvArea" xml:space="preserve">
+    <value>dovi_tool could not match the Dolby Vision picture area: {0}</value>
+  </data>
+  <data name="Log_HiddenFrames" xml:space="preserve">
+    <value>The frames from before the start of the film (count: {0}) stay in the file, because the picture that follows depends on them, but they pass within {0} ms</value>
+  </data>
+  <data name="Container_SourcesHeader" xml:space="preserve">
+    <value>SOURCE FILES</value>
+  </data>
+  <data name="Container_SourcesHint" xml:space="preserve">
+    <value>The color of a file marks its tracks on the list below</value>
+  </data>
+  <data name="Container_SourceFilm" xml:space="preserve">
+    <value>FILM</value>
+  </data>
+  <data name="Container_SourceAdded" xml:space="preserve">
+    <value>ADDED</value>
+  </data>
+  <data name="Container_SourceInfo" xml:space="preserve">
+    <value>{0} · tracks: {1}</value>
+  </data>
+  <data name="Container_SourceMissing" xml:space="preserve">
+    <value>the file cannot be read</value>
+  </data>
+  <data name="Container_SourceUsed" xml:space="preserve">
+    <value>in the output: {0} of {1}</value>
+  </data>
+  <data name="Container_RemoveSourceTooltip" xml:space="preserve">
+    <value>Remove the added file from the list together with its tracks</value>
+  </data>
+  <data name="Container_ColKind" xml:space="preserve">
+    <value>TYPE</value>
+  </data>
+  <data name="Container_ColDetails" xml:space="preserve">
+    <value>CODEC AND DETAILS</value>
+  </data>
+  <data name="Container_ColOutcome" xml:space="preserve">
+    <value>IN THE OUTPUT</value>
+  </data>
+  <data name="Container_ColSize" xml:space="preserve">
+    <value>SIZE</value>
+  </data>
+  <data name="Container_ColOrder" xml:space="preserve">
+    <value>ORDER</value>
+  </data>
+  <data name="Container_OutcomeEncoded" xml:space="preserve">
+    <value>ENCODED</value>
+  </data>
+  <data name="Container_OutcomeCopied" xml:space="preserve">
+    <value>COPIED</value>
+  </data>
+  <data name="Container_OutcomeSkipped" xml:space="preserve">
+    <value>SKIPPED</value>
+  </data>
+  <data name="Container_OutcomeUndecided" xml:space="preserve">
+    <value>CHOOSE MODE</value>
+  </data>
+  <data name="Container_OutcomeEncodedTooltip" xml:space="preserve">
+    <value>The picture of the film will be encoded again - according to the mode and settings from the SETTINGS tab</value>
+  </data>
+  <data name="Container_OutcomeCopiedTooltip" xml:space="preserve">
+    <value>Goes to the output with no change in quality</value>
+  </data>
+  <data name="Container_OutcomeSkippedTooltip" xml:space="preserve">
+    <value>Will not go to the output</value>
+  </data>
+  <data name="Container_OutcomeOtherVideoTooltip" xml:space="preserve">
+    <value>The picture in the output always comes from the film - only audio and subtitles are taken from an added file</value>
+  </data>
+  <data name="Container_OutcomeUndecidedTooltip" xml:space="preserve">
+    <value>The mode decides whether the picture is encoded - choose it in the SETTINGS tab</value>
+  </data>
+  <data name="Container_VideoNewCrop" xml:space="preserve">
+    <value>new crop {0}, no encoding</value>
+  </data>
+  <data name="Container_AlreadyAdded" xml:space="preserve">
+    <value>{0}: the tracks of this file are already on the list.</value>
+  </data>
+  <data name="Log_TrimmedStart" xml:space="preserve">
+    <value>The film was trimmed earlier without encoding: audio and subtitles from before its start are skipped</value>
+  </data>
+  <data name="Step_Tags" xml:space="preserve">
+    <value>[9] File description: comment, tags and year for Details in Windows</value>
+  </data>
+  <data name="Log_TagsDone" xml:space="preserve">
+    <value>File description saved (file properties in Windows, Details tab)</value>
+  </data>
+  <data name="Log_TagsFailed" xml:space="preserve">
+    <value>The film is ready, but its description could not be saved: {0}</value>
+  </data>
+  <data name="Tags_Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Tags_Encoding" xml:space="preserve">
+    <value>Encoding</value>
+  </data>
+  <data name="Tags_FrameRate" xml:space="preserve">
+    <value>{0:0.###} fps</value>
+  </data>
+  <data name="Tags_NoEncoding" xml:space="preserve">
+    <value>no encoding</value>
+  </data>
+  <data name="Container_YearLabel" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="Container_YearTooltip" xml:space="preserve">
+    <value>Release year saved in the file (Windows: properties, Details); empty = no year</value>
+  </data>
+  <data name="Container_NotInFile" xml:space="preserve">
+    <value>not in the file</value>
+  </data>
+  <data name="Container_TitleHintEdit" xml:space="preserve">
+    <value>no title</value>
+  </data>
+  <data name="Container_YearHintEdit" xml:space="preserve">
+    <value>no year</value>
+  </data>
+  <data name="Error_ContainerYear" xml:space="preserve">
+    <value>The year &quot;{0}&quot; is not valid - enter four digits or leave the field empty.</value>
+  </data>
+  <data name="Log_ContainerYear" xml:space="preserve">
+    <value>Release year: {0}</value>
+  </data>
+  <data name="Log_ContainerYearRemoved" xml:space="preserve">
+    <value>Release year removed</value>
+  </data>
+  <data name="Log_TagsStructured" xml:space="preserve">
+    <value>The file has tags with their own structure - they were left unchanged, the file description and the year were not added</value>
+  </data>
+  <data name="Step_CheckFrameSizes" xml:space="preserve">
+    <value>Reading the source frames and checking that the picture size does not change</value>
+  </data>
+  <data name="Log_FrameSizesUnknown" xml:space="preserve">
+    <value>Could not check whether the picture size changes during the film: {0}</value>
+  </data>
+  <data name="Log_FrameSizesVary" xml:space="preserve">
+    <value>The picture size changes during the film:</value>
+  </data>
+  <data name="Log_FrameSizesCrop" xml:space="preserve">
+    <value>The crop {0} fits in each of these sizes and will be cut from the center of the picture. Frame comparison: CROP tab, &quot;Compare sizes&quot;</value>
+  </data>
+  <data name="Error_FrameSizeCrop" xml:space="preserve">
+    <value>The picture size changes during the film ({0}), and the crop {1} does not fit in the smallest of them. In the CROP tab set a crop not larger than {2}; &quot;Compare sizes&quot; shows these frames side by side.</value>
+  </data>
+  <data name="Error_FrameSizeChanged" xml:space="preserve">
+    <value>The picture size changes during the film and the chosen crop does not fit in the smaller picture. Check the film in the CROP tab (&quot;Check the whole film&quot;) and set a crop that fits in every size.</value>
+  </data>
+  <data name="Error_CopyCropVariable" xml:space="preserve">
+    <value>The picture size changes during the film, so it cannot be cropped without encoding. Set the full frame in the CROP tab or choose a mode with encoding.</value>
+  </data>
+  <data name="Log_DecoderErrors" xml:space="preserve">
+    <value>The source has damaged places - ffmpeg reported picture reading errors (count: {0}). The film was encoded to the end, but artifacts may be visible there. ffmpeg messages:</value>
+  </data>
+  <data name="Crop_Scan" xml:space="preserve">
+    <value>Check the whole film</value>
+  </data>
+  <data name="Crop_ScanCancel" xml:space="preserve">
+    <value>Stop checking</value>
+  </data>
+  <data name="Crop_ScanTooltip" xml:space="preserve">
+    <value>Reads the whole file and checks whether the picture size changes during the film. Takes about half a minute per 14 GB from a fast disk. The conversion does it by itself before encoding anyway</value>
+  </data>
+  <data name="Crop_Scanning" xml:space="preserve">
+    <value>Checking the picture size in the whole film: {0:N0} %</value>
+  </data>
+  <data name="Crop_SizeConstant" xml:space="preserve">
+    <value>The picture size is constant - the whole film was checked</value>
+  </data>
+  <data name="Crop_SizeConstantSampled" xml:space="preserve">
+    <value>The picture size is constant in the 10 checked places of the film</value>
+  </data>
+  <data name="Crop_SizesVary" xml:space="preserve">
+    <value>Number of different picture sizes in the film: {0}</value>
+  </data>
+  <data name="Crop_SizesWarning" xml:space="preserve">
+    <value>The picture size changes during the film: {0}. The crop is cut from the center of each of them. The largest one that fits everywhere: {1}.</value>
+  </data>
+  <data name="Crop_CompareSizes" xml:space="preserve">
+    <value>Compare sizes</value>
+  </data>
+  <data name="Crop_CompareSizesTooltip" xml:space="preserve">
+    <value>Shows one frame for each picture size in the large preview, side by side and at the same scale</value>
+  </data>
+  <data name="Crop_CommonCrop" xml:space="preserve">
+    <value>Common crop</value>
+  </data>
+  <data name="Crop_CommonCropTooltip" xml:space="preserve">
+    <value>Sets the largest crop that fits in every picture size of this film</value>
+  </data>
+  <data name="Zoom_LoadingSizes" xml:space="preserve">
+    <value>Getting the frames to compare...</value>
+  </data>
+  <data name="Zoom_SizeCrop" xml:space="preserve">
+    <value>crop {0} x {1} - the pink area will be cut off</value>
+  </data>
+  <data name="Zoom_SizeCropTooBig" xml:space="preserve">
+    <value>the crop {0} x {1} does not fit here</value>
+  </data>
+  <data name="SizeTest_Measuring" xml:space="preserve">
+    <value>Stage 1 of 2: reading the size of the source video  ·  {0:N0} %</value>
+  </data>
+  <data name="SizeTest_SecondStage" xml:space="preserve">
+    <value>Stage 2 of 2: </value>
+  </data>
+  <data name="SizeTest_DeltaUnknown" xml:space="preserve">
+    <value>The size of the source video is not known, so there is nothing to compare with.</value>
+  </data>
+  <data name="Settings_ApplyTitle" xml:space="preserve">
+    <value>include the title field</value>
+  </data>
+  <data name="Settings_ApplyTitleTooltip" xml:space="preserve">
+    <value>The title of this file goes to all of them (empty - it disappears from them). Unchecked: each file keeps its own title</value>
+  </data>
+  <data name="Settings_ApplyYear" xml:space="preserve">
+    <value>include the year field</value>
+  </data>
+  <data name="Settings_ApplyYearTooltip" xml:space="preserve">
+    <value>The year of this file goes to all of them (empty - it disappears from them). Unchecked: each file keeps its own year</value>
+  </data>
+  <data name="Settings_ApplyContainerNote" xml:space="preserve">
+    <value>Works only for files with an identical track layout, e.g. episodes of one series. If any file has a different layout, nothing is saved and the program says which one.</value>
+  </data>
+  <data name="Zoom_SizeCropWhole" xml:space="preserve">
+    <value>the crop covers the whole picture</value>
+  </data>
+  <data name="Help_Crop_Sizes" xml:space="preserve">
+    <value>Some films (e.g. files joined from several recordings) change the picture size along the way. The crop is then cut from the center of each size, so it has to fit in the smallest one. CROP checks 10 places of the film, &apos;Check the whole film&apos; - all of it, and the conversion always does it before encoding and stops the file with an explanation if the crop does not fit. &apos;Compare sizes&apos; shows one frame for each size side by side, and &apos;Common crop&apos; sets the largest one that fits everywhere. ffmpeg messages about picture reading errors (e.g. &quot;PPS changed between slices&quot;) mean something else: a damaged place in the source. The conversion then runs to the end and the log says how many such errors there were.</value>
   </data>
 </root>

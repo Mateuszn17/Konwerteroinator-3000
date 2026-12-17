@@ -94,8 +94,12 @@ public static class SettingsFile
 
         return new ConversionSettings
         {
-            // Każda wartość różna od 0 oznacza tryb Rozmiar
-            Mode = Int(s, KeyMode, 0) == 0 ? ConversionMode.Quality : ConversionMode.Size,
+            Mode = Int(s, KeyMode, 0) switch
+            {
+                0 => ConversionMode.Quality,
+                2 => ConversionMode.Copy,
+                _ => ConversionMode.Size,
+            },
             Crop = s.GetValueOrDefault(KeyCrop, defaults.Crop),
             Crf = Int(s, KeyCrf, defaults.Crf),
             PresetIndex = Int(s, KeyPreset, defaults.PresetIndex),

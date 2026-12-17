@@ -80,26 +80,35 @@ START. Kolejka sama przejdzie przez wszystkie pliki — na procesorze (x265) alb
 **HDR bez kompromisów**
 - automatyczne wykrywanie HDR10, HDR10+ i Dolby Vision (MediaInfo);
 - Dolby Vision: RPU wyciągane przez `dovi_tool`, profile inne niż 8 konwertowane do **profilu 8.1**
-  (zgodny z telewizorami), po kodowaniu wstrzykiwane z powrotem;
+  (zgodny z telewizorami), po kodowaniu wstrzykiwane z powrotem, a opis aktywnego obszaru obrazu jest przeliczany
+  na nowy kadr i rozdzielczość;
 - HDR10+: metadane dynamiczne przez `hdr10plus_tool` (JSON) — także razem z Dolby Vision w jednym pliku;
 - mastering display i MaxCLL czytane ze źródła; przy NVENC, który ich nie zapisuje, trafiają do nagłówka
   ścieżki MKV.
 
-**Dwa tryby kodowania**
+**Trzy tryby**
 - **JAKOŚĆ** — stały CRF, rozmiar wynika z materiału; przy GPU CRF jest mapowany na skalę CQ NVENC;
 - **ROZMIAR** — budżet w GB na godzinę (2-pass ABR, ±5%) z ochroną scen akcji (profile VBV);
   panel na żywo przelicza budżet na Mb/s i Mb/s na megapiksel i ostrzega, gdy wynik byłby większy niż źródło;
+- **BEZ KODOWANIA** — zmienia się tylko kadr i zawartość kontenera, a obraz jest przepisywany bit w bit
+  (przycięcie w nagłówku strumienia HEVC i H.264);
+- **test rozmiaru** — szybkie kodowanie kilku fragmentów pokazuje przed konwersją, ile zajmie wideo; próby z różnymi
+  ustawieniami zostają na liście do porównania;
 - presety x265 i NVENC, odszumianie (hqdn3d), skalowanie w dół do Full HD / HD, automatyczne usuwanie
   przeplotu (yadif) dla nagrań telewizyjnych.
 
 **Kadr**
 - wykrywanie czarnych pasów (cropdetect) z podglądem klatki: obszar do obcięcia zaznaczany na żywo przy
-  ręcznej edycji, duży podgląd oryginału i kadru na pełną wysokość ekranu.
+  ręcznej edycji, duży podgląd oryginału i kadru na pełną wysokość ekranu;
+- filmy, w których rozmiar obrazu zmienia się w trakcie, są wykrywane przed kodowaniem, a klatki różnych rozmiarów
+  można porównać obok siebie.
 
 **Kontener — jak MKVToolNix, tylko przed konwersją**
-- wybór, kolejność, język, nazwa i flagi (domyślna / wymuszona) ścieżek audio i napisów;
+- wybór, kolejność, język, nazwa i flagi (domyślna / wymuszona) ścieżek audio i napisów; przy każdej widać, czy będzie
+  kodowana, kopiowana czy pominięta;
 - dodawanie ścieżek z innych plików (lektor, `.srt`, `.ac3`) z językiem rozpoznawanym z nazwy (`Film.pl.srt`);
-- załączniki, rozdziały i tytuł, z **rozmiarem każdego elementu** — mierzonym w tle, gdy plik nie ma statystyk;
+  każdy plik ma swój kolor;
+- załączniki, rozdziały, tytuł i rok, z **rozmiarem każdego elementu** — mierzonym w tle, gdy plik nie ma statystyk;
 - plan kontenera kopiowany na wszystkie odcinki o tym samym układzie ścieżek.
 
 **Kolejka, której można zaufać**
@@ -116,6 +125,8 @@ START. Kolejka sama przejdzie przez wszystkie pliki — na procesorze (x265) alb
   Windows jest wstrzymany, a po zakończeniu można go **automatycznie wyłączyć** (z odliczaniem i możliwością anulowania).
 
 **Wygoda**
+- zakładka PRZEKONWERTOWANE: rozmiary przed i po, przenoszenie gotowych filmów do wspólnego folderu;
+- gotowy plik ma opis widoczny we właściwościach w Windows (Szczegóły): rozdzielczość, rodzaj HDR, audio, napisy;
 - interfejs po **polsku i angielsku** (język Windows albo wybrany w POMOC);
 - ciemny motyw OLED, wbudowana pomoc z objaśnieniem każdego ustawienia;
 - wersja **portable** — jeden folder, bez instalowania .NET.
@@ -185,7 +196,7 @@ src\Konwerteroinator.Core\           cała logika bez interfejsu: analiza, filtr
 src\Konwerteroinator.Localization\   teksty programu (Strings.resx - angielski, Strings.pl.resx - polski)
 src\Konwerteroinator.Launcher\       program startowy wydania portable (.NET Framework 4.8)
 scripts\                             wydanie portable, ikona, klipy testowe (SDR, HDR10, DV, HDR10+, TS z przeplotem)
-apps\                                ffmpeg, mkvmerge, MediaInfo, dovi_tool, hdr10plus_tool (Git LFS)
+apps\                                ffmpeg, mkvmerge, mkvpropedit, MediaInfo, dovi_tool, hdr10plus_tool (Git LFS)
 ```
 
 Core nie zależy od WPF — postęp trafia do okna przez `IProgress<T>`, procesy narzędzi są uruchamiane
@@ -200,6 +211,7 @@ bez zmian, na licencjach swoich autorów:
 |---|---|---|---|
 | [FFmpeg](https://ffmpeg.org/) (kompilacja [BtbN](https://github.com/BtbN/FFmpeg-Builds)) | N-117208 (2024-09-27) | GPL v3 | dekodowanie, filtry, x265, NVENC |
 | [MKVToolNix](https://mkvtoolnix.download/) — mkvmerge | 88.0 | GPL v2 | składanie MKV |
+| [MKVToolNix](https://mkvtoolnix.download/) — mkvpropedit | 104.0 | GPL v2 | opis pliku (tytuł, komentarz, tagi) |
 | [MediaInfo](https://mediaarea.net/MediaInfo) | 23.11 | BSD-2-Clause | analiza plików |
 | [dovi_tool](https://github.com/quietvoid/dovi_tool) | 108f789 | MIT | metadane Dolby Vision |
 | [hdr10plus_tool](https://github.com/quietvoid/hdr10plus_tool) | 1.6.0 | MIT | metadane HDR10+ |
@@ -233,15 +245,20 @@ every file on the CPU (x265) or on an NVIDIA GPU (NVENC).
 ### Features
 
 - **HDR done right** — HDR10, HDR10+ and Dolby Vision detected automatically; DV RPU converted to
-  **profile 8.1** and re-injected (`dovi_tool`), HDR10+ preserved (`hdr10plus_tool`), also both in one file;
+  **profile 8.1** and re-injected (`dovi_tool`) with the active area matched to the new crop, HDR10+ preserved (`hdr10plus_tool`), also both in one file;
   mastering display and MaxCLL read from the source (written to the MKV track header for NVENC).
-- **Two encoding modes** — **QUALITY** (constant CRF, mapped to NVENC CQ on the GPU) and **SIZE** (GB per
-  hour budget, 2-pass ABR within ±5%, VBV protection for action scenes) with a live bitrate preview.
+- **Three modes** — **QUALITY** (constant CRF, mapped to NVENC CQ on the GPU), **SIZE** (GB per hour budget,
+  2-pass ABR within ±5%, VBV protection for action scenes) with a live bitrate preview, and **NO ENCODING**
+  (only the crop and the container change, the picture is copied bit for bit).
+- **Size test** — encodes a few short fragments and estimates the size of the video before the conversion.
 - **Filters** — automatic deinterlacing (yadif) for TV recordings, letterbox detection with a live crop
-  preview, downscaling to Full HD / HD, denoising.
+  preview, downscaling to Full HD / HD, denoising; films whose picture size changes along the way are caught
+  before encoding.
 - **Container editor, MKVToolNix-style** — pick, reorder, rename and flag audio and subtitle tracks, add
-  tracks from other files (language taken from `Movie.en.srt`), attachments, chapters and title — with the
+  tracks from other files (language taken from `Movie.en.srt`), attachments, chapters, title and year — with the
   size of every element, measured in the background when the file has no statistics tags.
+- **Finished files** — sizes before and after, moving results to one folder, and a description of every file
+  visible in Windows file properties (Details).
 - **A queue you can trust** — 10 resumable steps per file (even after a power cut), frame timestamps carried
   over from the source and **verified frame by frame after muxing** so audio never drifts (variable frame
   rate game recordings included), pause / stop, NVENC check before start.
@@ -283,7 +300,7 @@ builds a self-contained portable release in `Wydania\Konwerteroinator 3000\`.
 
 ### Third-party tools
 
-FFmpeg (GPL v3), MKVToolNix mkvmerge (GPL v2), MediaInfo (BSD-2-Clause), dovi_tool (MIT) and hdr10plus_tool
+FFmpeg (GPL v3), MKVToolNix mkvmerge and mkvpropedit (GPL v2), MediaInfo (BSD-2-Clause), dovi_tool (MIT) and hdr10plus_tool
 (MIT) are shipped unmodified in `apps\` under their own licenses — see the table in the
 [Polish section](#narzędzia-zewnętrzne). Dolby Vision is a trademark of Dolby Laboratories; this project is not
 affiliated with Dolby or with the authors of these tools.

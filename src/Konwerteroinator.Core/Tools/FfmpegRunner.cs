@@ -118,7 +118,7 @@ public static class FfmpegRunner
         if (process.ExitCode != 0)
         {
             string tail = string.Join(" | ", ProcessRunner.LastLines(errors, 6));
-            throw new ToolFailedException(string.Format(Strings.Error_FfmpegFailed, process.ExitCode, tail),
+            throw new ToolFailedException(FfmpegMessages.Explain(errors) ?? string.Format(Strings.Error_FfmpegFailed, process.ExitCode, tail),
                                           process.ExitCode, errors);
         }
 

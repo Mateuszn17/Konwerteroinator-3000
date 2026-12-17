@@ -221,6 +221,32 @@ public partial class MainWindow
     //  Opis pod animacją albo obok niej
     // ---------------------------------------------------------------------
 
+    /// <summary>
+    /// Najmniejsza sensowna wysokość sekcji PRZEBIEG KONWERSJI (z nagłówkiem): scena ma wtedy mniej więcej
+    /// połowę swojego rozmiaru i dalej da się z niej coś odczytać, a w dzienniku mieści się kilka wpisów.
+    /// </summary>
+    private const double MinStageSectionHeight = 205;
+
+    private void ConvertPanel_SizeChanged(object sender, SizeChangedEventArgs e) => FitConvertPanel();
+
+    /// <summary>
+    /// Zawartość KONWERSJI wypełnia zakładkę co do piksela - przebieg konwersji dostaje to, co zostaje pod
+    /// postępem i wskaźnikami. Gdyby miał być niższy niż minimum, zawartość jest wyższa od zakładki i się przewija.
+    /// </summary>
+    private void FitConvertPanel()
+    {
+        double above = HeightWithMargin(CardProgress) + HeightWithMargin(CardStats);
+        double available = PanelConvert.ActualHeight;
+        if (available <= 0 || CardStats.ActualHeight <= 0) return;
+
+        double needed = above + MinStageSectionHeight;
+        bool scrolls = needed > available;
+        GridConvert.Height = scrolls ? needed : available;
+        GridConvert.Margin = new Thickness(0, 0, scrolls ? 6 : 0, 0);   // odstęp od paska przewijania, jak w innych zakładkach
+
+        static double HeightWithMargin(FrameworkElement card) => card.ActualHeight + card.Margin.Top + card.Margin.Bottom;
+    }
+
     private void StageView_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyCaptionLayout();
 
     /// <summary>

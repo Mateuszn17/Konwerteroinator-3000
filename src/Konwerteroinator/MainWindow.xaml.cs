@@ -49,8 +49,10 @@ public partial class MainWindow : Window
         _sizeQueue.Changed += SizeQueue_Changed;
 
         LstFiles.ItemsSource = _files;
+        LstFinished.ItemsSource = _finished;
         _dashboardTimer.Tick += DashboardTimer_Tick;
         InitializeSettingsPanel();
+        InitializeSizeTest();
         InitializeLanguageList();
         InitializeShutdownOption();
         ShowContainerNoSelection();
@@ -60,6 +62,8 @@ public partial class MainWindow : Window
         TxtPercent.Text = $"{0.0:N1} %";   // separator dziesiętny według języka
         StartTitleGradient();
         ShowPanel(PanelSettings);
+
+        StateChanged += (_, _) => UpdateModeDots();   // zminimalizowane okno nie rysuje tła
 
         _uiReady = true;
         UpdateModeUi();
@@ -133,8 +137,10 @@ public partial class MainWindow : Window
 
         _closing = true;
         _previewCts?.Cancel();
+        _scanCts?.Cancel();
         _containerCts?.Cancel();
         _sizeQueue.CancelAll();   // zabija też wstrzymane pomiary
+        _sizeTest?.Cts.Cancel();
         _zoomWindow?.Close();   // okno bez właściciela - samo by się nie zamknęło i trzymało program przy życiu
         _dashboardTimer.Stop();
         _gpuMonitor?.Dispose();
@@ -151,6 +157,12 @@ public partial class MainWindow : Window
         else if (sender == BtnNavPreview) ShowPanel(PanelPreview);
         else if (sender == BtnNavContainer) ShowPanel(PanelContainer);
         else if (sender == BtnNavConvert) ShowPanel(PanelConvert);
+        else if (sender == BtnNavFinished)
+        {
+            ShowPanel(PanelFinished);
+            UpdateFinished();
+            StartReadingFinished();   // rozmiary wideo czytane dopiero, gdy są potrzebne
+        }
         else if (sender == BtnNavHelp) ShowPanel(PanelHelp);
     }
 
@@ -163,7 +175,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void WarmUpPanels()
     {
-        FrameworkElement[] panels = [PanelPreview, PanelContainer, PanelConvert, PanelHelp];
+        FrameworkElement[] panels = [PanelPreview, PanelContainer, PanelConvert, PanelFinished, PanelHelp];
         foreach (FrameworkElement panel in panels) panel.Visibility = Visibility.Hidden;
 
         Dispatcher.InvokeAsync(() =>
@@ -187,6 +199,7 @@ public partial class MainWindow : Window
             (PanelPreview, BtnNavPreview),
             (PanelContainer, BtnNavContainer),
             (PanelConvert, BtnNavConvert),
+            (PanelFinished, BtnNavFinished),
             (PanelHelp, BtnNavHelp),
         ];
 
@@ -198,6 +211,7 @@ public partial class MainWindow : Window
             tab.Foreground = active ? NavActiveText : NavInactiveText;
         }
         Anim.FadeSlideIn(panel, fromY: 12, ms: 260);
+        if (panel == PanelPreview) StartRequestedPreview();   // kadr jest analizowany dopiero po wejściu w zakładkę
     }
 
     // ---------------------------------------------------------------------
@@ -366,6 +380,21 @@ public partial class MainWindow : Window
 
     private void ShowMessage(string text, string? title = null, MessageBoxImage icon = MessageBoxImage.Information) =>
         MessageDialog.Show(this, text, title, MessageBoxButton.OK, icon);
+
+    /// <summary>
+    /// Komunikat z listą problemów (po jednym na plik). Okno rośnie z treścią,
+    /// więc długa lista (np. cały sezon) jest skracana - inaczej przycisk
+    /// wypadłby poza ekran.
+    /// </summary>
+    /// <param name="format">Treść z miejscem {0} na listę.</param>
+    private void ShowProblems(string format, List<string> problems, string title)
+    {
+        const int MaxListed = 8;
+        List<string> lines = [.. problems.Take(MaxListed).Select(p => "•  " + p)];
+        if (problems.Count > MaxListed) lines.Add(string.Format(Strings.ApplyAll_ProblemMore, problems.Count - MaxListed));
+
+        ShowMessage(string.Format(format, string.Join("\n", lines)), title, MessageBoxImage.Error);
+    }
 
     /// <param name="yes">Napis przycisku "Tak", np. "Przełącz na CPU"; null = napisy standardowe (Tak / Nie).</param>
     private bool AskYesNo(string text, string? title = null, MessageBoxImage icon = MessageBoxImage.Question,

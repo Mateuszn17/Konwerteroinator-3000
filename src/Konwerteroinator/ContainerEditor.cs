@@ -21,6 +21,22 @@ public enum ContainerRowKind
     Chapters,
 }
 
+/// <summary>Co stanie się z elementem przy składaniu pliku wynikowego.</summary>
+public enum ContainerOutcome
+{
+    /// <summary>Przepisany bez zmian.</summary>
+    Copied,
+
+    /// <summary>Kodowany od nowa (wideo w trybach JAKOŚĆ i ROZMIAR).</summary>
+    Encoded,
+
+    /// <summary>Nie trafi do wyniku.</summary>
+    Skipped,
+
+    /// <summary>Wideo, dopóki nie wybrano trybu konwersji.</summary>
+    Undecided,
+}
+
 /// <summary>
 /// Wiersz listy w zakładce KONTENER: ścieżka, załącznik albo rozdziały.
 /// Kontrolki w wierszu są powiązane z właściwościami ({Binding Keep} itd.)
@@ -32,10 +48,9 @@ public sealed class ContainerRow : INotifyPropertyChanged
     /// <summary>Szerokość paska udziału w rozmiarze pliku (px) - ta sama co w XAML.</summary>
     public const double SizeBarMaxWidth = 72;
 
-    private static readonly Brush VideoBrush = Anim.ToBrush("#A1A1AA");
-    private static readonly Brush AudioBrush = Anim.ToBrush("#F87171");
-    private static readonly Brush SubtitlesBrush = Anim.ToBrush("#EAEAEA");
-    private static readonly Brush OtherBrush = Anim.ToBrush("#8A8A8A");
+    private static readonly Brush EncodedText = Anim.ToBrush("#F87171"), EncodedLine = Anim.ToBrush("#EF4444");
+    private static readonly Brush CopiedText = Anim.ToBrush("#D4D4D8"), CopiedLine = Anim.ToBrush("#3A3A3A");
+    private static readonly Brush SkippedText = Anim.ToBrush("#7A7A7A"), SkippedLine = Anim.ToBrush("#242424");
 
     private bool _keep = true;
     private TrackLanguage _language = TrackLanguages.Find(TrackLanguages.Undetermined);
@@ -46,6 +61,8 @@ public sealed class ContainerRow : INotifyPropertyChanged
     private double _sizeShare;
     private bool _isEditable;
     private bool _isMeasuring;
+    private string _details = "";
+    private ContainerOutcome _videoOutcome = ContainerOutcome.Undecided;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -54,14 +71,21 @@ public sealed class ContainerRow : INotifyPropertyChanged
     /// <summary>Numer ścieżki albo załącznika w jego pliku (numeracja mkvmerge).</summary>
     public int Id { get; init; }
 
+    /// <summary>Plik, z którego pochodzi element - daje wierszowi kolor i podpis.</summary>
+    public required ContainerSource Source { get; init; }
+
     /// <summary>Dodany plik, z którego pochodzi ścieżka; pusty = film.</summary>
-    public string File { get; init; } = "";
+    public string File => Source.File;
 
     /// <summary>Kodek ścieżki albo nazwa pliku załącznika.</summary>
     public string Title { get; init; } = "";
 
-    /// <summary>Szczegóły pod tytułem: kanały, próbkowanie, bitrate, wymiary...</summary>
-    public string Details { get; init; } = "";
+    /// <summary>Szczegóły obok tytułu: kanały, próbkowanie, bitrate, wymiary; przy wideo filmu także to, co z niego powstanie.</summary>
+    public string Details
+    {
+        get => _details;
+        set => Set(ref _details, value);
+    }
 
     /// <summary>Kodek w nazewnictwie mkvmerge - trafia do planu.</summary>
     public string Codec { get; init; } = "";
@@ -71,7 +95,11 @@ public sealed class ContainerRow : INotifyPropertyChanged
 
     public bool IsTrack => Kind is ContainerRowKind.Audio or ContainerRowKind.Subtitles;
     public bool IsExternal => File.Length > 0;
-    public bool HasLanguage => Kind is ContainerRowKind.Video or ContainerRowKind.Audio or ContainerRowKind.Subtitles;
+
+    /// <summary>Wideo filmu - jedyne, które trafia do wyniku; wideo dodanego pliku jest tylko pokazane.</summary>
+    public bool IsMainVideo => Kind == ContainerRowKind.Video && !IsExternal;
+
+    public bool HasLanguage => IsTrack || IsMainVideo;
 
     public string KindLabel => Kind switch
     {
@@ -82,21 +110,84 @@ public sealed class ContainerRow : INotifyPropertyChanged
         _ => Strings.Container_BadgeChapters,
     };
 
-    public Brush KindBrush => Kind switch
+    // ----- Co stanie się z elementem -----
+
+    /// <summary>Los wideo filmu - zależy od trybu konwersji, więc ustawia go okno.</summary>
+    public ContainerOutcome VideoOutcome
     {
-        ContainerRowKind.Video => VideoBrush,
-        ContainerRowKind.Audio => AudioBrush,
-        ContainerRowKind.Subtitles => SubtitlesBrush,
-        _ => OtherBrush,
+        get => _videoOutcome;
+        set
+        {
+            if (Set(ref _videoOutcome, value)) RaiseOutcomeChanged();
+        }
+    }
+
+    /// <summary>
+    /// Przy wyłączonej edycji do wyniku trafia wszystko z filmu i nic z dodanych
+    /// plików, niezależnie od zaznaczeń na liście.
+    /// </summary>
+    public ContainerOutcome Outcome
+    {
+        get
+        {
+            if (IsMainVideo) return VideoOutcome;
+            bool included = IsExternal ? IsEditable && Keep : !IsEditable || Keep;
+            return included ? ContainerOutcome.Copied : ContainerOutcome.Skipped;
+        }
+    }
+
+    public bool IsSkipped => Outcome == ContainerOutcome.Skipped;
+
+    public string OutcomeText => Outcome switch
+    {
+        ContainerOutcome.Encoded => Strings.Container_OutcomeEncoded,
+        ContainerOutcome.Copied => Strings.Container_OutcomeCopied,
+        ContainerOutcome.Undecided => Strings.Container_OutcomeUndecided,
+        _ => Strings.Container_OutcomeSkipped,
     };
+
+    public string OutcomeTooltip => Outcome switch
+    {
+        ContainerOutcome.Encoded => Strings.Container_OutcomeEncodedTooltip,
+        ContainerOutcome.Copied => Strings.Container_OutcomeCopiedTooltip,
+        ContainerOutcome.Undecided => Strings.Container_OutcomeUndecidedTooltip,
+        _ when Kind == ContainerRowKind.Video => Strings.Container_OutcomeOtherVideoTooltip,
+        _ => Strings.Container_OutcomeSkippedTooltip,
+    };
+
+    public Brush OutcomeBrush => Outcome switch
+    {
+        ContainerOutcome.Encoded => EncodedText,
+        ContainerOutcome.Skipped => SkippedText,
+        _ => CopiedText,
+    };
+
+    public Brush OutcomeLine => Outcome switch
+    {
+        ContainerOutcome.Encoded => EncodedLine,
+        ContainerOutcome.Skipped => SkippedLine,
+        _ => CopiedLine,
+    };
+
+    private void RaiseOutcomeChanged()
+    {
+        foreach (string name in (string[])[nameof(Outcome), nameof(IsSkipped), nameof(OutcomeText), nameof(OutcomeTooltip),
+                                           nameof(OutcomeBrush), nameof(OutcomeLine)])
+        {
+            OnPropertyChanged(name);
+        }
+    }
 
     // ----- Wartości edytowane przez użytkownika -----
 
-    /// <summary>false = element nie trafi do wyniku. Wideo zostaje zawsze.</summary>
+    /// <summary>false = element nie trafi do wyniku. Wideo filmu zostaje zawsze, wideo dodanego pliku - nigdy.</summary>
     public bool Keep
     {
         get => _keep;
-        set => Set(ref _keep, value);
+        set
+        {
+            if (Set(ref _keep, value)) RaiseOutcomeChanged();
+        }
     }
 
     public TrackLanguage Language
@@ -174,6 +265,7 @@ public sealed class ContainerRow : INotifyPropertyChanged
             OnPropertyChanged(nameof(CanEditLanguage));
             OnPropertyChanged(nameof(CanEditFlags));
             OnPropertyChanged(nameof(CanMove));
+            RaiseOutcomeChanged();
         }
     }
 
@@ -182,24 +274,27 @@ public sealed class ContainerRow : INotifyPropertyChanged
     public bool CanEditFlags => IsEditable && IsTrack;
     public bool CanMove => IsEditable && IsTrack;
 
+    /// <summary>Druga linia wiersza (plik źródłowy, język, nazwa, flagi) - tylko ścieżki.</summary>
+    public bool HasSecondLine => IsTrack || Kind == ContainerRowKind.Video;
+
     public Visibility LanguageVisibility => HasLanguage ? Visibility.Visible : Visibility.Collapsed;
     public Visibility FlagsVisibility => IsTrack ? Visibility.Visible : Visibility.Hidden;
     public Visibility MoveVisibility => IsTrack ? Visibility.Visible : Visibility.Hidden;
-    public Visibility RemoveVisibility => IsExternal ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility RemoveVisibility => IsExternal && IsTrack ? Visibility.Visible : Visibility.Collapsed;
 
     // ---------------------------------------------------------------------
     //  Tworzenie wierszy
     // ---------------------------------------------------------------------
 
     /// <summary>Wiersz ścieżki z właściwościami z planu i opisem ze ścieżki pliku (o ile jest znana).</summary>
-    public static ContainerRow ForTrack(PlannedTrack planned, ContainerTrack? track, double? durationSeconds) => new()
+    public static ContainerRow ForTrack(ContainerSource source, PlannedTrack planned, ContainerTrack? track, double? durationSeconds) => new()
     {
+        Source = source,
         Kind = planned.Kind == TrackKind.Audio ? ContainerRowKind.Audio : ContainerRowKind.Subtitles,
         Id = planned.Id,
-        File = planned.File,
         Title = planned.Codec,
         Codec = planned.Codec,
-        Details = DescribeTrack(track, planned.File, durationSeconds),
+        Details = DescribeTrack(track, durationSeconds),
         LanguageChoices = ChoicesWith(planned.Language),
         _keep = planned.Keep,
         _language = TrackLanguages.Find(planned.Language),
@@ -209,21 +304,42 @@ public sealed class ContainerRow : INotifyPropertyChanged
         _sizeBytes = track?.SizeBytes,
     };
 
-    /// <summary>Wiersz nowej ścieżki wideo - opis i rozmiar dotyczą wideo w źródle.</summary>
-    public static ContainerRow ForVideo(ContainerTrack? source, string language, string name) => new()
+    /// <summary>Wiersz wideo filmu - kodek i rozmiar dotyczą wideo w źródle; co z niego powstanie, dopisuje okno (Details).</summary>
+    public static ContainerRow ForVideo(ContainerSource source, ContainerTrack? track, string language, string name) => new()
     {
+        Source = source,
         Kind = ContainerRowKind.Video,
-        Id = source?.Id ?? 0,
-        Title = source?.Codec ?? "",
-        Details = string.Format(Strings.Container_VideoReplaced, source?.Dimensions ?? DisplayFormat.Unknown),
+        Id = track?.Id ?? 0,
+        Title = ShortCodec(track?.Codec ?? ""),
+        Details = track?.Dimensions ?? "",
+        Dimensions = track?.Dimensions ?? "",
         LanguageChoices = ChoicesWith(language),
         _language = TrackLanguages.Find(language),
         _name = name,
-        _sizeBytes = source?.SizeBytes,
+        _sizeBytes = track?.SizeBytes,
     };
 
-    public static ContainerRow ForAttachment(ContainerAttachment attachment, bool keep) => new()
+    /// <summary>Wideo dodanego pliku: pomijane, ale widać, że wynik bierze obraz z filmu, a nie stąd.</summary>
+    public static ContainerRow ForOtherVideo(ContainerSource source, ContainerTrack track) => new()
     {
+        Source = source,
+        Kind = ContainerRowKind.Video,
+        Id = track.Id,
+        Title = ShortCodec(track.Codec),
+        Details = track.Dimensions ?? "",
+        _keep = false,
+        _sizeBytes = track.SizeBytes,
+    };
+
+    /// <summary>Nazwa kodeka wideo bez trzeciego członu: "AVC/H.264/MPEG-4p10" -> "AVC/H.264" - zostaje miejsce na opis nowego wideo.</summary>
+    private static string ShortCodec(string codec) => string.Join('/', codec.Split('/').Take(2));
+
+    /// <summary>Wymiary wideo w źródle, np. "3840x2160".</summary>
+    public string Dimensions { get; private init; } = "";
+
+    public static ContainerRow ForAttachment(ContainerSource source, ContainerAttachment attachment, bool keep) => new()
+    {
+        Source = source,
         Kind = ContainerRowKind.Attachment,
         Id = attachment.Id,
         Title = attachment.FileName,
@@ -232,8 +348,9 @@ public sealed class ContainerRow : INotifyPropertyChanged
         _sizeBytes = attachment.SizeBytes,
     };
 
-    public static ContainerRow ForChapters(int count, bool keep) => new()
+    public static ContainerRow ForChapters(ContainerSource source, int count, bool keep) => new()
     {
+        Source = source,
         Kind = ContainerRowKind.Chapters,
         Title = string.Format(Strings.Container_ChaptersTitle, count),
         Details = Strings.Container_ChaptersDetails,
@@ -244,8 +361,8 @@ public sealed class ContainerRow : INotifyPropertyChanged
     private static IReadOnlyList<TrackLanguage> ChoicesWith(string code) =>
         TrackLanguages.Common.Any(l => l.Code == code) ? TrackLanguages.Common : [.. TrackLanguages.Common, new(code, "")];
 
-    /// <summary>Opis ścieżki: "2 kan. · 48 kHz · 448 kb/s", "tekstowe" + nazwa dodanego pliku.</summary>
-    private static string DescribeTrack(ContainerTrack? track, string file, double? durationSeconds)
+    /// <summary>Opis ścieżki: "2 kan. · 48 kHz · 448 kb/s" albo "tekstowe".</summary>
+    private static string DescribeTrack(ContainerTrack? track, double? durationSeconds)
     {
         var parts = new List<string>();
         if (track is not null)
@@ -261,7 +378,6 @@ public sealed class ContainerRow : INotifyPropertyChanged
                 parts.Add($"{bytes * 8 / d / 1000:N0} kb/s");
             }
         }
-        if (file.Length > 0) parts.Add(string.Format(Strings.Container_FromFile, Path.GetFileName(file)));
         return string.Join(" · ", parts);
     }
 
@@ -307,25 +423,32 @@ public sealed class ContainerEditor
     /// <summary>Wiersze w kolejności: wideo, ścieżki (kolejność w wyniku), załączniki, rozdziały.</summary>
     public ObservableCollection<ContainerRow> Rows { get; } = [];
 
+    /// <summary>Pliki, z których składa się wynik: film, potem dodane.</summary>
+    public ObservableCollection<ContainerSource> Sources { get; } = [];
+
     /// <summary>Edycja włączona; false = przepisanie bez zmian (domyślnie).</summary>
     public bool IsEnabled { get; private set; }
 
     /// <summary>Tytuł pliku wynikowego.</summary>
     public string Title { get; set; }
 
+    /// <summary>Rok wydania pliku wynikowego; pusty = bez roku.</summary>
+    public string Year { get; set; }
+
     /// <summary>Zmiana, która wpływa na podsumowanie rozmiarów (zaznaczenie, rozmiar, nowy wiersz...).</summary>
     public event EventHandler? Changed;
 
-    private ContainerEditor(ContainerInfo source, string title)
+    private ContainerEditor(ContainerInfo source, string title, string year)
     {
         Source = source;
         Title = title;
+        Year = year;
     }
 
     /// <summary>Edytor ze stanem źródła - wszystko zostaje, edycja wyłączona.</summary>
     public static ContainerEditor FromSource(ContainerInfo source)
     {
-        var editor = new ContainerEditor(source, source.Title);
+        var editor = new ContainerEditor(source, source.Title, source.Year);
         editor.Fill(ContainerPlan.FromContainer(source), externals: new Dictionary<string, ContainerInfo>());
         return editor;
     }
@@ -338,7 +461,7 @@ public sealed class ContainerEditor
     public static ContainerEditor FromPlan(ContainerInfo source, ContainerPlan plan,
                                            IReadOnlyDictionary<string, ContainerInfo> externals)
     {
-        var editor = new ContainerEditor(source, plan.Title);
+        var editor = new ContainerEditor(source, plan.Title, plan.Year ?? source.Year);
         editor.Fill(plan, externals);
         editor.SetEnabled(true);
         return editor;
@@ -347,27 +470,67 @@ public sealed class ContainerEditor
     private void Fill(ContainerPlan plan, IReadOnlyDictionary<string, ContainerInfo> externals)
     {
         Rows.Clear();
+        Sources.Clear();
         double? duration = Source.DurationSeconds;
 
-        Add(ContainerRow.ForVideo(Source.Tracks.FirstOrDefault(t => t.Kind == TrackKind.Video),
+        var film = ContainerSource.Film(Source);
+        Sources.Add(film);
+        Add(ContainerRow.ForVideo(film, Source.Tracks.FirstOrDefault(t => t.Kind == TrackKind.Video),
                                   plan.VideoLanguage, plan.VideoName));
+
+        foreach (string file in plan.Tracks.Where(t => t.IsExternal).Select(t => t.File).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            ContainerInfo? info = externals.GetValueOrDefault(file);
+            AddOtherVideos(AddSource(file, info), info);
+        }
 
         foreach (PlannedTrack planned in plan.Tracks)
         {
             ContainerTrack? track = planned.IsExternal
                 ? ExternalTrack(externals.GetValueOrDefault(planned.File), planned.Id)
                 : Source.Tracks.FirstOrDefault(t => t.Id == planned.Id);
-            Add(ContainerRow.ForTrack(planned, track, duration));
+            Add(ContainerRow.ForTrack(planned.IsExternal ? FindSource(planned.File)! : film, planned, track, duration));
         }
 
         foreach (ContainerAttachment attachment in Source.Attachments)
         {
             bool keep = plan.Attachments.FirstOrDefault(a => a.Id == attachment.Id)?.Keep ?? true;
-            Add(ContainerRow.ForAttachment(attachment, keep));
+            Add(ContainerRow.ForAttachment(film, attachment, keep));
         }
 
-        if (Source.ChapterCount > 0) Add(ContainerRow.ForChapters(Source.ChapterCount, plan.KeepChapters));
+        if (Source.ChapterCount > 0) Add(ContainerRow.ForChapters(film, Source.ChapterCount, plan.KeepChapters));
         UpdateShares();
+        UpdateSources();
+    }
+
+    private ContainerSource AddSource(string file, ContainerInfo? info)
+    {
+        ContainerSource source = ContainerSource.Added(file, info, Sources);
+        Sources.Add(source);
+        return source;
+    }
+
+    private ContainerSource? FindSource(string file) =>
+        Sources.FirstOrDefault(s => s.File.Equals(file, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Wideo dodanego pliku staje pod wideo filmu (obok siebie widać, które zostaje).</summary>
+    private void AddOtherVideos(ContainerSource source, ContainerInfo? info)
+    {
+        foreach (ContainerTrack track in info?.Tracks.Where(t => t.Kind == TrackKind.Video) ?? [])
+        {
+            Insert(Rows.Count(r => r.Kind == ContainerRowKind.Video), ContainerRow.ForOtherVideo(source, track));
+        }
+    }
+
+    /// <summary>Ile ścieżek każdego pliku trafia do wyniku i czy plik można usunąć.</summary>
+    private void UpdateSources()
+    {
+        foreach (ContainerSource source in Sources)
+        {
+            List<ContainerRow> tracks = [.. Rows.Where(r => r.Source == source && (r.IsTrack || r.Kind == ContainerRowKind.Video))];
+            source.UsedText = string.Format(Strings.Container_SourceUsed, tracks.Count(r => !r.IsSkipped), tracks.Count);
+            source.CanRemove = IsEnabled && !source.IsFilm;
+        }
     }
 
     /// <summary>
@@ -404,15 +567,24 @@ public sealed class ContainerEditor
     /// <summary>
     /// Dodaje ścieżki audio i napisów z innego pliku na koniec listy ścieżek.
     /// Ścieżka bez języka dostaje język z nazwy pliku ("Film.pl.srt" -> pol).
-    /// Zwraca liczbę dodanych ścieżek.
+    /// Zwraca liczbę dodanych ścieżek; ścieżki, które już są na liście, nie są powtarzane.
     /// </summary>
     public int AddExternal(string path, ContainerInfo file)
     {
+        ContainerSource? source = FindSource(path);
+        List<ContainerTrack> missing = [.. file.AudioAndSubtitles.Where(t => !Rows.Any(r => r.Source == source && r.IsTrack && r.Id == t.Id))];
+        if (missing.Count == 0) return 0;
+        if (source is null)
+        {
+            source = AddSource(path, file);
+            AddOtherVideos(source, file);
+        }
+
         string? guessed = TrackLanguages.GuessFromFileName(path);
         int insertAt = Rows.Count(r => r.Kind == ContainerRowKind.Video || r.IsTrack);
         int added = 0;
 
-        foreach (ContainerTrack track in file.AudioAndSubtitles)
+        foreach (ContainerTrack track in missing)
         {
             PlannedTrack planned = ContainerPlan.FromTrack(track, path);
             if (planned.Language == TrackLanguages.Undetermined && guessed is not null)
@@ -420,8 +592,11 @@ public sealed class ContainerEditor
                 planned = planned with { Language = guessed };
             }
 
-            ContainerRow row = ContainerRow.ForTrack(planned, ExternalTrack(file, track.Id), file.DurationSeconds);
+            ContainerRow row = ContainerRow.ForTrack(source, planned, ExternalTrack(file, track.Id), file.DurationSeconds);
             row.IsEditable = IsEnabled;
+
+            // Domyślna jest jedna na rodzaj - flaga z dodanego pliku nie odbiera jej ścieżce, która już ją ma
+            if (row.IsDefault && Rows.Any(r => r.Kind == row.Kind && r.IsDefault)) row.IsDefault = false;
             Insert(insertAt + added, row);
             added++;
         }
@@ -430,13 +605,41 @@ public sealed class ContainerEditor
         return added;
     }
 
-    /// <summary>Usuwa z listy ścieżkę dodanego pliku.</summary>
+    /// <summary>Usuwa z listy ścieżkę dodanego pliku; z ostatnią znika też sam plik.</summary>
     public void Remove(ContainerRow row)
     {
         if (!row.IsExternal) return;
+        if (Rows.Count(r => r.Source == row.Source && r.IsTrack) <= 1)
+        {
+            RemoveSource(row.Source);
+            return;
+        }
+        RemoveRow(row);
+        RaiseChanged();
+    }
+
+    /// <summary>Usuwa dodany plik razem ze wszystkimi jego ścieżkami.</summary>
+    public void RemoveSource(ContainerSource source)
+    {
+        if (source.IsFilm) return;
+        foreach (ContainerRow row in Rows.Where(r => r.Source == source).ToList()) RemoveRow(row);
+        Sources.Remove(source);
+        RaiseChanged();
+    }
+
+    private void RemoveRow(ContainerRow row)
+    {
         row.PropertyChanged -= Row_PropertyChanged;
         Rows.Remove(row);
-        RaiseChanged();
+    }
+
+    /// <summary>Co stanie się z wideo filmu - według trybu i ustawień z zakładki USTAWIENIA.</summary>
+    /// <param name="result">Opis nowego wideo; pusty = sam opis źródła.</param>
+    public void SetVideoOutcome(ContainerOutcome outcome, string result)
+    {
+        if (Rows.FirstOrDefault(r => r.IsMainVideo) is not ContainerRow video) return;
+        video.VideoOutcome = outcome;
+        video.Details = result.Length > 0 ? $"{video.Dimensions} → {result}" : video.Dimensions;
     }
 
     /// <summary>Powrót do stanu źródła: wszystko zostaje, bez dodanych plików i zmian.</summary>
@@ -444,6 +647,7 @@ public sealed class ContainerEditor
     {
         foreach (ContainerRow row in Rows) row.PropertyChanged -= Row_PropertyChanged;
         Title = Source.Title;
+        Year = Source.Year;
         Fill(ContainerPlan.FromContainer(Source), new Dictionary<string, ContainerInfo>());
         foreach (ContainerRow row in Rows) row.IsEditable = IsEnabled;
         RaiseChanged();
@@ -487,12 +691,13 @@ public sealed class ContainerEditor
     /// <summary>Plan do zapisu w container.json - stan listy w kolejności wierszy.</summary>
     public ContainerPlan ToPlan()
     {
-        ContainerRow? video = Rows.FirstOrDefault(r => r.Kind == ContainerRowKind.Video);
+        ContainerRow? video = Rows.FirstOrDefault(r => r.IsMainVideo);
         ContainerRow? chapters = Rows.FirstOrDefault(r => r.Kind == ContainerRowKind.Chapters);
 
         return new ContainerPlan
         {
             Title = Title.Trim(),
+            Year = Year.Trim(),
             KeepChapters = chapters?.Keep ?? true,
             VideoLanguage = video?.Language.Code ?? TrackLanguages.Undetermined,
             VideoName = video?.Name.Trim() ?? "",
@@ -526,7 +731,7 @@ public sealed class ContainerEditor
         IEnumerable<ContainerRow> fromSource = Rows.Where(r => !r.IsExternal && r.Kind is not (ContainerRowKind.Video or ContainerRowKind.Chapters));
         IEnumerable<ContainerRow> external = Rows.Where(r => r.IsExternal);
 
-        long? video = Rows.FirstOrDefault(r => r.Kind == ContainerRowKind.Video)?.SizeBytes;
+        long? video = Rows.FirstOrDefault(r => r.IsMainVideo)?.SizeBytes;
         if (!IsEnabled)
         {
             return new ContainerSummary(Source.FileSizeBytes, video, Sum(fromSource), 0, 0);
@@ -593,5 +798,9 @@ public sealed class ContainerEditor
         }
     }
 
-    private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+    private void RaiseChanged()
+    {
+        UpdateSources();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 }

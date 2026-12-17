@@ -12,7 +12,7 @@ public enum VideoFileStatus
     /// <summary>Ma własny folder i settings.txt - czeka w kolejce.</summary>
     Ready,
 
-    /// <summary>Ma gotowy FINAL_*.mkv.</summary>
+    /// <summary>Ma gotowy FINAL_*.mkv (także przeniesiony do folderu ukończonych plików).</summary>
     Done,
 }
 
@@ -36,6 +36,14 @@ public sealed record VideoFile(string Path)
         System.IO.Path.GetFileName(Directory).Equals(BaseName, StringComparison.OrdinalIgnoreCase);
 }
 
+/// <summary>Gotowy wynik konwersji (FINAL_*.mkv) i film, z którego powstał.</summary>
+/// <param name="Source">Film źródłowy z tego samego folderu; null, gdy został usunięty albo przeniesiony.</param>
+public sealed record FinishedVideo(string FinalPath, VideoFile? Source)
+{
+    /// <summary>Nazwa źródła, a bez niego - nazwa ukończonego pliku.</summary>
+    public string Name => Source?.Name ?? System.IO.Path.GetFileName(FinalPath);
+}
+
 /// <summary>
 /// Wyszukiwanie filmów w folderze roboczym i ustalanie ich stanu na
 /// podstawie plików na dysku - ta sama reguła dla listy w oknie i dla kolejki.
@@ -57,42 +65,68 @@ public static class VideoLibrary
     public static readonly IReadOnlyList<string> AnnexBExtensions = [".ts", ".m2ts", ".mts", ".m2t"];
 
     private static readonly Regex FinalMkvPattern = new(@"^FINAL_.*\.mkv", RegexOptions.IgnoreCase);
+    private static readonly Regex FinalNamePattern = new(@"^FINAL_(.+)\.mkv$", RegexOptions.IgnoreCase);
+
+    private static readonly EnumerationOptions WithSubfolders = new()
+    {
+        RecurseSubdirectories = true,
+        IgnoreInaccessible = true,   // foldery bez dostępu po prostu pomijamy
+    };
 
     public static bool IsAnnexB(VideoFile file) => AnnexBExtensions.Contains(file.Extension);
 
     /// <summary>
     /// Wszystkie filmy w folderze i podfolderach, posortowane po ścieżce.
-    /// Pomija wyniki pracy programu (transcoded_output.mkv, FINAL_*.mkv)
-    /// oraz pliki i foldery ukryte.
+    /// Pomija wyniki pracy programu (transcoded_output.mkv, FINAL_*.mkv,
+    /// wspólny folder ukończonych plików) oraz pliki i foldery ukryte.
     /// </summary>
     public static List<VideoFile> Scan(string rootDir)
     {
-        var options = new EnumerationOptions
-        {
-            RecurseSubdirectories = true,
-            IgnoreInaccessible = true,   // foldery bez dostępu po prostu pomijamy
-        };
-
-        return System.IO.Directory.EnumerateFiles(rootDir, "*", options)
+        return System.IO.Directory.EnumerateFiles(rootDir, "*", WithSubfolders)
             .Select(path => new VideoFile(path))
             .Where(f => VideoExtensions.Contains(f.Extension))
             .Where(f => !f.Name.Equals(WorkFiles.TranscodedMkv, StringComparison.OrdinalIgnoreCase))
             .Where(f => !FinalMkvPattern.IsMatch(f.Name))
+            .Where(f => !FinishedFolder.Contains(rootDir, f.Path))
             .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    /// <summary>
+    /// Ukończone pliki FINAL_*.mkv w folderze i podfolderach, każdy ze swoim
+    /// źródłem, jeśli nadal leży obok. Pliki przeniesione do wspólnego folderu są pomijane.
+    /// </summary>
+    public static List<FinishedVideo> ScanFinished(string rootDir)
+    {
+        var finished = new List<FinishedVideo>();
+        foreach (string path in System.IO.Directory.EnumerateFiles(rootDir, "FINAL_*.mkv", WithSubfolders))
+        {
+            Match name = FinalNamePattern.Match(Path.GetFileName(path));
+            if (!name.Success || FinishedFolder.Contains(rootDir, path)) continue;
+
+            string directory = Path.GetDirectoryName(path) ?? "";
+            string? source = VideoExtensions.Select(extension => Path.Combine(directory, name.Groups[1].Value + extension))
+                                            .FirstOrDefault(File.Exists);
+            finished.Add(new FinishedVideo(path, source is null ? null : new VideoFile(source)));
+        }
+        return finished;
     }
 
     /// <summary>Stan filmu odczytany z dysku.</summary>
     public static VideoFileStatus GetStatus(VideoFile file)
     {
         if (!file.IsInOwnFolder) return VideoFileStatus.New;
-        if (HasFinalMkv(file.Directory)) return VideoFileStatus.Done;
+        if (HasFinalMkv(file.Directory) || WasMovedOut(file)) return VideoFileStatus.Done;
 
         // Sam FINAL.hevc bez FINAL_*.mkv to przerwany mux (krok [9]) - plik
         // jest gotowy do wznowienia, a nie ukończony
         if (File.Exists(file.SettingsPath)) return VideoFileStatus.Ready;
         return VideoFileStatus.New;
     }
+
+    /// <summary>Ukończony plik tego filmu został przeniesiony do wspólnego folderu.</summary>
+    public static bool WasMovedOut(VideoFile file) =>
+        File.Exists(Path.Combine(file.Directory, WorkFiles.MovedOutMarker)) && !HasFinalMkv(file.Directory);
 
     /// <summary>Filmy gotowe do konwersji, w kolejności kolejki.</summary>
     public static List<VideoFile> GetReadyFiles(string rootDir) =>

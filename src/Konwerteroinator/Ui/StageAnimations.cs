@@ -94,7 +94,7 @@ internal static class StageAnimations
         return stage switch
         {
             ConversionStage.Analysis => (Strings.Anim_Analysis, "MediaInfo, mkvmerge"),
-            ConversionStage.ExtractSource => (Strings.Anim_ExtractSource, "ffmpeg"),
+            ConversionStage.ExtractSource => (details?.IsCopy == true ? Strings.Anim_CopyCrop : Strings.Anim_ExtractSource, "ffmpeg"),
             ConversionStage.DolbyVisionMetadata => details?.DvSourceProfile is string profile
                 ? (string.Format(Strings.Anim_DolbyVisionConvert, profile), "dovi_tool")
                 : (Strings.Anim_DolbyVision, "dovi_tool"),
@@ -103,7 +103,7 @@ internal static class StageAnimations
                 ? (Strings.Anim_EncodeDenoise, $"ffmpeg (hqdn3d), {encoder}")
                 : (Strings.Anim_Encode, $"ffmpeg, {encoder}"),
             ConversionStage.ExtractEncoded => (Strings.Anim_ExtractEncoded, "ffmpeg"),
-            ConversionStage.InjectDolbyVision => (Strings.Anim_InjectDolbyVision, "dovi_tool"),
+            ConversionStage.InjectDolbyVision => (details?.IsCopy == true ? Strings.Anim_CopyDolbyVision : Strings.Anim_InjectDolbyVision, "dovi_tool"),
             ConversionStage.InjectHdr10Plus => (Strings.Anim_InjectHdr10Plus, "hdr10plus_tool"),
             ConversionStage.FrameTiming => (Strings.Anim_FrameTiming, "ffmpeg, mkvmerge"),
             ConversionStage.Mux => (Strings.Anim_Mux, "mkvmerge"),

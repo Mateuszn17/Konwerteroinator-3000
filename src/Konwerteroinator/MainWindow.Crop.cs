@@ -26,6 +26,25 @@ public partial class MainWindow
     /// </summary>
     private Task _previewDone = Task.CompletedTask;
 
+    /// <summary>Plik, którego kadr ma zostać przeanalizowany po wejściu w zakładkę KADR; null = nic nie czeka.</summary>
+    private FileItem? _requestedPreview;
+
+    /// <summary>
+    /// Analiza kadru wybranego pliku - dopiero, gdy ktoś na nią patrzy (zakładka KADR albo duży podgląd).
+    /// Dla pliku z zapisanymi ustawieniami crop z settings.txt jest wiążący, a dla już analizowanego - ostatni
+    /// ustalony; wtedy pobierana jest tylko klatka. Wykrywanie letterboxa rusza dla plików, których kadr nie jest znany.
+    /// </summary>
+    private void StartRequestedPreview()
+    {
+        if (_requestedPreview is not FileItem item || item != SelectedItem) return;
+        if (PanelPreview.Visibility != Visibility.Visible && _zoomWindow is null) return;
+
+        if (!_running) _requestedPreview = null;   // w trakcie konwersji tylko komunikat - analiza ruszy przy następnym wejściu
+        bool hasSettings = File.Exists(item.File.SettingsPath);
+        bool cropKnown = (hasSettings || item.CropDetected) && CropSize.TryParse(TxtCrop.Text, out _);
+        StartPreviewAnalysis(item, detectCrop: !cropKnown, cropNote: hasSettings ? Strings.Crop_NoteSettings : Strings.Crop_NoteRemembered);
+    }
+
     /// <summary>Plik, którego klatka jest teraz pokazana, jej rozmiar w pikselach i czas w filmie.</summary>
     private FileItem? _previewItem;
     private (int Width, int Height) _previewSize;
@@ -54,6 +73,7 @@ public partial class MainWindow
             item.Crop = TxtCrop.Text.Trim();
         }
         UpdateCropInfo();
+        UpdateFrameSizesUi();
         UpdateCropOverlay();
         UpdateZoomWindow();
         UpdateBudgetInfo();
@@ -167,9 +187,15 @@ public partial class MainWindow
                 ? DetectAsync()
                 : Task.FromResult<CropDetection?>(null);
             Task<BitmapSource> frame = LoadFrameAsync(ffmpeg, item.File.Path, frameTime, framePath, cts.Token);
-            await Task.WhenAll(detection, frame);
+            Task<FrameSizes?> sizes = item.FrameSizes is null
+                ? FrameSizes.SampleAsync(ffmpeg, item.File.Path, DurationOf(item), cts.Token)
+                : Task.FromResult<FrameSizes?>(item.FrameSizes);
+            await Task.WhenAll(detection, frame, sizes);
 
             if (cts != _previewCts || SelectedItem != item) return;   // nieaktualne
+
+            item.FrameSizes ??= await sizes;
+            UpdateFrameSizesUi();
 
             string message = cropNote is null
                 ? string.Format(Strings.Crop_StatusCrop, currentCrop)
@@ -273,7 +299,13 @@ public partial class MainWindow
             TxtPreviewStatus.Text = Strings.Crop_WaitForFrame;
             return;
         }
+        _sizeFrames = null;
+        OpenZoomWindow();
+    }
 
+    /// <summary>Otwiera duży podgląd albo wysuwa go na wierzch; treść zależy od <see cref="_sizeFrames"/>.</summary>
+    private void OpenZoomWindow()
+    {
         if (_zoomWindow is null)
         {
             // Bez właściciela: okno może przykryć program i dać się schować pod nim.
@@ -298,6 +330,13 @@ public partial class MainWindow
     private void UpdateZoomWindow()
     {
         if (_zoomWindow is null) return;
+
+        if (_sizeFrames is not null)
+        {
+            if (_sizeFrames.Count == 0) _zoomWindow.ShowWaiting(Strings.Zoom_LoadingSizes);
+            else _zoomWindow.ShowSizes(_sizeFrames, CropSize.TryParse(TxtCrop.Text, out CropSize wanted) ? wanted : null);
+            return;
+        }
 
         if (_previewItem is null || ViewOriginal.Visibility != Visibility.Visible ||
             ImgOriginal.Source is not BitmapSource frame)
