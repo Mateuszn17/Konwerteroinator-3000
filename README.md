@@ -100,6 +100,8 @@ START. Kolejka sama przejdzie przez wszystkie pliki — na procesorze (x265) alb
 **Kadr**
 - wykrywanie czarnych pasów (cropdetect) z podglądem klatki: obszar do obcięcia zaznaczany na żywo przy
   ręcznej edycji, duży podgląd oryginału i kadru na pełną wysokość ekranu;
+- analiza szybka (10 s od wybranej klatki) albo **dokładna**: 40 miejsc z całego filmu z miniaturami - wykrywa filmy,
+  w których kadr zmienia się między scenami (np. sceny IMAX), i proponuje kadr, który nigdzie nie przytnie obrazu;
 - filmy, w których rozmiar obrazu zmienia się w trakcie, są wykrywane przed kodowaniem, a klatki różnych rozmiarów
   można porównać obok siebie.
 
@@ -252,7 +254,8 @@ every file on the CPU (x265) or on an NVIDIA GPU (NVENC).
   (only the crop and the container change, the picture is copied bit for bit).
 - **Size test** — encodes a few short fragments and estimates the size of the video before the conversion.
 - **Filters** — automatic deinterlacing (yadif) for TV recordings, letterbox detection with a live crop
-  preview, downscaling to Full HD / HD, denoising; films whose picture size changes along the way are caught
+  preview (quick, or thorough: 40 points across the film, catching framing that changes between scenes such as
+  IMAX), downscaling to Full HD / HD, denoising; films whose picture size changes along the way are caught
   before encoding.
 - **Container editor, MKVToolNix-style** — pick, reorder, rename and flag audio and subtitle tracks, add
   tracks from other files (language taken from `Movie.en.srt`), attachments, chapters, title and year — with the

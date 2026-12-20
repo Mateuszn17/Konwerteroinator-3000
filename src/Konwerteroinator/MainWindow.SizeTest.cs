@@ -90,9 +90,9 @@ public partial class MainWindow
         UpdateSizeTestUi();
         try
         {
-            while (_previewCts is not null || _loadingItem is not null || _saving)
+            while (_previewCts is not null || _surveyCts is not null || _loadingItem is not null || _saving)
             {
-                await (_previewCts is not null ? _previewDone : Task.Delay(100));
+                await (_previewCts is not null ? _previewDone : _surveyCts is not null ? _surveyDone : Task.Delay(100));
             }
         }
         finally

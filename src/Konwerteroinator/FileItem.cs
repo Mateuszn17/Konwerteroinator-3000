@@ -57,6 +57,9 @@ public sealed class FileItem(VideoFile file, FileItemStatus status) : INotifyPro
     /// </summary>
     public bool CropDetected { get; set; }
 
+    /// <summary>Wynik dokładnej analizy kadru w tej sesji (z klatkami na dysku); null = jeszcze jej nie było.</summary>
+    public CropSurveyResult? CropSurvey { get; set; }
+
     /// <summary>Rozmiary obrazu w filmie (z próbek, z całego filmu albo z konwersji); null = jeszcze niesprawdzone.</summary>
     public FrameSizes? FrameSizes { get; set; }
 

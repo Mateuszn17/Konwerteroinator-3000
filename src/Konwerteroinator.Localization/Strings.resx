@@ -407,7 +407,55 @@ NEW ONLY - the settings go only to files that do not have any yet.</value>
     <value>Detect letterbox</value>
   </data>
   <data name="Crop_DetectTooltip" xml:space="preserve">
-    <value>cropdetect analysis (5 s of material from the frame time) - automatic detection of black bars</value>
+    <value>Detects the black bars again: quick analysis - 10 s of material from the frame time, thorough - 40 points across the whole film</value>
+  </data>
+  <data name="Crop_AnalysisLabel" xml:space="preserve">
+    <value>Crop analysis:</value>
+  </data>
+  <data name="Crop_ModeFast" xml:space="preserve">
+    <value>QUICK</value>
+  </data>
+  <data name="Crop_ModeAccurate" xml:space="preserve">
+    <value>THOROUGH</value>
+  </data>
+  <data name="Crop_ModeFastTooltip" xml:space="preserve">
+    <value>10 seconds of the film from the frame time - enough when the framing is the same throughout the film. The default for every file.</value>
+  </data>
+  <data name="Crop_ModeAccurateTooltip" xml:space="preserve">
+    <value>40 points across the whole film, 3 seconds each (from a dozen seconds to a few minutes, in the background). Detects films whose framing changes between scenes (e.g. IMAX scenes) and proposes a crop that does not cut the picture at any of these points.</value>
+  </data>
+  <data name="Crop_SurveyVaries" xml:space="preserve">
+    <value>The framing changes during the film (e.g. IMAX scenes). The proposed crop does not cut the picture at any of these points, but short scenes between them may have been missed - FULL FRAME is the safest choice.</value>
+  </data>
+  <data name="Crop_SurveyHeader" xml:space="preserve">
+    <value>THOROUGH ANALYSIS - click a point to see its frame.  ! = the crop from the field cuts the picture here</value>
+  </data>
+  <data name="Loading_CropSurvey" xml:space="preserve">
+    <value>Thorough crop analysis: {0} of {1} points...</value>
+  </data>
+  <data name="Crop_SurveyFound" xml:space="preserve">
+    <value>Thorough analysis: picture detected at {0} of {1} points, smallest bars {2} px at the top and bottom - crop {3}</value>
+  </data>
+  <data name="Crop_SurveyNoBars" xml:space="preserve">
+    <value>Thorough analysis: picture detected at {0} of {1} points, and at least at one of them it reaches the top or bottom edge - no cropping</value>
+  </data>
+  <data name="Crop_SurveyNothing" xml:space="preserve">
+    <value>Thorough analysis: no picture detected at any of the {0} points (e.g. a very dark film) - crop unchanged</value>
+  </data>
+  <data name="Crop_SurveyThumbTooltip" xml:space="preserve">
+    <value>Frame {0}: {1}</value>
+  </data>
+  <data name="Crop_SurveyBars" xml:space="preserve">
+    <value>bars {0} px at the top, {1} px at the bottom</value>
+  </data>
+  <data name="Crop_SurveyNoPicture" xml:space="preserve">
+    <value>no picture detected (e.g. a completely dark scene)</value>
+  </data>
+  <data name="Crop_SurveyNoFrame" xml:space="preserve">
+    <value>Could not grab a frame for this point.</value>
+  </data>
+  <data name="Help_Crop_Accurate" xml:space="preserve">
+    <value>The CROP ANALYSIS switch: QUICK / THOROUGH. Quick (the default for every selected file) is the analysis of 10 seconds from the frame time described above. Thorough checks 40 points spread across the whole film, 3 seconds of picture at each - it takes from a dozen seconds to a few minutes and runs in the background (selecting another file or switching back to quick stops it, and saving the settings waits for it). It proposes a crop that removes only the smallest bars found at all points: a dark scene looks like bigger bars, so the one where the picture reaches furthest decides - the crop does not cut the picture at any of the checked points. Thumbnails of all points appear below the frames: a click shows the frame with the crop marked, and "!" marks a point where the crop from the field cuts the picture (e.g. after a manual change). When the bars clearly differ between scenes (films with IMAX scenes), a warning appears - short scenes between the checked points may have been missed, so the full frame is the safest choice. This kind of changing framing causes no ffmpeg messages - "PPS changed between slices" means something else (below).</value>
   </data>
   <data name="Crop_Generate" xml:space="preserve">
     <value>Generate preview</value>
@@ -867,7 +915,7 @@ Finished steps remain - the conversion can be resumed later.</value>
     <value>CROP AND PREVIEW</value>
   </data>
   <data name="Help_Crop_1" xml:space="preserve">
-    <value>When the CROP tab is opened for a file for the first time, the program analyzes 5 seconds of material from the frame time (the middle of the film by default) with the cropdetect filter and proposes cropping the black bars; &apos;Detect letterbox&apos; repeats this analysis - after changing the frame time, from the new point, e.g. when a dark scene happened to be in the middle of the film. The preview on the left marks in pink the area that will be cut off, and the right shows the image after cropping. The overlay refreshes live while editing the Crop field, and &apos;Generate preview&apos; grabs a frame from another point in the film. A pink area reaching into the image means cropping too much; black bars outside it - inaccurate detection. The crop can always be corrected manually (W:H format). &apos;Large preview&apos; opens the frames in a separate window at full screen height: first the original, and after scrolling right (mouse wheel, arrows, Home / End) the cropped image with white bars where it is cut. The window refreshes on every crop change, so it makes precise manual cropping easier; Esc closes it.</value>
+    <value>When the CROP tab is opened for a file for the first time, the program analyzes 10 seconds of material from the frame time (the middle of the film by default) with the cropdetect filter and proposes cropping the black bars; &apos;Detect letterbox&apos; repeats this analysis - after changing the frame time, from the new point, e.g. when a dark scene happened to be in the middle of the film. The preview on the left marks in pink the area that will be cut off, and the right shows the image after cropping. The overlay refreshes live while editing the Crop field, and &apos;Generate preview&apos; grabs a frame from another point in the film. A pink area reaching into the image means cropping too much; black bars outside it - inaccurate detection. The crop can always be corrected manually (W:H format). &apos;Large preview&apos; opens the frames in a separate window at full screen height: first the original, and after scrolling right (mouse wheel, arrows, Home / End) the cropped image with white bars where it is cut. The window refreshes on every crop change, so it makes precise manual cropping easier; Esc closes it.</value>
   </data>
   <data name="Help_Resume_Header" xml:space="preserve">
     <value>CONVERSION, RESUMING AND WORKING FILES</value>
@@ -1623,6 +1671,9 @@ It takes a moment.</value>
   </data>
   <data name="Settings_WaitingForCrop" xml:space="preserve">
     <value>Waiting for the crop analysis to finish (black bar detection, preview frame) - saving starts by itself in a moment...</value>
+  </data>
+  <data name="Settings_WaitingForSurvey" xml:space="preserve">
+    <value>Waiting for the thorough crop analysis to finish - saving will start by itself when it is done (switching to QUICK stops the analysis)...</value>
   </data>
   <data name="Log_SourceVfr" xml:space="preserve">
     <value>Source: variable frame rate (VFR) - frame times will be checked before the file is assembled</value>

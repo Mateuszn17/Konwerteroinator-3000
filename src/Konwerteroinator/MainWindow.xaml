@@ -550,6 +550,7 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
                             <Border Grid.Row="0" Style="{StaticResource Card}">
@@ -565,6 +566,16 @@
                                         <Button x:Name="BtnFullFrame" Content="{x:Static loc:Strings.Crop_FullFrame}" Style="{StaticResource Btn}" Margin="0,0,20,8"
                                                 Click="BtnFullFrame_Click"
                                                 ToolTip="{x:Static loc:Strings.Crop_FullFrameTooltip}"/>
+                                        <!-- Szybka (domyślna dla każdego pliku) albo dokładna analiza kadru -->
+                                        <TextBlock Text="{x:Static loc:Strings.Crop_AnalysisLabel}" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                                        <Border BorderBrush="#2A2A2A" BorderThickness="1" CornerRadius="8" Padding="2" Margin="0,0,14,8" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button x:Name="BtnCropFast" Content="{x:Static loc:Strings.Crop_ModeFast}" Style="{StaticResource SegButton}"
+                                                        Click="BtnCropFast_Click" ToolTip="{x:Static loc:Strings.Crop_ModeFastTooltip}"/>
+                                                <Button x:Name="BtnCropAccurate" Content="{x:Static loc:Strings.Crop_ModeAccurate}" Style="{StaticResource SegButton}"
+                                                        Margin="2,0,0,0" Click="BtnCropAccurate_Click" ToolTip="{x:Static loc:Strings.Crop_ModeAccurateTooltip}"/>
+                                            </StackPanel>
+                                        </Border>
                                         <Button x:Name="BtnDetectCrop" Content="{x:Static loc:Strings.Crop_Detect}" Style="{StaticResource Btn}" Margin="0,0,10,8"
                                                 Click="BtnDetectCrop_Click"
                                                 ToolTip="{x:Static loc:Strings.Crop_DetectTooltip}"/>
@@ -650,7 +661,18 @@
                             <!-- Wczytywanie: analiza pliku, wykrywanie pasów, klatka podglądu -->
                             <ui:LoadingOverlay x:Name="LoadPreview" Grid.Row="1" Margin="0,0,0,12"/>
 
-                            <TextBlock x:Name="TxtPreviewStatus" Grid.Row="2" Style="{StaticResource TxtMuted}"
+                            <!-- Dokładna analiza: miniatury wszystkich miejsc, kliknięcie pokazuje klatkę powyżej -->
+                            <Border x:Name="BoxSurvey" Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,12" Padding="10,8" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static loc:Strings.Crop_SurveyHeader}" Style="{StaticResource TxtMuted}" Margin="2,0,0,6"/>
+                                    <!-- Kadr zmienia się między scenami (np. sceny IMAX) - tutaj, a nie nad podglądem: zabrałby mu miejsce -->
+                                    <TextBlock x:Name="TxtCropVaries" Text="{x:Static loc:Strings.Crop_SurveyVaries}" Foreground="{StaticResource BrRed}"
+                                               FontWeight="SemiBold" TextWrapping="Wrap" Margin="2,0,0,6" Visibility="Collapsed"/>
+                                    <UniformGrid x:Name="SurveyStrip" Columns="20"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock x:Name="TxtPreviewStatus" Grid.Row="3" Style="{StaticResource TxtMuted}"
                                        Margin="4,0,0,0" Text="{x:Static loc:Strings.Crop_StatusHint}"/>
                         </Grid>
 
@@ -1396,6 +1418,8 @@
                                         <TextBlock Text="{x:Static loc:Strings.Help_Crop_Header}" Style="{StaticResource TxtCardHeader}"/>
                                         <TextBlock Style="{StaticResource TxtHelp}" Margin="0"
                                             Text="{x:Static loc:Strings.Help_Crop_1}"/>
+                                        <TextBlock Style="{StaticResource TxtHelp}" Margin="0,10,0,0"
+                                            Text="{x:Static loc:Strings.Help_Crop_Accurate}"/>
                                         <TextBlock Style="{StaticResource TxtHelp}" Margin="0,10,0,0"
                                             Text="{x:Static loc:Strings.Help_Crop_Sizes}"/>
                                     </StackPanel>

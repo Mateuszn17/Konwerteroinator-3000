@@ -94,6 +94,7 @@ public partial class MainWindow : Window
         FitToWorkArea();
         WarmUpPanels();
         CleanUpPreviewFolder();
+        SetCropMode(accurate: false);
 
         // Liczniki wydajności otwierają się nawet sekundę - w tle, pod splashem
         _counters = await Task.Run(ResourceCounters.Create);
@@ -138,6 +139,7 @@ public partial class MainWindow : Window
         _closing = true;
         _previewCts?.Cancel();
         _scanCts?.Cancel();
+        _surveyCts?.Cancel();
         _containerCts?.Cancel();
         _sizeQueue.CancelAll();   // zabija też wstrzymane pomiary
         _sizeTest?.Cts.Cancel();

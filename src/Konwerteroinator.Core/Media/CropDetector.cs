@@ -14,8 +14,11 @@ public sealed record CropDetection(CropSize Crop, string Message);
 /// </summary>
 public static class CropDetector
 {
-    /// <summary>Długość analizowanego fragmentu, liczona od czasu klatki podglądu.</summary>
-    public const int AnalyseDurationSeconds = 5;
+    /// <summary>
+    /// Długość analizowanego fragmentu, liczona od czasu klatki podglądu. Szybka analiza - jeden fragment;
+    /// filmy, w których kadr zmienia się między scenami, wykrywa dokładna (<see cref="CropSurvey"/>).
+    /// </summary>
+    public const int AnalyseDurationSeconds = 10;
 
     /// <summary>
     /// Parametry cropdetect - limit:round:reset. Próg czerni jako ułamek

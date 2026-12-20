@@ -75,6 +75,7 @@ public partial class MainWindow
         UpdateCropInfo();
         UpdateFrameSizesUi();
         UpdateCropOverlay();
+        UpdateSurveyMarks();
         UpdateZoomWindow();
         UpdateBudgetInfo();
     }
@@ -94,9 +95,12 @@ public partial class MainWindow
         TxtPreviewStatus.Text = Strings.Crop_FullFrameSet;
     }
 
+    /// <summary>Wykrycie od nowa - w trybie, który jest wybrany (szybka: od czasu klatki, dokładna: cały film).</summary>
     private async void BtnDetectCrop_Click(object sender, RoutedEventArgs e)
     {
-        if (await SelectedAnalyzedItemAsync() is FileItem item) StartPreviewAnalysis(item, detectCrop: true);
+        if (await SelectedAnalyzedItemAsync() is not FileItem item) return;
+        if (_cropAccurate) StartCropSurvey(item);
+        else StartPreviewAnalysis(item, detectCrop: true);
     }
 
     private async void BtnGenPreview_Click(object sender, RoutedEventArgs e)

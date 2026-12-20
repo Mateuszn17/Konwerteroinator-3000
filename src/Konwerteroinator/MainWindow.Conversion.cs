@@ -70,6 +70,7 @@ public partial class MainWindow
             if (ready)
             {
                 await StopFrameScanAsync();
+                await StopCropSurveyAsync();
                 ready = await PrepareQueueAsync(root);
             }
         }

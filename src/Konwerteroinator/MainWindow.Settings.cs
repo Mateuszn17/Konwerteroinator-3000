@@ -257,14 +257,16 @@ public partial class MainWindow
         // Trwa analiza kadru tego pliku (zwykle kilka sekund): ffmpeg trzyma plik
         // otwarty, więc nie dałoby się go przenieść, a wykryty crop ma trafić do
         // zapisu. W tym czasie nie można przejść na inny plik (BlockingAnalysis).
-        if (_previewCts is not null)
+        // Dokładna analiza trwa dłużej, ale też ustala kadr do zapisu - zapis czeka i na nią
+        if (_previewCts is not null || _surveyCts is not null)
         {
-            ShowSaveInfo(Strings.Settings_WaitingForCrop);
+            ShowSaveInfo(_surveyCts is not null ? Strings.Settings_WaitingForSurvey : Strings.Settings_WaitingForCrop);
             _saving = true;
             BtnSaveSettings.IsEnabled = false;
             try
             {
-                while (_previewCts is not null) await _previewDone;   // w międzyczasie mogła ruszyć kolejna analiza
+                // W międzyczasie mogła ruszyć kolejna analiza
+                while (_previewCts is not null || _surveyCts is not null) await (_previewCts is not null ? _previewDone : _surveyDone);
             }
             finally
             {
@@ -481,6 +483,7 @@ public partial class MainWindow
         if (move)
         {
             await StopFrameScanAsync();
+            await StopCropSurveyAsync();
             await _sizeQueue.HoldAsync(item);
         }
         try

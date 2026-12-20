@@ -407,7 +407,55 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
     <value>Wykryj letterbox</value>
   </data>
   <data name="Crop_DetectTooltip" xml:space="preserve">
-    <value>Analiza cropdetect (5 s materiału od czasu klatki) - automatyczne wykrycie czarnych pasów</value>
+    <value>Wykrywa czarne pasy od nowa: w analizie szybkiej - 10 s materiału od czasu klatki, w dokładnej - 40 miejsc z całego filmu</value>
+  </data>
+  <data name="Crop_AnalysisLabel" xml:space="preserve">
+    <value>Analiza kadru:</value>
+  </data>
+  <data name="Crop_ModeFast" xml:space="preserve">
+    <value>SZYBKA</value>
+  </data>
+  <data name="Crop_ModeAccurate" xml:space="preserve">
+    <value>DOKŁADNA</value>
+  </data>
+  <data name="Crop_ModeFastTooltip" xml:space="preserve">
+    <value>10 sekund filmu od czasu klatki - wystarcza, gdy kadr jest taki sam przez cały film. Domyślna dla każdego pliku.</value>
+  </data>
+  <data name="Crop_ModeAccurateTooltip" xml:space="preserve">
+    <value>40 miejsc z całego filmu po 3 sekundy (od kilkunastu sekund do kilku minut, w tle). Wykrywa filmy, w których kadr zmienia się między scenami (np. sceny IMAX), i proponuje kadr, który w żadnym z tych miejsc nie przytnie obrazu.</value>
+  </data>
+  <data name="Crop_SurveyVaries" xml:space="preserve">
+    <value>Kadr zmienia się w trakcie filmu (np. sceny IMAX). Zaproponowany kadr nie przycina obrazu w żadnym z tych miejsc, ale krótkie sceny między nimi mogły zostać pominięte - najbezpieczniejsza jest PEŁNA KLATKA.</value>
+  </data>
+  <data name="Crop_SurveyHeader" xml:space="preserve">
+    <value>DOKŁADNA ANALIZA - kliknij miejsce, żeby zobaczyć jego klatkę.  ! = kadr z pola odcina w tym miejscu obraz</value>
+  </data>
+  <data name="Loading_CropSurvey" xml:space="preserve">
+    <value>Dokładna analiza kadru: {0} z {1} miejsc...</value>
+  </data>
+  <data name="Crop_SurveyFound" xml:space="preserve">
+    <value>Dokładna analiza: obraz wykryty w {0} z {1} miejsc, najmniejsze pasy {2} px u góry i u dołu - kadr {3}</value>
+  </data>
+  <data name="Crop_SurveyNoBars" xml:space="preserve">
+    <value>Dokładna analiza: obraz wykryty w {0} z {1} miejsc i co najmniej w jednym sięga górnej albo dolnej krawędzi - bez przycinania</value>
+  </data>
+  <data name="Crop_SurveyNothing" xml:space="preserve">
+    <value>Dokładna analiza: w żadnym z {0} miejsc nie wykryto obrazu (np. bardzo ciemny film) - kadr bez zmian</value>
+  </data>
+  <data name="Crop_SurveyThumbTooltip" xml:space="preserve">
+    <value>Klatka {0}: {1}</value>
+  </data>
+  <data name="Crop_SurveyBars" xml:space="preserve">
+    <value>pasy {0} px u góry, {1} px u dołu</value>
+  </data>
+  <data name="Crop_SurveyNoPicture" xml:space="preserve">
+    <value>obrazu nie wykryto (np. całkiem ciemna scena)</value>
+  </data>
+  <data name="Crop_SurveyNoFrame" xml:space="preserve">
+    <value>Dla tego miejsca nie udało się pobrać klatki.</value>
+  </data>
+  <data name="Help_Crop_Accurate" xml:space="preserve">
+    <value>Przełącznik ANALIZA KADRU: SZYBKA / DOKŁADNA. Szybka (domyślna dla każdego wybranego pliku) to opisana wyżej analiza 10 sekund od czasu klatki. Dokładna sprawdza 40 miejsc rozłożonych po całym filmie, w każdym 3 sekundy obrazu - trwa od kilkunastu sekund do kilku minut i działa w tle (wybór innego pliku albo powrót do szybkiej ją przerywa, a zapis ustawień na nią czeka). Proponuje kadr odcinający tylko najmniejsze pasy ze wszystkich miejsc: ciemna scena wygląda jak większe pasy, więc decyduje ta, w której obraz sięga najdalej - kadr nie przytnie obrazu w żadnym ze sprawdzonych miejsc. Pod klatkami pojawiają się miniatury wszystkich miejsc: kliknięcie pokazuje klatkę z zaznaczonym kadrem, a „!” oznacza miejsce, w którym kadr z pola odcina obraz (np. po ręcznej zmianie). Gdy pasy wyraźnie różnią się między scenami (filmy ze scenami IMAX), pojawia się ostrzeżenie - krótkie sceny między sprawdzonymi miejscami mogły zostać pominięte, więc najbezpieczniejsza jest pełna klatka. Zmienny kadr tego rodzaju nie powoduje żadnych komunikatów ffmpeg - „PPS changed between slices” oznacza co innego (niżej).</value>
   </data>
   <data name="Crop_Generate" xml:space="preserve">
     <value>Generuj podgląd</value>
@@ -867,7 +915,7 @@ Ukończone kroki zostają - konwersję można później wznowić.</value>
     <value>KADR (CROP) I PODGLĄD</value>
   </data>
   <data name="Help_Crop_1" xml:space="preserve">
-    <value>Po pierwszym wejściu w zakładkę KADR dla danego pliku program analizuje 5 sekund materiału od czasu klatki (domyślnie środek filmu) filtrem cropdetect i proponuje przycięcie czarnych pasów; &apos;Wykryj letterbox&apos; powtarza tę analizę - po zmianie czasu klatki od nowego momentu, np. gdy w środku filmu trafiła się ciemna scena. Podgląd po lewej zaznacza na różowo obszar, który zostanie obcięty, a po prawej widać obraz po przycięciu. Zaznaczenie odświeża się na bieżąco przy edycji pola Crop, a &apos;Generuj podgląd&apos; pobiera klatkę z innego momentu filmu. Różowy obszar wchodzący w obraz oznacza za mocne przycięcie; czarne pasy poza nim - niedokładne wykrycie. Crop można zawsze poprawić ręcznie (format W:H). &apos;Duży podgląd&apos; otwiera klatki w osobnym oknie na całą wysokość ekranu: najpierw oryginał, a po przewinięciu w prawo (kółko myszy, strzałki, Home / End) obraz po przycięciu z białymi pasami w miejscu odcięcia. Okno odświeża się przy każdej zmianie cropa, więc ułatwia dokładne ustawienie cropa ręcznego; Esc je zamyka.</value>
+    <value>Po pierwszym wejściu w zakładkę KADR dla danego pliku program analizuje 10 sekund materiału od czasu klatki (domyślnie środek filmu) filtrem cropdetect i proponuje przycięcie czarnych pasów; &apos;Wykryj letterbox&apos; powtarza tę analizę - po zmianie czasu klatki od nowego momentu, np. gdy w środku filmu trafiła się ciemna scena. Podgląd po lewej zaznacza na różowo obszar, który zostanie obcięty, a po prawej widać obraz po przycięciu. Zaznaczenie odświeża się na bieżąco przy edycji pola Crop, a &apos;Generuj podgląd&apos; pobiera klatkę z innego momentu filmu. Różowy obszar wchodzący w obraz oznacza za mocne przycięcie; czarne pasy poza nim - niedokładne wykrycie. Crop można zawsze poprawić ręcznie (format W:H). &apos;Duży podgląd&apos; otwiera klatki w osobnym oknie na całą wysokość ekranu: najpierw oryginał, a po przewinięciu w prawo (kółko myszy, strzałki, Home / End) obraz po przycięciu z białymi pasami w miejscu odcięcia. Okno odświeża się przy każdej zmianie cropa, więc ułatwia dokładne ustawienie cropa ręcznego; Esc je zamyka.</value>
   </data>
   <data name="Help_Resume_Header" xml:space="preserve">
     <value>KONWERSJA, WZNAWIANIE I PLIKI ROBOCZE</value>
@@ -1623,6 +1671,9 @@ To potrwa chwilę.</value>
   </data>
   <data name="Settings_WaitingForCrop" xml:space="preserve">
     <value>Czekam na koniec analizy kadru (wykrywanie czarnych pasów, klatka podglądu) - zapis ruszy sam za chwilę...</value>
+  </data>
+  <data name="Settings_WaitingForSurvey" xml:space="preserve">
+    <value>Czekam na koniec dokładnej analizy kadru - zapis ruszy sam, gdy się skończy (przełączenie na SZYBKĄ przerywa analizę)...</value>
   </data>
   <data name="Log_SourceVfr" xml:space="preserve">
     <value>Źródło: zmienna liczba klatek na sekundę (VFR) - czasy klatek zostaną sprawdzone przed składaniem pliku</value>

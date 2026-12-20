@@ -177,6 +177,7 @@ public partial class MainWindow
         _previewCts?.Cancel();
         _previewCts = null;
         _scanCts?.Cancel();
+        SetCropMode(accurate: false);   // każdy plik zaczyna od szybkiej analizy kadru (przerywa dokładną)
         _sizeFrames = null;
         _requestedPreview = null;
         Anim.StopPulse(TxtPreviewStatus);
