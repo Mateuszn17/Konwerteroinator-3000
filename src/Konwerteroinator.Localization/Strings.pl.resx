@@ -568,6 +568,9 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
   <data name="Stage_SyncCheck" xml:space="preserve">
     <value>Synchronizacja</value>
   </data>
+  <data name="Stage_FileTags" xml:space="preserve">
+    <value>Opis pliku</value>
+  </data>
   <data name="Stage_SkippedTooltip" xml:space="preserve">
     <value>Ten plik nie przechodzi przez ten etap</value>
   </data>
@@ -633,6 +636,9 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
   </data>
   <data name="Anim_SyncCheck" xml:space="preserve">
     <value>Kontrola synchronizacji: każda klatka wyniku zgadza się z czasem źródła i dźwiękiem</value>
+  </data>
+  <data name="Anim_FileTags" xml:space="preserve">
+    <value>Gotowy film dostaje opis z informacjami o obrazie, dźwięku i napisach, który Windows pokazuje we właściwościach pliku</value>
   </data>
   <data name="Anim_LabelVideo" xml:space="preserve">
     <value>wideo</value>

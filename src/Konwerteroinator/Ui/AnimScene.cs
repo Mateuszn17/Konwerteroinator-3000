@@ -197,6 +197,14 @@ internal sealed class AnimScene
         Animate(rotation, RotateTransform.AngleProperty, secondsPerTurn, [0, 360]);
     }
 
+    /// <summary>Wychylenia o kąty <paramref name="angles"/> (stopnie) wokół punktu (cx, cy) - kołysanie.</summary>
+    public void Swing(UIElement element, double seconds, double cx, double cy, double[] angles, double[]? keyTimes = null)
+    {
+        var rotation = new RotateTransform(0, cx, cy);
+        element.RenderTransform = rotation;
+        Animate(rotation, RotateTransform.AngleProperty, seconds, angles, keyTimes);
+    }
+
     /// <summary>Zatrzymanie całej sceny w miejscu (pauza konwersji, ukryta animacja).</summary>
     public void Pause()
     {

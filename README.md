@@ -140,7 +140,7 @@ flowchart LR
     an --> enc["4 · kodowanie HEVC<br/>x265 albo NVENC"]
     enc --> inj["5–8 · wstrzyknięcie metadanych<br/>FINAL.hevc"]
     meta --> inj
-    inj --> mux["9 · mux mkvmerge<br/>+ kontrola synchronizacji"]
+    inj --> mux["9 · mux mkvmerge<br/>+ kontrola synchronizacji<br/>+ opis pliku"]
     src -. "audio · napisy · rozdziały · załączniki" .-> mux
     mux --> out[("FINAL_*.mkv")]
 ```
@@ -152,7 +152,7 @@ flowchart LR
 | 3 | metadane HDR10+ do JSON | hdr10plus_tool |
 | 4 | transkodowanie: yadif → crop → scale → hqdn3d → x265 (CRF / 2-pass) albo hevc_nvenc | ffmpeg |
 | 5–8 | ekstrakcja wyniku, wstrzyknięcie RPU i HDR10+, `FINAL.hevc` | ffmpeg, dovi_tool, hdr10plus_tool |
-| 9 | czasy klatek ze źródła, mux z audio/napisami (bez zmian albo wg planu kontenera), kontrola synchronizacji | mkvmerge, ffmpeg |
+| 9 | czasy klatek ze źródła, mux z audio/napisami (bez zmian albo wg planu kontenera), kontrola synchronizacji, opis pliku dla Windows | mkvmerge, ffmpeg, mkvpropedit |
 | 10 | sprzątanie plików pośrednich | — |
 
 Każdy krok pisze do pliku `*.part` i dostaje właściwą nazwę dopiero po udanym zakończeniu, więc urwany wynik

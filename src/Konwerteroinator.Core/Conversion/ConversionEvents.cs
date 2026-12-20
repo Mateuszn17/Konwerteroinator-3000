@@ -48,6 +48,8 @@ public enum ConversionStage
     Mux,
     /// <summary>[9] po muxie: kontrola synchronizacji klatka po klatce i dźwięku.</summary>
     SyncCheck,
+    /// <summary>[9] na końcu: opis pliku (metadane) dla właściwości pliku w Windows.</summary>
+    FileTags,
 }
 
 /// <summary>

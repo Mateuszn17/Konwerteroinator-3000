@@ -24,7 +24,7 @@ internal sealed partial class FileConverter
             return;
         }
 
-        await StepWithoutProgressAsync(Strings.Step_Tags, ConversionStage.SyncCheck, at: 98).ConfigureAwait(false);
+        await StepWithoutProgressAsync(Strings.Step_Tags, ConversionStage.FileTags, at: 0).ConfigureAwait(false);
         string tagsPath = Path.Combine(file.Directory, WorkFiles.OutputTags);
         try
         {

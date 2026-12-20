@@ -568,6 +568,9 @@ NEW ONLY - the settings go only to files that do not have any yet.</value>
   <data name="Stage_SyncCheck" xml:space="preserve">
     <value>Sync check</value>
   </data>
+  <data name="Stage_FileTags" xml:space="preserve">
+    <value>File description</value>
+  </data>
   <data name="Stage_SkippedTooltip" xml:space="preserve">
     <value>This file does not go through this stage</value>
   </data>
@@ -633,6 +636,9 @@ NEW ONLY - the settings go only to files that do not have any yet.</value>
   </data>
   <data name="Anim_SyncCheck" xml:space="preserve">
     <value>Sync check: every output frame matches the source time and the audio</value>
+  </data>
+  <data name="Anim_FileTags" xml:space="preserve">
+    <value>The finished film gets a description with details about the picture, audio and subtitles, shown by Windows in the file properties</value>
   </data>
   <data name="Anim_LabelVideo" xml:space="preserve">
     <value>video</value>

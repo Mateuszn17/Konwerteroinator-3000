@@ -575,7 +575,8 @@ public partial class MainWindow
         ConversionStage.InjectHdr10Plus => Strings.Stage_InjectHdr10Plus,
         ConversionStage.FrameTiming => Strings.Stage_FrameTiming,
         ConversionStage.Mux => Strings.Stage_Mux,
-        _ => Strings.Stage_SyncCheck,
+        ConversionStage.SyncCheck => Strings.Stage_SyncCheck,
+        _ => Strings.Stage_FileTags,
     };
 
     /// <summary>

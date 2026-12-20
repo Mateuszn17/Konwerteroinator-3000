@@ -205,7 +205,7 @@ internal sealed partial class FileConverter
 
         // Rodzaj HDR jest już znany - okno dostaje listę etapów tego filmu
         string? dvConversion = hdr.HasDolbyVision && !hdr.IsDvProfile8 ? DvProfileNumber(hdr.DvProfileShort) : null;
-        _events.Report(new StagesEvent(PlanStages(hasDv, hasHdr10Plus),
+        _events.Report(new StagesEvent(PlanStages(hasDv, hasHdr10Plus, _tools.IsAvailable(Tool.MkvPropEdit)),
                                        new StageDetails(s.UseGpu, s.DenoiseIndex > 0, dvConversion)));
 
         // Przed kodowaniem, a nie po godzinach pracy: czy kadr mieści się w każdym rozmiarze obrazu.
@@ -1094,7 +1094,7 @@ internal sealed partial class FileConverter
     }
 
     /// <summary>Etapy filmu w kolejności wykonywania - te same warunki co kroki w <see cref="ConvertAsync(VideoFile, ConversionSettings)"/>.</summary>
-    private static List<ConversionStage> PlanStages(bool hasDv, bool hasHdr10Plus)
+    private static List<ConversionStage> PlanStages(bool hasDv, bool hasHdr10Plus, bool withTags)
     {
         List<ConversionStage> stages = [ConversionStage.Analysis];
         if (hasDv || hasHdr10Plus) stages.Add(ConversionStage.ExtractSource);
@@ -1104,6 +1104,7 @@ internal sealed partial class FileConverter
         if (hasDv) stages.Add(ConversionStage.InjectDolbyVision);
         if (hasHdr10Plus) stages.Add(ConversionStage.InjectHdr10Plus);
         stages.AddRange([ConversionStage.FrameTiming, ConversionStage.Mux, ConversionStage.SyncCheck]);
+        if (withTags) stages.Add(ConversionStage.FileTags);   // bez mkvpropedit opisu nie ma (ostrzeżenie w dzienniku)
         return stages;
     }
 

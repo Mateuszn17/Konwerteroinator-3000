@@ -24,6 +24,7 @@ internal static class StageAnimations
     private static readonly Color Gray1 = Anim.ToColor("#141414");
     private static readonly Color Gray2 = Anim.ToColor("#2A2A2A");
     private static readonly Color Gray3 = Anim.ToColor("#3A3A3A");
+    private static readonly Color Gray5 = Anim.ToColor("#8A8A8A");
 
     private static readonly Brush R = Anim.ToBrush("#EF4444");
     private static readonly Brush RD = Anim.ToBrush("#7F1D1D");
@@ -63,7 +64,8 @@ internal static class StageAnimations
             case ConversionStage.InjectHdr10Plus: Injector(scene, main, "SEI", "HDR10+.json", "hdr10plus_tool"); break;
             case ConversionStage.FrameTiming: FrameTiming(scene, main); break;
             case ConversionStage.Mux: Mux(scene, main); break;
-            default: SyncCheck(scene, main); break;
+            case ConversionStage.SyncCheck: SyncCheck(scene, main); break;
+            default: FileTags(scene, main); break;
         }
         return scene;
     }
@@ -107,7 +109,8 @@ internal static class StageAnimations
             ConversionStage.InjectHdr10Plus => (Strings.Anim_InjectHdr10Plus, "hdr10plus_tool"),
             ConversionStage.FrameTiming => (Strings.Anim_FrameTiming, "ffmpeg, mkvmerge"),
             ConversionStage.Mux => (Strings.Anim_Mux, "mkvmerge"),
-            _ => (Strings.Anim_SyncCheck, "ffmpeg"),
+            ConversionStage.SyncCheck => (Strings.Anim_SyncCheck, "ffmpeg"),
+            _ => (Strings.Anim_FileTags, "mkvpropedit, MediaInfo, ffmpeg"),
         };
     }
 
@@ -668,6 +671,47 @@ internal static class StageAnimations
         minuteHand.StrokeStartLineCap = minuteHand.StrokeEndLineCap = PenLineCap.Round;
         s.Spin(minute, d * 12, cx, cy);
         s.Circle(p, cx, cy, 4, R);
-        s.Text(p, cx, cy + r + 22, string.Format(CultureInfo.CurrentCulture, "Δ {0:N3} ms", 0.0), TX, 12, Anchor.Middle);
+        s.Text(p, cx, cy + r + 22, "Δt", TX, 12, Anchor.Middle);   // bez wartości - każdy plik ma inną
+    }
+
+    // ---------------------------------------------------------------------
+    //  Opis pliku: zawieszka z opisem przyczepiana do gotowego pliku
+    // ---------------------------------------------------------------------
+
+    private static void FileTags(AnimScene s, Canvas p)
+    {
+        const double d = 5;
+
+        // Gotowy plik - ścieżki stoją, film jest już złożony i sprawdzony
+        s.Rect(p, 70, 40, 190, 130, Box, R, 1.5, radius: 8);
+        s.Animate(s.Rect(p, 70, 40, 190, 130, R, radius: 8, opacity: 0), Opacity, d, [0, 0, .16, 0, 0], [0, .7, .74, .84, 1]);
+        s.Rect(p, 86, 68, 158, 10, R, radius: 2, opacity: .7);
+        s.Rect(p, 86, 92, 158, 10, G5, radius: 2, opacity: .7);
+        s.Rect(p, 86, 116, 158, 10, TX, radius: 2, opacity: .5);
+        s.Rect(p, 86, 144, 34, 15, G1, G3, radius: 3);
+        s.Text(p, 103, 155.5, "MKV", G5, 11, Anchor.Middle);
+        s.Text(p, 165, 192, "FINAL.mkv", TX, 12, Anchor.Middle);
+
+        // Sznurek pojawia się, gdy zawieszka dojedzie do pliku
+        s.Animate(s.Path(p, "M260 96C276 88 290 94 302 105", null, G5, 1.5, 0), Opacity, d, [0, 0, 1, 1, 0, 0], [0, .7, .72, .92, .97, 1]);
+
+        // Zawieszka: linie opisu wpisują się po kolei (neutralne paski - każdy plik ma inny opis),
+        // potem całość podjeżdża do pliku i chwilę się buja
+        Canvas tag = s.Group(p, opacity: 0);
+        s.Animate(tag, Opacity, d, [0, 1, 1, 0, 0], [0, .06, .92, .97, 1]);
+        s.Move(tag, d, [(0, 0), (0, 0), (-120, 0), (-120, 0)], [0, .58, .7, 1]);
+        Canvas swing = s.Group(tag);
+        s.Swing(swing, d, 422, 105, [0, 0, 7, -4, 2, 0, 0], [0, .7, .75, .8, .85, .9, 1]);
+        s.Path(swing, "M426 60H576V150H426L406 130V80Z", G1, R, 1.5);
+        s.Circle(swing, 422, 105, 5, Black, G3, 1.5);
+        (double Width, Color Done)[] lines = [(100, Gray5), (72, Gray3), (112, Gray3), (56, Gray3)];
+        for (int i = 0; i < lines.Length; i++)
+        {
+            double k = .1 + i * .11;
+            SolidColorBrush ink = Animated(Red);
+            Rectangle line = s.Rect(swing, 442, 76 + i * 18, 0, 8, ink, radius: 3);
+            s.Animate(line, FrameworkElement.WidthProperty, d, [0, 0, lines[i].Width, lines[i].Width], [0, k, k + .1, 1]);
+            s.AnimateColor(ink, d, [Red, Red, lines[i].Done, lines[i].Done], [0, k + .1, k + .14, 1]);
+        }
     }
 }

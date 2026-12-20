@@ -45,7 +45,7 @@ internal sealed partial class FileConverter
             : Strings.Log_CopyNoCrop);
 
         bool fixDolbyVision = cropped && media.Hdr.HasDolbyVision;
-        _events.Report(new StagesEvent(PlanCopyStages(cropped, fixDolbyVision), new StageDetails(false, false, null, IsCopy: true)));
+        _events.Report(new StagesEvent(PlanCopyStages(cropped, fixDolbyVision, _tools.IsAvailable(Tool.MkvPropEdit)), new StageDetails(false, false, null, IsCopy: true)));
         await CheckContainerPlanAsync(file, s.Container).ConfigureAwait(false);
         if (cropped)
         {
@@ -203,12 +203,13 @@ internal sealed partial class FileConverter
     /// <summary>Dokładność kontroli przy przepisywaniu: czasy w MKV i przesunięcie --sync są zaokrąglone do 1 ms.</summary>
     private const double RemuxToleranceMs = 1.0 + 1e-6;
 
-    private static List<ConversionStage> PlanCopyStages(bool cropped, bool fixDolbyVision)
+    private static List<ConversionStage> PlanCopyStages(bool cropped, bool fixDolbyVision, bool withTags)
     {
         List<ConversionStage> stages = [ConversionStage.Analysis];
         if (cropped) stages.Add(ConversionStage.ExtractSource);
         if (fixDolbyVision) stages.AddRange([ConversionStage.DolbyVisionMetadata, ConversionStage.InjectDolbyVision]);
         stages.AddRange([ConversionStage.FrameTiming, ConversionStage.Mux, ConversionStage.SyncCheck]);
+        if (withTags) stages.Add(ConversionStage.FileTags);
         return stages;
     }
 }
