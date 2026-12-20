@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Windows;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Konwerteroinator.Core;
 using Konwerteroinator.Localization;
@@ -15,16 +14,9 @@ namespace Konwerteroinator;
 /// </summary>
 public partial class App : Application
 {
-    /// <summary>
-    /// Limit klatek wszystkich animacji programu. Bez niego WPF rysuje je w rytmie monitora
-    /// (np. 144 razy na sekundę) - obraz wygląda tak samo, a procesor jest potrzebny konwersji.
-    /// </summary>
-    private const int MaxAnimationFrameRate = 60;
-
-    // Konstruktor statyczny działa raz, przed pierwszym użyciem klasy - domyślną wartość właściwości
-    // trzeba zmienić, zanim powstanie jakakolwiek animacja
-    static App() =>
-        Timeline.DesiredFrameRateProperty.OverrideMetadata(typeof(Timeline), new FrameworkPropertyMetadata(MaxAnimationFrameRate));
+    // Animacje chodzą w rytmie odświeżania ekranu. Limitu klatek (Timeline.DesiredFrameRate) celowo nie ma:
+    // WPF odmierza go własnym zegarem, niezgranym z ekranem - przy 60 kl/s na ekranie 75 Hz co czwarta klatka
+    // przychodziła spóźniona, a ruch skakał o raz pojedynczy, raz podwójny krok.
 
     protected override void OnStartup(StartupEventArgs e)
     {

@@ -27,10 +27,12 @@ public sealed class DotField : FrameworkElement
     private const double TargetRadius = 105, TargetPull = 0.9;
 
     /// <summary>
-    /// Najwyżej 60 klatek/s, także na szybszych ekranach. WPF woła rysowanie w rytmie monitora, więc próg jest
-    /// trochę niższy niż 1/60 s - inaczej drobne wahania gubiłyby co drugą klatkę na ekranie 60 Hz.
+    /// Najkrótszy odstęp między klatkami kropek (najwyżej ok. 85 klatek/s). WPF woła rysowanie przy każdym
+    /// odświeżeniu ekranu, więc kropki rysują się co odświeżenie (60 i 75 Hz) albo co drugie / trzecie
+    /// (120 Hz - 60 kl/s, 144 Hz - 72 kl/s, 240 Hz - 80 kl/s) - zawsze w równych odstępach. Próg z dala od
+    /// wielokrotności typowych odświeżeń, żeby drobne wahania nie gubiły klatek.
     /// </summary>
-    private static readonly TimeSpan FrameInterval = TimeSpan.FromMilliseconds(15.6);
+    private static readonly TimeSpan FrameInterval = TimeSpan.FromMilliseconds(11.5);
 
     private static readonly Color Gray = Anim.ToColor("#A6A6AE"), Red = Anim.ToColor("#EF4444");
 
