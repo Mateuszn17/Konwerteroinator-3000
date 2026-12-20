@@ -73,6 +73,7 @@ public partial class MainWindow
     {
         BoxSurvey.Visibility = Visibility.Collapsed;
         TxtCropVaries.Visibility = Visibility.Collapsed;
+        TxtSurveyHint.Visibility = Visibility.Visible;
         SurveyStrip.Children.Clear();
         _surveyThumbs.Clear();
         _surveyShown = -1;
@@ -182,6 +183,7 @@ public partial class MainWindow
             item.CropDetected = true;
         }
         TxtCropVaries.Visibility = result.Varies ? Visibility.Visible : Visibility.Collapsed;
+        TxtSurveyHint.Visibility = result.Varies ? Visibility.Collapsed : Visibility.Visible;
 
         SurveyStrip.Children.Clear();
         _surveyThumbs.Clear();
@@ -196,7 +198,7 @@ public partial class MainWindow
                 VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed,
             };
             var content = new Grid();
-            content.Children.Add(new Image { Source = thumbs[i], Height = 30, Stretch = Stretch.Uniform });
+            content.Children.Add(new Image { Source = thumbs[i], Height = 28, Stretch = Stretch.Uniform });
             content.Children.Add(mark);
 
             int index = i;   // osobna kopia dla każdego przycisku - zmienna pętli zmienia się dalej

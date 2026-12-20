@@ -385,14 +385,8 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
   <data name="ApplyAll_NewOnly" xml:space="preserve">
     <value>Tylko nowe</value>
   </data>
-  <data name="Crop_FrameTime" xml:space="preserve">
-    <value>Czas klatki:</value>
-  </data>
   <data name="Crop_FrameTimeTooltip" xml:space="preserve">
     <value>Moment filmu (hh:mm:ss), z którego pochodzi klatka podglądu i od którego działa wykrywanie letterboxa. Domyślnie środek filmu.</value>
-  </data>
-  <data name="Crop_CropLabel" xml:space="preserve">
-    <value>Crop (W:H):</value>
   </data>
   <data name="Crop_CropTooltip" xml:space="preserve">
     <value>Rozmiar po przycięciu, format W:H - np. 3840:1608</value>
@@ -406,11 +400,26 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
   <data name="Crop_Detect" xml:space="preserve">
     <value>Wykryj letterbox</value>
   </data>
+  <data name="Crop_GroupAnalysis" xml:space="preserve">
+    <value>ANALIZA KADRU</value>
+  </data>
+  <data name="Crop_GroupFrame" xml:space="preserve">
+    <value>KLATKA PODGLĄDU</value>
+  </data>
+  <data name="Crop_GroupCrop" xml:space="preserve">
+    <value>KADR (W:H)</value>
+  </data>
+  <data name="Crop_GroupDetection" xml:space="preserve">
+    <value>WYKRYWANIE</value>
+  </data>
+  <data name="Crop_GroupSize" xml:space="preserve">
+    <value>ROZMIAR OBRAZU</value>
+  </data>
+  <data name="Crop_DetectedQuick" xml:space="preserve">
+    <value>(szybka analiza, {1} s od {0})</value>
+  </data>
   <data name="Crop_DetectTooltip" xml:space="preserve">
     <value>Wykrywa czarne pasy od nowa: w analizie szybkiej - 10 s materiału od czasu klatki, w dokładnej - 40 miejsc z całego filmu</value>
-  </data>
-  <data name="Crop_AnalysisLabel" xml:space="preserve">
-    <value>Analiza kadru:</value>
   </data>
   <data name="Crop_ModeFast" xml:space="preserve">
     <value>SZYBKA</value>
@@ -425,7 +434,7 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
     <value>40 miejsc z całego filmu po 3 sekundy (od kilkunastu sekund do kilku minut, w tle). Wykrywa filmy, w których kadr zmienia się między scenami (np. sceny IMAX), i proponuje kadr, który w żadnym z tych miejsc nie przytnie obrazu.</value>
   </data>
   <data name="Crop_SurveyVaries" xml:space="preserve">
-    <value>Kadr zmienia się w trakcie filmu (np. sceny IMAX). Zaproponowany kadr nie przycina obrazu w żadnym z tych miejsc, ale krótkie sceny między nimi mogły zostać pominięte - najbezpieczniejsza jest PEŁNA KLATKA.</value>
+    <value>KADR ZMIENIA SIĘ między scenami - kadr nie przycina obrazu w tych miejscach, ale krótkie sceny między nimi mogły zostać pominięte. Najbezpieczniej: PEŁNA KLATKA.</value>
   </data>
   <data name="Crop_SurveyHeader" xml:space="preserve">
     <value>DOKŁADNA ANALIZA - kliknij miejsce, żeby zobaczyć jego klatkę.  ! = kadr z pola odcina w tym miejscu obraz</value>
@@ -469,12 +478,6 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
   <data name="Crop_ZoomTooltip" xml:space="preserve">
     <value>Klatki w osobnym oknie na całą wysokość ekranu - oryginał, a obok obraz po przycięciu. Odświeża się przy zmianie cropa.</value>
   </data>
-  <data name="Crop_Original" xml:space="preserve">
-    <value>Oryginał:</value>
-  </data>
-  <data name="Crop_AfterCrop" xml:space="preserve">
-    <value>Po przycięciu:</value>
-  </data>
   <data name="Crop_OriginalCaption" xml:space="preserve">
     <value>Oryginał - różowy, półprzezroczysty obszar zostanie obcięty</value>
   </data>
@@ -503,19 +506,16 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
     <value>Konwersja w toku - auto-podgląd wstrzymany (nie podkrada dysku/CPU).</value>
   </data>
   <data name="Crop_StatusCrop" xml:space="preserve">
-    <value>Crop: {0}</value>
+    <value>Kadr {0}</value>
   </data>
   <data name="Crop_StatusCropNote" xml:space="preserve">
-    <value>Crop: {0} ({1})</value>
+    <value>Kadr {0} ({1})</value>
   </data>
   <data name="Crop_NoteSettings" xml:space="preserve">
     <value>z settings.txt</value>
   </data>
   <data name="Crop_NoteRemembered" xml:space="preserve">
     <value>zapamiętany</value>
-  </data>
-  <data name="Crop_StatusLine" xml:space="preserve">
-    <value>{0}  |  Klatka: {1}  |  Różowy obszar zostanie obcięty.</value>
   </data>
   <data name="Crop_AnalysisError" xml:space="preserve">
     <value>Błąd analizy kadru: {0}</value>
@@ -524,22 +524,22 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
     <value>Najpierw wybierz plik i poczekaj na klatkę podglądu.</value>
   </data>
   <data name="Crop_FormatHint" xml:space="preserve">
-    <value>(format W:H, np. {0}:{1})</value>
+    <value> (format W:H, np. {0}:{1})</value>
   </data>
   <data name="Crop_DeltaFull" xml:space="preserve">
-    <value>(pełna klatka - bez przycięcia)</value>
+    <value>, pełna klatka - bez przycięcia</value>
   </data>
   <data name="Crop_DeltaTooBig" xml:space="preserve">
-    <value>(UWAGA: crop większy niż oryginał - ffmpeg odrzuci)</value>
+    <value>, UWAGA: kadr większy niż oryginał - ffmpeg go odrzuci</value>
   </data>
   <data name="Crop_DeltaVertical" xml:space="preserve">
-    <value>{0} px w pionie (po {1} px z góry i dołu)</value>
+    <value>{1} px z góry i z dołu</value>
   </data>
   <data name="Crop_DeltaHorizontal" xml:space="preserve">
     <value>{0} px w poziomie</value>
   </data>
   <data name="Crop_DeltaCut" xml:space="preserve">
-    <value>(odcięte: {0} = {1:N1}% obrazu)</value>
+    <value>, odcięte {0} ({1:N1}% obrazu)</value>
   </data>
   <data name="Crop_DetectNoResult" xml:space="preserve">
     <value>Analiza kadru nie dała wyniku (czas klatki poza filmem?) - pełna klatka.</value>
@@ -548,7 +548,7 @@ TYLKO NOWE - ustawienia trafią wyłącznie do plików, które jeszcze ich nie m
     <value>Nie wykryto letterboxa.</value>
   </data>
   <data name="Crop_LetterboxFound" xml:space="preserve">
-    <value>Wykryto letterbox -&gt; przycięcie do {0}</value>
+    <value>Wykryto letterbox - przycięcie do {0}</value>
   </data>
   <data name="Error_FrameExtract" xml:space="preserve">
     <value>Nie udało się wyodrębnić klatki - sprawdź czas ({0} vs długość pliku).</value>
@@ -2320,7 +2320,7 @@ To potrwa chwilę.</value>
     <value>Rozmiar obrazu zmienia się w trakcie filmu ({0}), a kadr {1} nie mieści się w najmniejszym z nich. Ustaw w zakładce KADR kadr nie większy niż {2}; „Porównaj rozmiary” pokaże te klatki obok siebie.</value>
   </data>
   <data name="Error_FrameSizeChanged" xml:space="preserve">
-    <value>Rozmiar obrazu zmienia się w trakcie filmu i wybrany kadr nie mieści się w mniejszym obrazie. Sprawdź film w zakładce KADR („Sprawdź cały film”) i ustaw kadr, który mieści się w każdym rozmiarze.</value>
+    <value>Rozmiar obrazu zmienia się w trakcie filmu i wybrany kadr nie mieści się w mniejszym obrazie. Sprawdź film w zakładce KADR („Sprawdź rozmiar w całym filmie”) i ustaw kadr, który mieści się w każdym rozmiarze.</value>
   </data>
   <data name="Error_CopyCropVariable" xml:space="preserve">
     <value>Rozmiar obrazu zmienia się w trakcie filmu, więc bez kodowania nie da się go przyciąć. Ustaw pełną klatkę w zakładce KADR albo wybierz tryb z kodowaniem.</value>
@@ -2329,7 +2329,7 @@ To potrwa chwilę.</value>
     <value>Źródło ma uszkodzone miejsca - ffmpeg zgłosił błędy odczytu obrazu (w liczbie {0}). Film został zakodowany do końca, ale w tych miejscach mogą być widoczne zakłócenia. Komunikaty ffmpeg:</value>
   </data>
   <data name="Crop_Scan" xml:space="preserve">
-    <value>Sprawdź cały film</value>
+    <value>Sprawdź rozmiar w całym filmie</value>
   </data>
   <data name="Crop_ScanCancel" xml:space="preserve">
     <value>Przerwij sprawdzanie</value>
@@ -2338,16 +2338,16 @@ To potrwa chwilę.</value>
     <value>Czyta cały plik i sprawdza, czy rozmiar obrazu nie zmienia się w trakcie filmu. Trwa ok. pół minuty na 14 GB z szybkiego dysku. Konwersja i tak robi to sama przed kodowaniem</value>
   </data>
   <data name="Crop_Scanning" xml:space="preserve">
-    <value>Sprawdzam rozmiar obrazu w całym filmie: {0:N0} %</value>
+    <value>Sprawdzam cały film: {0:N0} %</value>
   </data>
   <data name="Crop_SizeConstant" xml:space="preserve">
-    <value>Rozmiar obrazu jest stały - sprawdzony cały film</value>
+    <value>Stały w całym filmie (sprawdzony cały)</value>
   </data>
   <data name="Crop_SizeConstantSampled" xml:space="preserve">
-    <value>Rozmiar obrazu jest stały w 10 sprawdzonych miejscach filmu</value>
+    <value>Stały w 10 sprawdzonych miejscach filmu</value>
   </data>
   <data name="Crop_SizesVary" xml:space="preserve">
-    <value>Liczba różnych rozmiarów obrazu w filmie: {0}</value>
+    <value>Zmienia się w trakcie filmu - różnych rozmiarów: {0}</value>
   </data>
   <data name="Crop_SizesWarning" xml:space="preserve">
     <value>Rozmiar obrazu zmienia się w trakcie filmu: {0}. Kadr jest wycinany ze środka każdego z nich. Największy, który mieści się wszędzie: {1}.</value>
@@ -2401,6 +2401,6 @@ To potrwa chwilę.</value>
     <value>kadr obejmuje cały obraz</value>
   </data>
   <data name="Help_Crop_Sizes" xml:space="preserve">
-    <value>Część filmów (np. pliki sklejone z kilku nagrań) zmienia rozmiar obrazu w trakcie. Kadr jest wtedy wycinany ze środka każdego rozmiaru, więc musi się zmieścić w najmniejszym. KADR sprawdza 10 miejsc filmu, &apos;Sprawdź cały film&apos; - wszystkie, a konwersja robi to zawsze przed kodowaniem i przerywa plik z wyjaśnieniem, jeśli kadr się nie mieści. &apos;Porównaj rozmiary&apos; pokazuje po jednej klatce na każdy rozmiar obok siebie, a &apos;Wspólny kadr&apos; ustawia największy, który pasuje wszędzie. Komunikaty ffmpeg o błędach odczytu obrazu (np. &quot;PPS changed between slices&quot;) oznaczają co innego: uszkodzone miejsce w źródle. Konwersja dochodzi wtedy do końca, a dziennik podaje, ile takich błędów było.</value>
+    <value>Część filmów (np. pliki sklejone z kilku nagrań) zmienia rozmiar obrazu w trakcie. Kadr jest wtedy wycinany ze środka każdego rozmiaru, więc musi się zmieścić w najmniejszym. KADR sprawdza 10 miejsc filmu, &apos;Sprawdź rozmiar w całym filmie&apos; - wszystkie, a konwersja robi to zawsze przed kodowaniem i przerywa plik z wyjaśnieniem, jeśli kadr się nie mieści. &apos;Porównaj rozmiary&apos; pokazuje po jednej klatce na każdy rozmiar obok siebie, a &apos;Wspólny kadr&apos; ustawia największy, który pasuje wszędzie. Komunikaty ffmpeg o błędach odczytu obrazu (np. &quot;PPS changed between slices&quot;) oznaczają co innego: uszkodzone miejsce w źródle. Konwersja dochodzi wtedy do końca, a dziennik podaje, ile takich błędów było.</value>
   </data>
 </root>

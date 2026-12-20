@@ -53,6 +53,29 @@ public partial class MainWindow
     /// <summary>Duży podgląd klatek (osobne okno); null, gdy zamknięty.</summary>
     private FrameZoomWindow? _zoomWindow;
 
+    /// <summary>Najmniejsza wysokość podglądu klatek; przy niższej zakładka KADR się przewija.</summary>
+    private const double MinPreviewHeight = 240;
+
+    private void PreviewPanel_SizeChanged(object sender, SizeChangedEventArgs e) => FitPreviewPanel();
+
+    /// <summary>
+    /// Podgląd klatek dostaje wysokość, która zostaje pod kartą ustawień kadru i paskiem miniatur dokładnej
+    /// analizy. Wewnątrz ScrollViewera wiersz "*" nie ma czego dzielić, więc wysokość siatki ustawia kod.
+    /// </summary>
+    private void FitPreviewPanel()
+    {
+        double available = PanelPreview.ActualHeight;
+        if (available <= 0 || CardCropTop.ActualHeight <= 0) return;
+
+        double above = OuterHeight(CardCropTop) + (BoxSurvey.Visibility == Visibility.Visible ? OuterHeight(BoxSurvey) : 0);
+        double needed = above + MinPreviewHeight;
+        bool scrolls = needed > available;
+        GridPreview.Height = scrolls ? needed : available;
+        GridPreview.Margin = new Thickness(0, 0, scrolls ? 6 : 0, 0);   // odstęp od paska przewijania
+
+        static double OuterHeight(FrameworkElement element) => element.ActualHeight + element.Margin.Top + element.Margin.Bottom;
+    }
+
     /// <summary>Sprzątanie klatek, które mogły zostać po awarii poprzedniej sesji.</summary>
     private static void CleanUpPreviewFolder()
     {
@@ -167,6 +190,8 @@ public partial class MainWindow
 
         string frameTime = TxtFrameTime.Text.Trim();
         string currentCrop = TxtCrop.Text.Trim();
+        // Sama klatka z innego czasu nie zmienia tego, skąd jest kadr - opis wykrywania zostaje
+        string previousStatus = TxtPreviewStatus.Text;
         if (item != _previewItem)
         {
             // Klatka poprzedniego pliku z kadrem nowego byłaby myląca
@@ -179,7 +204,7 @@ public partial class MainWindow
         // Przy odświeżaniu tego samego pliku przykrywa poprzednią klatkę. Podpis pod
         // klatkami jest na ten czas pusty - powtarzałby tekst nakładki.
         LoadPreview.Show(detectCrop ? Strings.Loading_FrameAndCrop : Strings.Loading_Frame);
-        TxtPreviewStatus.Text = "";
+        if (detectCrop || cropNote is not null) TxtPreviewStatus.Text = "";
 
         try
         {
@@ -201,17 +226,17 @@ public partial class MainWindow
             item.FrameSizes ??= await sizes;
             UpdateFrameSizesUi();
 
-            string message = cropNote is null
-                ? string.Format(Strings.Crop_StatusCrop, currentCrop)
-                : string.Format(Strings.Crop_StatusCropNote, currentCrop, cropNote);
+            string message = cropNote is not null ? string.Format(Strings.Crop_StatusCropNote, currentCrop, cropNote)
+                           : previousStatus != "" ? previousStatus
+                           : string.Format(Strings.Crop_StatusCrop, currentCrop);
             if (await detection is CropDetection found)
             {
                 TxtCrop.Text = found.Crop.ToString();
                 item.CropDetected = true;
-                message = found.Message;
+                message = $"{found.Message} {string.Format(Strings.Crop_DetectedQuick, frameTime, CropDetector.AnalyseDurationSeconds)}";
             }
             ShowPreviewFrame(item, await frame, info.Width, info.Height, frameTime);
-            TxtPreviewStatus.Text = string.Format(Strings.Crop_StatusLine, message, frameTime);
+            TxtPreviewStatus.Text = message;
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -353,7 +378,7 @@ public partial class MainWindow
         Rect? kept = ImgCropped.Clip is RectangleGeometry clip ? clip.Rect : null;
         string originalInfo = string.Format(Strings.Zoom_OriginalInfo, width, height, _previewFrameTime, _previewItem.Name);
         string croppedInfo = kept is Rect r
-            ? $"{r.Width:0} x {r.Height:0}   {TxtCropDelta.Text}"
+            ? $"{r.Width:0} x {r.Height:0}   {TxtCropDelta.Text.TrimStart(',', ' ')}"
             : Strings.Zoom_CropInvalid;
         _zoomWindow.ShowFrame(frame, width, height, kept, originalInfo, croppedInfo);
     }
@@ -399,7 +424,7 @@ public partial class MainWindow
             return;
         }
 
-        TxtSrcRes.Text = $"{info.Width} x {info.Height}";
+        TxtSrcRes.Text = $"{info.Width}×{info.Height}";
         if (!CropSize.TryParse(TxtCrop.Text, out CropSize crop))
         {
             TxtCropRes.Text = "?";
@@ -407,7 +432,7 @@ public partial class MainWindow
             return;
         }
 
-        TxtCropRes.Text = $"{crop.Width} x {crop.Height}";
+        TxtCropRes.Text = $"{crop.Width}×{crop.Height}";
         int dw = info.Width - crop.Width;
         int dh = info.Height - crop.Height;
 

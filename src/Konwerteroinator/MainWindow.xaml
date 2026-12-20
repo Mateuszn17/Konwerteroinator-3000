@@ -545,64 +545,99 @@
                         </ScrollViewer>
 
                         <!-- ===== PANEL: KADR / PODGLĄD ===== -->
-                        <Grid x:Name="PanelPreview" Visibility="Collapsed">
+                        <!-- Wysokość siatki ustawia kod (FitPreviewPanel): podgląd klatek dostaje to, co zostaje,
+                             a gdy byłby niższy niż minimum, zakładka się przewija -->
+                        <ScrollViewer x:Name="PanelPreview" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
+                                      SizeChanged="PreviewPanel_SizeChanged">
+                        <Grid x:Name="GridPreview" VerticalAlignment="Top">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <Border Grid.Row="0" Style="{StaticResource Card}">
+                            <!-- Trzy grupy na całą szerokość (analiza, klatka, kadr), pod nimi wynik wykrywania i rozmiar obrazu.
+                                 Wąskie okno: przyciski zawijają się wewnątrz swojej grupy. -->
+                            <Border x:Name="CardCropTop" Grid.Row="0" Style="{StaticResource Card}" SizeChanged="PreviewPanel_SizeChanged">
                                 <StackPanel>
-                                    <!-- Zawija się w węższym oknie -->
-                                    <WrapPanel>
-                                        <TextBlock Text="{x:Static loc:Strings.Crop_FrameTime}" VerticalAlignment="Center" Margin="0,0,0,8"/>
-                                        <TextBox x:Name="TxtFrameTime" Width="90" Margin="8,0,20,8"
-                                                 ToolTip="{x:Static loc:Strings.Crop_FrameTimeTooltip}"/>
-                                        <TextBlock Text="{x:Static loc:Strings.Crop_CropLabel}" VerticalAlignment="Center" Margin="0,0,0,8"/>
-                                        <TextBox x:Name="TxtCrop" Width="130" Margin="8,0,10,8" TextChanged="TxtCrop_TextChanged"
-                                                 ToolTip="{x:Static loc:Strings.Crop_CropTooltip}"/>
-                                        <Button x:Name="BtnFullFrame" Content="{x:Static loc:Strings.Crop_FullFrame}" Style="{StaticResource Btn}" Margin="0,0,20,8"
-                                                Click="BtnFullFrame_Click"
-                                                ToolTip="{x:Static loc:Strings.Crop_FullFrameTooltip}"/>
-                                        <!-- Szybka (domyślna dla każdego pliku) albo dokładna analiza kadru -->
-                                        <TextBlock Text="{x:Static loc:Strings.Crop_AnalysisLabel}" VerticalAlignment="Center" Margin="0,0,8,8"/>
-                                        <Border BorderBrush="#2A2A2A" BorderThickness="1" CornerRadius="8" Padding="2" Margin="0,0,14,8" VerticalAlignment="Center">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button x:Name="BtnCropFast" Content="{x:Static loc:Strings.Crop_ModeFast}" Style="{StaticResource SegButton}"
-                                                        Click="BtnCropFast_Click" ToolTip="{x:Static loc:Strings.Crop_ModeFastTooltip}"/>
-                                                <Button x:Name="BtnCropAccurate" Content="{x:Static loc:Strings.Crop_ModeAccurate}" Style="{StaticResource SegButton}"
-                                                        Margin="2,0,0,0" Click="BtnCropAccurate_Click" ToolTip="{x:Static loc:Strings.Crop_ModeAccurateTooltip}"/>
+                                    <Grid>
+                                        <!-- KLATKA ma trzy elementy - nieco szersza, żeby w dużym oknie mieściła się w jednej linii -->
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="1.3*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Style="{StaticResource CropGroup}">
+                                            <StackPanel>
+                                                <TextBlock Text="{x:Static loc:Strings.Crop_GroupAnalysis}" Style="{StaticResource CropGroupHeader}"/>
+                                                <WrapPanel>
+                                                    <!-- Szybka (domyślna dla każdego pliku) albo dokładna analiza kadru -->
+                                                    <Border BorderBrush="#2A2A2A" BorderThickness="1" CornerRadius="8" Padding="2" Margin="0,0,10,6" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Button x:Name="BtnCropFast" Content="{x:Static loc:Strings.Crop_ModeFast}" Style="{StaticResource SegButton}"
+                                                                    Click="BtnCropFast_Click" ToolTip="{x:Static loc:Strings.Crop_ModeFastTooltip}"/>
+                                                            <Button x:Name="BtnCropAccurate" Content="{x:Static loc:Strings.Crop_ModeAccurate}" Style="{StaticResource SegButton}"
+                                                                    Margin="2,0,0,0" Click="BtnCropAccurate_Click" ToolTip="{x:Static loc:Strings.Crop_ModeAccurateTooltip}"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <Button x:Name="BtnDetectCrop" Content="{x:Static loc:Strings.Crop_Detect}" Style="{StaticResource Btn}" Margin="0,0,10,6"
+                                                            Click="BtnDetectCrop_Click"
+                                                            ToolTip="{x:Static loc:Strings.Crop_DetectTooltip}"/>
+                                                </WrapPanel>
                                             </StackPanel>
                                         </Border>
-                                        <Button x:Name="BtnDetectCrop" Content="{x:Static loc:Strings.Crop_Detect}" Style="{StaticResource Btn}" Margin="0,0,10,8"
-                                                Click="BtnDetectCrop_Click"
-                                                ToolTip="{x:Static loc:Strings.Crop_DetectTooltip}"/>
-                                        <Button x:Name="BtnGenPreview" Content="{x:Static loc:Strings.Crop_Generate}" Style="{StaticResource Btn}" Margin="0,0,10,8"
-                                                Click="BtnGenPreview_Click"
-                                                ToolTip="{x:Static loc:Strings.Crop_GenerateTooltip}"/>
-                                        <Button x:Name="BtnZoom" Content="{x:Static loc:Strings.Crop_Zoom}" Style="{StaticResource Btn}" Margin="0,0,0,8"
-                                                Click="BtnZoom_Click"
-                                                ToolTip="{x:Static loc:Strings.Crop_ZoomTooltip}"/>
-                                    </WrapPanel>
-                                    <!-- Porównanie oryginał vs crop - od razu widać ile zostanie odcięte -->
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                        <TextBlock Text="{x:Static loc:Strings.Crop_Original}" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="TxtSrcRes" Text="-" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
-                                                   Foreground="{StaticResource BrGray}" Margin="8,0,20,0" VerticalAlignment="Center"/>
-                                        <TextBlock Text="{x:Static loc:Strings.Crop_AfterCrop}" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="TxtCropRes" Text="-" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
-                                                   Foreground="{StaticResource BrRed}" Margin="8,0,20,0" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="TxtCropDelta" Text="" Style="{StaticResource TxtMuted}" VerticalAlignment="Center"/>
-                                    </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource CropGroup}">
+                                            <StackPanel>
+                                                <TextBlock Text="{x:Static loc:Strings.Crop_GroupFrame}" Style="{StaticResource CropGroupHeader}"/>
+                                                <WrapPanel>
+                                                    <TextBox x:Name="TxtFrameTime" Width="90" Margin="0,0,10,6" VerticalContentAlignment="Center"
+                                                             ToolTip="{x:Static loc:Strings.Crop_FrameTimeTooltip}"/>
+                                                    <Button x:Name="BtnGenPreview" Content="{x:Static loc:Strings.Crop_Generate}" Style="{StaticResource Btn}" Margin="0,0,10,6"
+                                                            Click="BtnGenPreview_Click"
+                                                            ToolTip="{x:Static loc:Strings.Crop_GenerateTooltip}"/>
+                                                    <Button x:Name="BtnZoom" Content="{x:Static loc:Strings.Crop_Zoom}" Style="{StaticResource Btn}" Margin="0,0,10,6"
+                                                            Click="BtnZoom_Click"
+                                                            ToolTip="{x:Static loc:Strings.Crop_ZoomTooltip}"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Style="{StaticResource CropGroup}" Margin="0">
+                                            <StackPanel>
+                                                <TextBlock Text="{x:Static loc:Strings.Crop_GroupCrop}" Style="{StaticResource CropGroupHeader}"/>
+                                                <WrapPanel>
+                                                    <TextBox x:Name="TxtCrop" Width="110" Margin="0,0,10,6" VerticalContentAlignment="Center" TextChanged="TxtCrop_TextChanged"
+                                                             ToolTip="{x:Static loc:Strings.Crop_CropTooltip}"/>
+                                                    <Button x:Name="BtnFullFrame" Content="{x:Static loc:Strings.Crop_FullFrame}" Style="{StaticResource Btn}" Margin="0,0,10,6"
+                                                            Click="BtnFullFrame_Click"
+                                                            ToolTip="{x:Static loc:Strings.Crop_FullFrameTooltip}"/>
+                                                </WrapPanel>
+                                                <!-- Oryginał -> kadr i ile zostanie odcięte -->
+                                                <!-- Bez odstępów między Run - każdy odstęp w XAML byłby spacją w tekście -->
+                                                <TextBlock TextWrapping="Wrap" Style="{StaticResource TxtMuted}"><Run x:Name="TxtSrcRes" Text="-" FontFamily="Consolas" FontWeight="Bold" Foreground="{StaticResource BrGray}"/><Run Text=" → "/><Run x:Name="TxtCropRes" Text="-" FontFamily="Consolas" FontWeight="Bold" Foreground="{StaticResource BrRed}"/><Run x:Name="TxtCropDelta" Text=""/></TextBlock>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
 
-                                    <!-- Czy rozmiar obrazu zmienia się w trakcie filmu (np. pliki sklejone z kilku) -->
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock x:Name="TxtFrameSizes" Style="{StaticResource TxtMuted}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
-                                        <Button x:Name="BtnScanSizes" Style="{StaticResource Btn}" Padding="10,3" Margin="14,0,0,0" Visibility="Collapsed"
-                                                Click="BtnScanSizes_Click" ToolTip="{x:Static loc:Strings.Crop_ScanTooltip}"/>
-                                    </StackPanel>
+                                    <!-- Wynik wykrywania (wcześniej dolny pasek) i rozmiar obrazu w filmie -->
+                                    <Grid Margin="0,10,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="7*"/>
+                                            <ColumnDefinition Width="5*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.ColumnSpan="2" BorderBrush="#1F1F1F" BorderThickness="0,1,0,0" Margin="0,-6,0,0"/>
+                                        <StackPanel Grid.Column="0" Margin="0,4,18,0">
+                                            <TextBlock Text="{x:Static loc:Strings.Crop_GroupDetection}" Style="{StaticResource CropGroupHeader}"/>
+                                            <TextBlock x:Name="TxtPreviewStatus" TextWrapping="Wrap" Text="{x:Static loc:Strings.Crop_StatusHint}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="0,4,0,0">
+                                            <TextBlock Text="{x:Static loc:Strings.Crop_GroupSize}" Style="{StaticResource CropGroupHeader}"/>
+                                            <WrapPanel>
+                                                <TextBlock x:Name="TxtFrameSizes" Style="{StaticResource TxtMuted}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,4"/>
+                                                <Button x:Name="BtnScanSizes" Style="{StaticResource Btn}" Padding="10,3" Margin="0,0,0,4" Visibility="Collapsed"
+                                                        Click="BtnScanSizes_Click" ToolTip="{x:Static loc:Strings.Crop_ScanTooltip}"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Grid>
                                     <Border x:Name="BoxFrameSizes" Style="{StaticResource WarnBox}" Margin="0,8,0,0" Visibility="Collapsed">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
@@ -662,19 +697,22 @@
                             <ui:LoadingOverlay x:Name="LoadPreview" Grid.Row="1" Margin="0,0,0,12"/>
 
                             <!-- Dokładna analiza: miniatury wszystkich miejsc, kliknięcie pokazuje klatkę powyżej -->
-                            <Border x:Name="BoxSurvey" Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,12" Padding="10,8" Visibility="Collapsed">
+                            <Border x:Name="BoxSurvey" Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,12" Padding="10,8" Visibility="Collapsed"
+                                    SizeChanged="PreviewPanel_SizeChanged">
                                 <StackPanel>
-                                    <TextBlock Text="{x:Static loc:Strings.Crop_SurveyHeader}" Style="{StaticResource TxtMuted}" Margin="2,0,0,6"/>
-                                    <!-- Kadr zmienia się między scenami (np. sceny IMAX) - tutaj, a nie nad podglądem: zabrałby mu miejsce -->
-                                    <TextBlock x:Name="TxtCropVaries" Text="{x:Static loc:Strings.Crop_SurveyVaries}" Foreground="{StaticResource BrRed}"
-                                               FontWeight="SemiBold" TextWrapping="Wrap" Margin="2,0,0,6" Visibility="Collapsed"/>
+                                    <!-- Kadr zmienia się między scenami (np. sceny IMAX): ostrzeżenie w miejscu podpowiedzi -
+                                         tutaj, a nie nad podglądem, gdzie zabrałoby mu miejsce -->
+                                    <Grid Margin="2,0,0,6">
+                                        <TextBlock x:Name="TxtSurveyHint" Text="{x:Static loc:Strings.Crop_SurveyHeader}" Style="{StaticResource TxtMuted}" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="TxtCropVaries" Text="{x:Static loc:Strings.Crop_SurveyVaries}" Foreground="{StaticResource BrRed}"
+                                                   FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed"/>
+                                    </Grid>
                                     <UniformGrid x:Name="SurveyStrip" Columns="20"/>
                                 </StackPanel>
                             </Border>
 
-                            <TextBlock x:Name="TxtPreviewStatus" Grid.Row="3" Style="{StaticResource TxtMuted}"
-                                       Margin="4,0,0,0" Text="{x:Static loc:Strings.Crop_StatusHint}"/>
                         </Grid>
+                        </ScrollViewer>
 
                         <!-- ===== PANEL: KONTENER ===== -->
                         <!-- Lista jest wiązana z ContainerEditor.Rows wybranego pliku ({Binding}):
